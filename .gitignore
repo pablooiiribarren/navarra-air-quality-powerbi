@@ -1,6 +1,7 @@
 # Raw data: re-downloadable with script/download_data.py
 data/raw/*
 !data/raw/manifest.csv
+data/raw.zip
 data/ref/estaciones/
 data/profile/
 
