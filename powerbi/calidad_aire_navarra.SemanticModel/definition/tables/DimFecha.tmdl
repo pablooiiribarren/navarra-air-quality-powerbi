@@ -64,7 +64,6 @@ table DimFecha
 		lineageTag: 0264fdb0-d77d-464f-b2d1-8e74ade93207
 		summarizeBy: none
 		sourceColumn: AñoMes
-		sortByColumn: Mes
 
 		changedProperty = SortByColumn
 
@@ -77,6 +76,7 @@ table DimFecha
 		lineageTag: b2b22da7-a1b8-4546-a500-c0afea7a5f63
 		summarizeBy: none
 		sourceColumn: MesAño
+		sortByColumn: AñoMes
 
 		changedProperty = SortByColumn
 

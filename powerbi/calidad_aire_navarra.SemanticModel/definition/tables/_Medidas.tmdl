@@ -188,7 +188,13 @@ table _Medidas
 			VAR TieneSentido =
 			    HASONEVALUE ( DimContaminante[Contaminante] )
 			        && HASONEVALUE ( Umbrales[Norma] )
-			        && NOT ISEMPTY ( FILTER ( Umbrales, Umbrales[Indicador] = "Media anual" ) )
+			        && NOT ISEMPTY (
+			            FILTER (
+			                Umbrales,
+			                Umbrales[Indicador] = "Media anual"
+			                    && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			            )
+			        )
 			        && NOT ISBLANK ( [Mediciones] )
 			RETURN
 			    IF ( TieneSentido, COALESCE ( COUNTROWS ( ParesSobreUmbral ), 0 ) )
@@ -217,7 +223,13 @@ table _Medidas
 			VAR TieneSentido =
 			    HASONEVALUE ( DimContaminante[Contaminante] )
 			        && HASONEVALUE ( Umbrales[Norma] )
-			        && NOT ISEMPTY ( FILTER ( Umbrales, Umbrales[Indicador] = "Media horaria" ) )
+			        && NOT ISEMPTY (
+			            FILTER (
+			                Umbrales,
+			                Umbrales[Indicador] = "Media horaria"
+			                    && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			            )
+			        )
 			        && NOT ISBLANK ( [Mediciones] )
 			RETURN
 			    IF ( TieneSentido, COALESCE ( Horas, 0 ) )
@@ -282,7 +294,13 @@ table _Medidas
 			VAR TieneSentido =
 			    HASONEVALUE ( DimContaminante[Contaminante] )
 			        && HASONEVALUE ( Umbrales[Norma] )
-			        && NOT ISEMPTY ( FILTER ( Umbrales, Umbrales[Indicador] = "Media diaria" ) )
+			        && NOT ISEMPTY (
+			            FILTER (
+			                Umbrales,
+			                Umbrales[Indicador] = "Media diaria"
+			                    && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			            )
+			        )
 			        && NOT ISBLANK ( [Mediciones] )
 			RETURN
 			    IF ( TieneSentido, COALESCE ( Dias, 0 ) )
@@ -345,6 +363,7 @@ table _Medidas
 			            FILTER (
 			                Umbrales,
 			                Umbrales[Indicador] = "Media diaria"
+			                    && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
 			                    && NOT ISBLANK ( Umbrales[SuperacionesMax] )
 			            )
 			        )

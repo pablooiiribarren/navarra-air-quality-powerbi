@@ -93,9 +93,13 @@ table FactMedicion
 				    Columnas = Table.SelectColumns(ConDatos, {"Estacion", "Datos"}),
 				    Expandida = Table.ExpandTableColumn(Columnas, "Datos",
 				        {"Fecha", "Hora", "Contaminante", "ColumnaOriginal", "Valor"}),
-				    Tipos = Table.TransformColumnTypes(Expandida, {{"Estacion", type text}})
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"Estacion", type text}}),
+				
+				    // El PM10R de 2011 duplica la medición de PM10 (con factor de corrección)
+				    #"Quitar PM10R duplicado 2011" = Table.SelectRows(Tipos,
+				        each not ([Contaminante] = "PM10R" and Date.Year([Fecha]) = 2011))
 				in
-				    Tipos
+				    #"Quitar PM10R duplicado 2011"
 
 	annotation PBI_NavigationStepName = Navegación
 

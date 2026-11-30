@@ -1,35 +1,37 @@
 # Estado del proyecto — Power BI · Datos abiertos de Navarra
 
-Última actualización: 2026-11-25 (fin de la sesión 4: medidas base, umbrales e indicadores anuales, horarios y diarios creados y validados; detectado PM10R duplicado en 2011)
+Última actualización: 2026-11-30 (PM10R de 2011 eliminado en Power Query y validado; corregidas la ordenación de `MesAño` y la condición `TieneSentido` de los recuentos; documento revisado contra el modelo)
 
-**Fase actual: medidas DAX — en pausa por una corrección de datos.** Retomar en la sección 11: **paso 25** (quitar PM10R de 2011 en Power Query, todavía SIN aplicar) → paso 26 (validar) → criterio de validez anual.
+**Fase actual: medidas DAX.** Retomar en la sección 11: **criterio de validez anual**.
 
 ## 1. Dataset
 **Calidad del aire: datos de las estaciones distribuidas por Navarra** — un dataset por año (2011–2026), un CSV por estación y año, datos validados, licencia **CC BY 4.0** (atribución + indicar cambios + no insinuar respaldo oficial).
 - Ejemplo 2025: https://datos.gob.es/es/catalogo/a15002917-calidad-del-aire-datos-de-las-estaciones-distribuidas-por-navarra-para-2025
 - Distribución correcta: "Datos estación X" (CSV sin sufijo, `.../download/x_AAAA.csv`). Las que llevan sufijo ("- CSV", "- JSON"…) son volcados del datastore → no usar.
 - Carpeta local: `C:\DATA\datoscalidaddelaire` (`script\`, `data\raw\`, `data\ref\`, `data\profile\`, `powerbi\`). Git Bash: `cd /c/DATA/datoscalidaddelaire`.
-- **Descarga completa hecha el 2026-11-20:** 152 ficheros, 0 fallos, checksums del `manifest.csv` verificados. 2026 llega hasta el 30/09/2026.
+- **Descarga completa hecha el 2026-11-20:** 152 ficheros, 0 fallos, checksums del `manifest.csv` verificados. 2026 llega hasta el 30/09/2026. Copia comprimida en `data\raw.zip`.
+- **Carpetas `2014\`–`2026\` en la raíz:** copia parcial (3 ficheros por año, 39 en total), idénticos por sha256 a los de `data\raw\` (comprobado el 30/11). Ignoradas por Git; pendientes de limpieza.
+- **Git:** quedan fuera `data\raw\` (salvo `manifest.csv`), `data\raw.zip`, el shapefile, `data\profile\`, las carpetas de años y los `.pbix`.
 - **Estaciones (referencia):** dataset "Red de control de la calidad del aire" (Comunidad Foral de Navarra, CC BY 4.0), shapefile https://idena.navarra.es/descargas/POLUCI_Sym_CalidadAire.zip → descomprimido en `data\ref\estaciones\` → `script/estaciones_shp_a_csv.py` → `data\ref\estaciones.csv` (`;`, UTF-8). El .dbf está en Windows-1252 (sin .cpg). 11 estaciones activas; campos: FEATURE, CESTACION, CEIONET, ESTACION, ANA* (analizadores), URL, X25830, Y25830 (ETRS89 / UTM 30N), TIPO, AREAS, ZONA (= entorno: AGRICOLA, RESIDENCIAL/COMERCIAL…, **no** la zona de calidad del aire), DIRECCION, FECHAINI, BEGINLIFE.
 
 ## 2. Inventario de estaciones (FactMedicion + DimEstacion)
 | Estación | Nombre oficial | Tipo / Área | Desde | Hasta | Filas | Fuente clasificación |
 |---|---|---|---|---|---|---|
-| alsasua | Altsasu (ES1749A) | Fondo / Suburbana | 01/01/2011 | 30/09/2026 | 892.916 | IDENA |
-| arguedas | Ctcc-Arguedas | Fondo / Rural | 01/01/2011 | 26/07/2013 | 145.206 | MAPA 2009 |
+| alsasua | Altsasu (ES1749A) | Fondo / Suburbana | 01/01/2011 | 30/09/2026 | 884.249 | IDENA |
+| arguedas | Arguedas (en el anuario del MAPA: "Ctcc-Arguedas") | Fondo / Rural | 01/01/2011 | 26/07/2013 | 145.206 | MAPA 2009 |
 | felisa-munarriz | Pamplona - Milagrosa (ES2108A) | Tráfico / Urbana | 18/09/2020 | 30/09/2026 | 502.471 | IDENA |
 | funes | Funes (ES1662A) | Fondo / Rural | 01/01/2011 | 30/09/2026 | 867.141 | IDENA |
-| iturrama | Pamplona - Iturrama (ES1472A) | Fondo / Urbana | 01/01/2011 | 30/09/2026 | 1.206.621 | IDENA |
+| iturrama | Pamplona - Iturrama (ES1472A) | Fondo / Urbana | 01/01/2011 | 30/09/2026 | 1.197.957 | IDENA |
 | leitza | Leitza (ES2068A) | Fondo / Suburbana | 01/12/2015 | 30/09/2026 | 637.674 | IDENA (inicio oficial 12/12/2015) |
-| lesaka | — | **Sin clasificar** | 01/01/2011 | 16/10/2015 | 287.189 | No encontrada |
-| olite | Olite (ES2082A) | Fondo / Rural | 01/01/2011 | 30/09/2026 | 631.414 | IDENA (falta 2012) |
-| plaza-de-la-cruz | Pamplona - Plaza de la Cruz | Tráfico / Urbana | 01/01/2011 | 31/12/2013 | 186.745 | MAPA 2009 |
-| rotxapea | Pamplona - Rochapea (ES1747A) | Fondo / Urbana | 01/01/2011 | 30/09/2026 | 669.545 | IDENA |
+| lesaka | — | **Sin clasificar** | 01/01/2011 | 16/10/2015 | 278.507 | No encontrada |
+| olite | Olite (ES2082A) | Fondo / Rural | 01/01/2011 | 30/09/2026 | 623.600 | IDENA (falta 2012) |
+| plaza-de-la-cruz | Pamplona - Plaza de la Cruz | Tráfico / Urbana | 01/01/2011 | 31/12/2013 | 178.334 | MAPA 2009 |
+| rotxapea | Pamplona - Rochapea (ES1747A) | Fondo / Urbana | 01/01/2011 | 30/09/2026 | 660.865 | IDENA |
 | sanguesa | Sangüesa (ES1755A) | Industrial / Suburbana | 01/01/2012 | 30/09/2026 | 807.221 | IDENA |
 | tudela | Tudela - Canraso (ES1661A) | Fondo / Rural | 01/01/2011 | 30/09/2026 | 849.807 | IDENA |
 | tudela-ii | Tudela - Centro (ES2094A) | Fondo / Urbana | 01/01/2019 | 30/09/2026 | 393.057 | IDENA |
 | upna | Pamplona - UPNA (ES2168A) | Fondo / Suburbana | 15/05/2023 | 30/09/2026 | 132.917 | IDENA (inicio oficial 16/05/2023 → confirma la resta de 1 h) |
-- Las filas por estación son anteriores a quitar PM10R de 2011 (ver la sección 7).
+- Filas por estación tras quitar el PM10R de 2011 (30/11; total 8.159.006).
 - **Felisa Munárriz = estación de Plaza de la Cruz trasladada** a una zona de más tráfico (Pamplona.es) → no son una serie continua; se mantienen separadas.
 - **Funes, Tudela (Canraso) y Arguedas** figuran en el anuario del MAPA como "Ctcc-" (centrales térmicas de ciclo combinado), clasificadas como fondo rural. Tudela, Funes (Iberdrola/EDP) y Sangüesa (Acciona) son estaciones privadas integradas en la red.
 - Navarra tiene 4 zonas de calidad del aire (Comarca de Pamplona, Zona Media, Montaña, Ribera), pero **no se ha encontrado la asignación oficial estación → zona** → la página 2 usa Tipo y Área.
@@ -38,7 +40,7 @@
 ### Contaminantes por estación (años con datos)
 - **Columna vertebral:** NO2, NO, NOX, O3, PM10 (hasta 2024) / PM10R (desde 2025).
 - **PM10R fuera de 2025–2026 (descubierto el 25/11):**
-  - **2011:** columna `PM10R (µg/m³)` en 6 estaciones (Alsasua 8.667, Iturrama 8.664, Lesaka 8.682, Olite 7.814, Plaza de la Cruz 8.411, Rotxapea 8.680 filas = 50.918). Las 6 tienen **también PM10 con las mismas horas** (Rotxapea: 1 hora más en PM10R). Ratio de medias PM10R/PM10: Alsasua 1,20 · Iturrama 0,95 · Lesaka 1,20 · Olite 1,21 · Plaza de la Cruz 0,98 · Rotxapea 1,07 → mismo patrón de factor de corrección que en 2025 → **duplicado de la misma medición**.
+  - **2011** (eliminado en Power Query el 30/11; sigue en los CSV): columna `PM10R (µg/m³)` en 6 estaciones (Alsasua 8.667, Iturrama 8.664, Lesaka 8.682, Olite 7.814, Plaza de la Cruz 8.411, Rotxapea 8.680 filas = 50.918). Las 6 tienen **también PM10 con las mismas horas** (Rotxapea: 1 hora más en PM10R). Ratio de medias PM10R/PM10: Alsasua 1,20 · Iturrama 0,95 · Lesaka 1,20 · Olite 1,21 · Plaza de la Cruz 0,98 · Rotxapea 1,07 → mismo patrón de factor de corrección que en 2025 → **duplicado de la misma medición**.
   - **2024:** solo UPNA, columna `UPNA PM10R`, 515 filas (~21 días, final de año) → inicio de la serie nueva en UPNA, **no** es duplicado.
   - 2012–2023: sin PM10R.
 - SO2 y CO: según la estación (Rotxapea: O3 y SO2 solo hasta 2017; Funes: SO2 hasta 2018).
@@ -62,30 +64,30 @@
 - Página 3 – Cuándo: hora, laborable/fin de semana, temporada; 2020.
 - PM2.5: solo por estación y periodo disponible.
 
-### Hallazgos hasta ahora (antes de quitar PM10R 2011 y sin el criterio de validez anual)
+### Hallazgos hasta ahora (sin el PM10R de 2011; todavía sin el criterio de validez anual)
 - **RD 102/2011 (ley vigente): 0 incumplimientos** en media anual de NO2, superaciones horarias (NO2, SO2) y superaciones diarias (PM10, PM10R, SO2). Máximo NO2 anual: 39,55 (Plaza de la Cruz 2011, límite 40). Máximo NO2 horario: 183,8 (límite 200). Máximo de días PM10 > 50 en un par estación × año: 13 (Iturrama 2011; permitidos 35).
-- **UE 2030:** NO2 anual > 20 en 22 pares estación × año (Felisa Munárriz todos los años; Iturrama, Rotxapea y Plaza de la Cruz en varios). Incumplimientos diarios (15 pares):
+- **UE 2030:** NO2 anual > 20 en 22 pares estación × año (Felisa Munárriz todos los años; Iturrama, Rotxapea y Plaza de la Cruz en varios). Incumplimientos diarios (13 pares):
   - NO2 (10): Plaza de la Cruz 2011 (82 días) y 2012 (54); Iturrama 2012 (32), 2011 (26), 2014 (24), 2017 (21), 2013 (19); Felisa Munárriz 2022 (27), 2023 (22); Rotxapea 2011 (26).
   - PM10 (1): Iturrama 2011 (29). PM2.5 (2): Iturrama 2011 (23), 2012 (20).
-  - PM10R (2): Olite 2011 (30), Iturrama 2011 (20) → **son el duplicado de 2011; tras el paso 25 deberían desaparecer (PM10R UE 2030 → 0)**.
+  - PM10R (0). Los 2 que aparecían antes (Olite e Iturrama 2011) eran el duplicado eliminado.
 - **OMS 2021:** NO2 anual > 10 en 70 pares estación × año. Diario: días sobre la guía, sin evaluar incumplimiento (superaciones permitidas no definidas).
 
 ## 5. Modelo de datos (COMPLETO)
 Relaciones: todas \*:1, filtro cruzado **único**, activas. Integridad validada con DAX (0 filas huérfanas en las 4 dimensiones).
 | Tabla | Filas | Columnas | Notas |
 |---|---|---|---|
-| **FactMedicion** | 8.209.924 (→ 8.159.006 tras el paso 25) | Estacion, Fecha, Hora, Contaminante, ColumnaOriginal, Valor | Claves y ColumnaOriginal ocultas; **Valor oculto y "No resumir"** (solo se usa vía medidas) |
+| **FactMedicion** | 8.159.006 | Estacion, Fecha, Hora, Contaminante, ColumnaOriginal, Valor | Claves y ColumnaOriginal ocultas; **Valor oculto y "No resumir"** (solo se usa vía medidas) |
 | **DimFecha** | 5.844 | Fecha, Año, Mes, NombreMes, MesCorto, AñoMes, MesAño, DiaSemana, NombreDia, TipoDia, Temporada, TemporadaOrden, AñoCompleto | Power Query, 01/01/2011–31/12/2026, cultura es-ES; **marcada como tabla de fechas**; ordenaciones NombreMes→Mes, MesAño→AñoMes, NombreDia→DiaSemana, Temporada→TemporadaOrden; ocultas Mes, AñoMes, DiaSemana, TemporadaOrden, MesCorto. **`AñoCompleto` es booleano: True 2011–2025, False 2026** |
 | **DimHora** | 24 | Hora, HoraTexto, Franja, FranjaOrden | HoraTexto→Hora, Franja→FranjaOrden; ocultas Hora, FranjaOrden. "08:00" = de 08:00 a 09:00 |
 | **DimContaminante** | 13 | Contaminante, Nombre, Unidad, Grupo, Orden, ConUmbralSalud | Contaminante y Nombre ordenados por Orden (oculta). ConUmbralSalud calculada desde Umbrales (8 TRUE) |
 | **DimEstacion** | 14 | Estacion, Nombre, Municipio, Tipo, Area, CodigoEoI, Activa, Fuente | Activas leídas de `data\ref\estaciones.csv` (mapa código canónico → CEIONET); 3 históricas escritas con fuente; CodigoEoI vacío en las históricas (21 %, esperado) |
 | **Umbrales** | 43 | Contaminante, Norma, TipoValor, Indicador, Valor, SuperacionesMax, AñoDesde, AñoHasta, Notas | Relacionada con DimContaminante (\*:1). 37 filas escritas + 6 de PM10R generadas desde PM10. Numéricas en "No resumir" |
-| **_Medidas** | 1 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). Ver la sección 12 |
+| **_Medidas** | 0 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). Ver la sección 12 |
 
 ### Umbrales — estructura (consultada el 25/11)
 - Norma: `OMS 2021` (11 filas), `RD 102/2011` (16), `UE 2030` (16).
 - TipoValor: `Guía` (OMS), `Valor límite`, `Valor objetivo`, `Umbral de alerta`, `Umbral de información`.
-- Indicador: `Media anual`, `Media diaria`, `Media horaria`, `Máx. diario media móvil…` (texto truncado en la captura; comprobar el literal exacto antes de usarlo).
+- Indicador: `Media anual`, `Media diaria`, `Media horaria`, `Máx. diario media móvil 8 h` (literal comprobado en el modelo el 30/11).
 - Años: vacíos en todas las filas salvo PM2.5 del RD (2011–2014 valor objetivo, 2015–2019 y desde 2020 valor límite). **UE 2030 sin AñoDesde** → se aplica a cualquier año (comparación con límites futuros).
 - SuperacionesMax verificadas: horario RD NO2 18, SO2 24; UE 2030 NO2 3, SO2 3. Diario RD PM10/PM10R 35, SO2 3; UE 2030 18 en todos. OMS vacías.
 
@@ -106,13 +108,13 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 
 ## 6. Power Query — reglas (implementadas en `fnLeerCSV`)
 1. Leer por líneas (`Lines.FromBinary`, 1252). 2. Cabecera = primera línea cuyo primer campo sin comillas es `FECHA` o empieza por `FECHA(`. 3. Saltar → `Csv.Document` → promover → 1.ª columna = `FechaTexto` → despivotar → quitar vacíos (`""`). 4. Contaminante por sufijo (lista ordenada, una vez por columna con `Mapa`; OZONO→O3, PM2:5→PM2.5; sin coincidencia → "??"). 5. `dd/MM/yyyy H:mm` es-ES → −1 h → Fecha + Hora. 6. Solo el año del fichero. 7. `Table.Distinct` + descartar claves en conflicto. 8. `Number.FromText(..., "es-ES")`; estación vía `AliasEstacion` a nivel de fichero (LeftOuter).
-9. **(Pendiente, paso 25)** Último paso de `FactMedicion`: `Quitar PM10R duplicado 2011`.
+9. Último paso de `FactMedicion`: `Quitar PM10R duplicado 2011` (aplicado el 30/11).
 
 ## 7. Decisiones
 - Periodo 2011–2026 (2026 parcial → comparaciones a igualdad de periodo; `AñoCompleto`).
 - **Informe en español; README en inglés.**
 - PM10R separado de PM10; negativos mínimos se mantienen; Felisa Munárriz y Plaza de la Cruz separadas.
-- **PM10R de 2011 se elimina en Power Query (decidido el 25/11, pendiente de aplicar):** es la misma medición que PM10 con el factor de corrección (mismas horas en las 6 estaciones). Mantenerlo duplicaba episodios en los recuentos (los 2 incumplimientos PM10R UE 2030 son de 2011) y dejaba un punto suelto en la serie PM10R. Se hace en Power Query y no en los visuales porque es una regla de validez de datos. **PM10R de UPNA 2024 se mantiene** (inicio de la serie nueva, no duplicado).
+- **PM10R de 2011 se elimina en Power Query (decidido el 25/11, aplicado el 30/11):** es la misma medición que PM10 con el factor de corrección (mismas horas en las 6 estaciones). Mantenerlo duplicaba episodios en los recuentos (los 2 incumplimientos PM10R UE 2030 son de 2011) y dejaba un punto suelto en la serie PM10R. Se hace en Power Query y no en los visuales porque es una regla de validez de datos. **PM10R de UPNA 2024 se mantiene** (inicio de la serie nueva, no duplicado).
 - Cultura `"es-ES"` explícita en todas las conversiones; tablas auxiliares con `#table`; `Muestra` solo llama a `fnLeerCSV`.
 - **Toda la transformación en Power Query** (también DimFecha y DimHora); rango de DimFecha fijo para no releer los 152 ficheros.
 - Validaciones con la vista de consultas DAX (`EVALUATE`), sin crear objetos.
@@ -121,10 +123,11 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - **Umbral aplicable:** una medida por indicador (anual, diario, horario). Prioridad de TipoValor: Valor límite > Valor objetivo > Guía; **umbral de alerta e información excluidos** (avisos, no cumplimiento). Norma elegida con segmentador de **selección única** sobre `Umbrales[Norma]` (filtra solo Umbrales, no los hechos). BLANK si hay ambigüedad (varias normas, varios contaminantes o periodo que mezcla límites distintos).
 - **Cumplimiento por estación y año natural** (pares estación × año), nunca con la media de la red.
 - **Recuentos de cumplimiento: 0 cuando la pregunta tiene sentido, BLANK cuando no** (sin umbral, sin superaciones permitidas, sin datos, varias normas o contaminantes). Patrón `TieneSentido` + `COALESCE(x, 0)`.
+- **`TieneSentido` solo cuenta umbrales aplicables (30/11):** exige `TipoValor` en `Valor límite`, `Valor objetivo` o `Guía`, igual que las medidas `Umbral …`. Antes, los umbrales de información y alerta de O3 hacían que `Horas sobre umbral horario` devolviera 0 con el RD. Aplicado a las cuatro medidas de recuento.
 - **Validez (decidido el 25/11):** media diaria válida con ≥ 18 h (regla oficial, ya aplicada). Media anual: pares estación × año con cobertura < 90 % → "datos insuficientes": se excluyen de los recuentos de cumplimiento pero se siguen mostrando en la evolución. **2026 siempre aparte** (Ene–Sep; su cobertura con el tope del 30/09 es alta, pero no es una media anual). **← pendiente de implementar** (usar `DimFecha[AñoCompleto] = TRUE()`).
 - Se siguen las reglas oficiales de cada periodo (no endurecer la diaria a 90 %: daría menos superaciones de las reales y no sería comparable con los informes oficiales).
 - DAX: los nombres de variable no admiten ñ ni tildes (`AnioIni`); las columnas con ñ van entre corchetes sin problema.
-- Pendiente antes de publicar: .pbix o .pbip.
+- **Formato PBIP** (`powerbi\calidad_aire_navarra.pbip`), versionado en Git. El `calidad_aire_navarra.pbix` de la raíz es del 25/11, no incluye los cambios posteriores y no se versiona.
 
 ## 8. Scripts (en `C:\DATA\datoscalidaddelaire\script\`)
 - `download_data.py` — descarga desde la API CKAN, `data/raw/manifest.csv` con sha256.
@@ -141,55 +144,78 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 | `CodigosContaminante` | No | 15 filas (Orden, Sufijo, Contaminante) |
 | `fnLeerCSV` | — | Función (binario, año) → Fecha, Hora, Contaminante, ColumnaOriginal, Valor |
 | `Muestra` | No | Banco de pruebas de `fnLeerCSV` |
-| `FactMedicion` | Sí | Ficheros + AliasEstacion + fnLeerCSV (tipo de tabla declarado) → expandida (→ quitar PM10R 2011, pendiente). Carga: 1 min 27 s |
+| `FactMedicion` | Sí | Ficheros + AliasEstacion + fnLeerCSV (tipo de tabla declarado) → expandida → quitar PM10R 2011. Carga: 1 min 27 s (medida el 24/11, antes del último paso) |
 | `DimFecha`, `DimHora`, `DimContaminante`, `DimEstacion`, `Umbrales` | Sí | Ver la sección 5 |
 
 ## 10. Validaciones hechas
 - `fnLeerCSV`: funes_2012 (366 fechas, 24 horas, 7 contaminantes, 0 % errores); iturrama_2014; felisa-munarriz_2026 (máx. 30/09/2026).
 - `FactMedicion`: 0 sin estación, 0 "??", 0 vacíos, **24 negativos (= Python)**, 14 estaciones, 13 contaminantes, filas = claves distintas, rangos por estación coherentes.
 - Relaciones: 0 filas de hechos sin fecha, hora, contaminante o estación en su dimensión.
-- Consultas DAX de validación: guardar en el repositorio (texto en el historial de las sesiones 3 y 4; reescribir a partir de esta lista si hace falta).
-- **Medidas base (25/11), NO2 por estación × año:** coberturas bajas = años de alta/baja (Leitza 2015 8 %, Felisa Munárriz 2020 26 %, Arguedas 2013 56 %, UPNA 2023 62 %, Lesaka 2015 77 %) y Alsasua 2017 68 % (= perfilado); comprobadas a mano con las fechas del inventario. Máximo = 1 (Tudela 2012: 8.769/8.784). 2026: `Horas posibles` = 6.552 (273 días × 24) → el tope del 30/09 funciona. Olite 2012 no aparece (sin filas → BLANK).
+- Consultas DAX de validación: guardadas en `powerbi\calidad_aire_navarra.SemanticModel\DAXQueries\` (17 ficheros; son anteriores a los cambios del 30/11).
+- Las cifras fechadas el 25/11 incluyen el PM10R de 2011; las vigentes de PM10R son las del 30/11 (al final de esta sección).
+- **Medidas base (25/11), NO2 por estación × año:** coberturas bajas = años de alta/baja (Leitza 2015 8 %, Felisa Munárriz 2020 26 %, Arguedas 2013 56 %, UPNA 2023 62 %, Lesaka 2015 77 %) y Alsasua 2017 68 % (= perfilado); comprobadas a mano con las fechas del inventario. Añadido el 30/11: Alsasua 2013 79,0 % (faltaba en esta lista) → 7 pares de NO2 por debajo del 90 % sin contar 2026. Máximo = 1 (Tudela 2012: 8.769/8.784). 2026: `Horas posibles` = 6.552 (273 días × 24) → el tope del 30/09 funciona. Olite 2012 no aparece (sin filas → BLANK).
 - **Umbrales (25/11), año 2021:** anual → OMS NO2 10, PM10/PM10R 15, PM2.5 5; RD NO2 40, PM10/PM10R 40, PM2.5 20, benceno 5; UE 2030 NO2 20, PM10/PM10R 20, PM2.5 10, SO2 20, benceno 3,4. PM2.5 RD por año: 2013 → 25 (objetivo), 2016 → 25, 2021 → 20. Diario → OMS CO 4, NO2 25, PM10/PM10R 45, PM2.5 15, SO2 40; RD PM10/PM10R 50, SO2 125; UE 2030 CO 4, NO2 50, PM10/PM10R 45, PM2.5 25, SO2 50. Horario → RD y UE 2030: NO2 200, SO2 350; O3 sin umbral horario (solo información, excluido a propósito).
 - **Anual (25/11), NO2:** 152 pares con dato en las 3 normas; sobre umbral RD 0, UE 2030 22, OMS 70. Detalle UE 2030 con `% del umbral anual` > 1 → 22 filas (= recuento, validación cruzada). O3: 142 pares, recuento BLANK en las 3 normas (sin umbral anual).
 - **Horario (25/11):** NO2/SO2 en 2021 → 0 horas (RD = UE, mismo umbral); OMS no aparece. Serie completa RD: 1 hora (SO2 464, Plaza de la Cruz 05/02/2011 22 h) = consulta directa sobre FactMedicion (validación cruzada). Top NO2 horario: 183,8 / 179,8 (Plaza de la Cruz 09/09/2011), 178 / 171 (Felisa Munárriz 24–25/01/2024), 173 (Felisa Munárriz 30/09/2020).
 - **Diario (25/11), serie completa, días-estación sobre umbral:** OMS CO 0, NO2 6.130, PM10 597, PM10R 139, PM2.5 919, SO2 12; RD PM10 361, PM10R 66, SO2 0; UE 2030 CO 0, NO2 518, PM10 597, PM10R 139, PM2.5 120, SO2 8. UE = OMS en PM10 y PM10R (mismo umbral 45). Pares que incumplen: RD 0 en todo (top PM10 RD: Iturrama 2011, 13 días); UE 2030 NO2 10, PM10 1, PM10R 2, PM2.5 2, SO2 0, CO 0; OMS BLANK. **Detalle UE 2030: 15 filas = recuento (validación cruzada)**, listado en la sección 4. (Las cifras de PM10R incluyen el duplicado de 2011 → cambiarán tras el paso 25.)
 
+### 30/11 — revisión del modelo, paso 25 y correcciones (vía Power BI Modeling MCP y consultas de solo lectura)
+**Revisión previa:** tablas, relaciones (5, \*:1, únicas, activas), 8.209.924 filas, las 15 medidas y las cifras anteriores coincidían con este documento, salvo las diferencias ya corregidas aquí.
+
+**1. `TieneSentido` (con los datos sin cambiar).** Comparación antes/después por norma × contaminante y por año: anual, días e incumplimientos, 0 celdas distintas; horas, 17 celdas distintas, todas RD / O3 (total y 2011–2026), de 0 a BLANK. Esperado = obtenido.
+
+**2. Ordenación.** `MesAño` → `AñoMes` (correspondencia 1 a 1, 192 valores); quitada la ordenación errónea `AñoMes` → `Mes`. Comprobado en las propiedades del modelo.
+
+**3. Paso 25 + refresco completo del modelo.** Valores esperados escritos antes; todos coinciden:
+
+| Comprobación | Antes | Esperado = obtenido |
+|---|---|---|
+| Filas `FactMedicion` (= `Mediciones` = claves distintas) | 8.209.924 | 8.159.006 |
+| Años con PM10R | 2011, 2024–2026 | 2024 (UPNA, 515), 2025 (93.693), 2026 (70.208) |
+| Negativos | 24 | 24 |
+| PM10R UE 2030: pares que incumplen (diario) | 2 | 0 |
+| PM10R UE 2030 y OMS: días sobre umbral diario | 139 | 49 |
+| PM10R RD: días sobre umbral diario | 66 | 20 |
+| PM10R: pares sobre umbral anual (UE / OMS) | 7 / 14 | 1 / 8 |
+| Pares que incumplen UE 2030, todos los contaminantes | 15 | 13 |
+| `Horas sobre umbral horario`, RD / O3 | 0 | BLANK |
+
+- Segunda vía (consulta sobre `FactMedicion` sin medidas), PM10R: 49 días > 45, 20 días > 50, 0 pares que incumplen en UE y RD; 23 pares con dato; media anual > 20: 1, > 15: 8, > 40: 0. Coincide.
+- Integridad: 0 huérfanos en las 4 dimensiones; 14 estaciones; 13 contaminantes; fecha máxima 30/09/2026. Dimensiones sin cambios de filas.
+- Solo cambian las cifras de PM10R; el resto de norma × contaminante × año es idéntico.
+
+**Recuentos vigentes (serie completa; vacío = BLANK; sin criterio de validez anual):**
+| Norma | Contaminante | Sobre umbral anual | Días sobre umbral diario | Incumplen (diario) | Horas sobre umbral horario |
+|---|---|---|---|---|---|
+| OMS 2021 | CO | | 0 | | |
+| OMS 2021 | NO2 | 70 | 6.130 | | |
+| OMS 2021 | PM10 | 73 | 597 | | |
+| OMS 2021 | PM10R | 8 | 49 | | |
+| OMS 2021 | PM2.5 | 19 | 919 | | |
+| OMS 2021 | SO2 | | 12 | | |
+| RD 102/2011 | BENCENO | 0 | | | |
+| RD 102/2011 | NO2 | 0 | | | 0 |
+| RD 102/2011 | PM10 | 0 | 361 | 0 | |
+| RD 102/2011 | PM10R | 0 | 20 | 0 | |
+| RD 102/2011 | PM2.5 | 0 | | | |
+| RD 102/2011 | SO2 | | 0 | 0 | 1 |
+| UE 2030 | BENCENO | 0 | | | |
+| UE 2030 | CO | | 0 | 0 | |
+| UE 2030 | NO2 | 22 | 518 | 10 | 0 |
+| UE 2030 | PM10 | 14 | 597 | 1 | |
+| UE 2030 | PM10R | 1 | 49 | 0 | |
+| UE 2030 | PM2.5 | 8 | 120 | 2 | |
+| UE 2030 | SO2 | 0 | 8 | 0 | 1 |
+
 ## 11. Siguiente — retomar aquí
-1. ✅ Medidas base. 2. ✅ Umbrales y superaciones permitidas. 3. ✅ Indicadores anual, horario y diario.
+1. ✅ Medidas base. 2. ✅ Umbrales y superaciones permitidas. 3. ✅ Indicadores anual, horario y diario. ✅ Pasos 25 y 26 (30/11).
 
-**Paso 25 · Quitar PM10R de 2011 en `FactMedicion` (SIN aplicar todavía)**
-1. Inicio → Transformar datos → consulta `FactMedicion` → seleccionar el **último** paso aplicado.
-2. Vista → Barra de fórmulas (si no está visible) → botón **fx** (crea `= #"<paso anterior>"`).
-3. Sustituir por (manteniendo el nombre del paso anterior):
-```m
-= Table.SelectRows(
-    #"Nombre del paso anterior",
-    each not ( [Contaminante] = "PM10R" and Date.Year([Fecha]) = 2011 )
-)
-```
-4. Cambiar el nombre del paso → `Quitar PM10R duplicado 2011` → Inicio → Cerrar y aplicar (~1,5 min).
-
-**Paso 26 · Validar**
-```dax
-EVALUATE
-ROW ( "Filas FactMedicion", COUNTROWS ( FactMedicion ) )
-
-EVALUATE
-SUMMARIZECOLUMNS (
-    DimFecha[Año],
-    TREATAS ( { "PM10R" }, DimContaminante[Contaminante] ),
-    "Filas", [Mediciones]
-)
-ORDER BY DimFecha[Año]
-```
-Esperado: **8.159.006** filas (8.209.924 − 50.918); PM10R solo en 2024 (UPNA, 515), 2025 y 2026. Después, volver a ejecutar la consulta de incumplimientos diarios (paso 21): PM10R UE 2030 debería pasar de 2 a 0. Comprobar también que los negativos siguen siendo 24 (si cambia, ver si alguno era de PM10R 2011).
-
-**Después:**
+**Siguiente:**
 - Aplicar el **criterio de validez anual** a `Estaciones-año sobre umbral anual` (cobertura ≥ 90 % y `DimFecha[AñoCompleto] = TRUE()`); valorar una medida visible tipo "Datos insuficientes" para marcar los pares excluidos.
 - Opcional: `Estaciones-año que incumplen (horario)` (hoy sería 0 en todo).
 4. Pendientes de diseño: máxima diaria de la media móvil de 8 h (O3, CO) — DAX frente a precálculo en Power Query (regla: ≥ 6 h por media de 8 h y ≥ 18 medias por día); comparaciones con 2026 a igualdad de periodo.
 5. Opcional: mapa de estaciones (convertir X25830/Y25830 a latitud/longitud).
+6. Mantenimiento: añadir descripción a las 15 medidas (ninguna la tiene); limpiar las carpetas de años de la raíz.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
@@ -219,7 +245,9 @@ Lógica común (solo cambian el texto del indicador y la columna devuelta):
 - La lógica está repetida 5 veces; si hay que corregirla, corregirla en todas. (Posible refactorización futura: funciones DAX definidas por el usuario — el modelo muestra "Funciones (0)"; verificar sintaxis antes.)
 - El editor marca en rojo `DimFecha[Año]` en `Umbral horario`, pero la medida funciona (aviso falso del corrector; sin triángulo de advertencia).
 
-### Carpeta `3. Cumplimiento` (validadas el 25/11)
+### Carpeta `3. Cumplimiento` (validadas el 25/11; `TieneSentido` corregido y revalidado el 30/11)
+En las cuatro medidas de recuento, `TieneSentido` solo considera filas de `Umbrales` con `TipoValor` en `Valor límite`, `Valor objetivo` o `Guía` (en la de incumplimiento, además con `SuperacionesMax`).
+
 | Medida | Qué calcula | Formato | Clave del diseño |
 |---|---|---|---|
 | `% del umbral anual` | `DIVIDE([Concentración media], [Umbral anual])` con una estación y un año | Porcentaje, 0 | BLANK si no hay una estación y un año |
