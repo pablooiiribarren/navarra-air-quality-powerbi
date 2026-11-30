@@ -2,7 +2,7 @@
 
 Última actualización: 2026-11-30 (informe de 3 páginas construido en PBIR y cifras verificadas)
 
-**Fase actual: README.** Ver la sección 13 (informe) y la sección 11 (pendientes).
+**Proyecto terminado en su alcance actual** (modelo, informe y README). Ver la sección 13 (informe) y la sección 11 (pendientes opcionales). README en inglés en la raíz; capturas en `docs/img/` (vista por defecto: RD 102/2011, NO2). Las cifras del README se recalcularon con consultas directas sobre `FactMedicion` (30/11).
 
 ## 1. Dataset
 **Calidad del aire: datos de las estaciones distribuidas por Navarra** — un dataset por año (2011–2026), un CSV por estación y año, datos validados, licencia **CC BY 4.0** (atribución + indicar cambios + no insinuar respaldo oficial).
