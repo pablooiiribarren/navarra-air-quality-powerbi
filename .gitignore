@@ -1,0 +1,20 @@
+# Raw data: re-downloadable with script/download_data.py
+data/raw/*
+!data/raw/manifest.csv
+data/ref/estaciones/
+data/profile/
+
+# Duplicate year folders in the root (pending cleanup)
+/20[12][0-9]/
+
+# Power BI
+*.pbix
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Python
+__pycache__/
+.venv/
+
+# Claude Code (local settings)
+.claude/settings.local.json
