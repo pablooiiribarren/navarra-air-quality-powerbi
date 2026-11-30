@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "a187d7d0e59aa5ade71b",
+  "position": {
+    "x": 595,
+    "y": 108,
+    "z": 4000,
+    "height": 100,
+    "width": 985,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Cómo leerlo: el recuento «sobre umbral anual» solo usa años completos con al menos el 90 % de las horas. Los años con menos datos se ven en las líneas, pero no se evalúan.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "O3 no tiene umbral anual (sus indicadores de 8 horas no están implementados). PM10 (hasta 2024) y PM10R (desde 2025) son series distintas: no se comparan entre sí.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

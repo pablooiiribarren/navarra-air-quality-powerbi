@@ -1,8 +1,8 @@
 # Estado del proyecto — Power BI · Datos abiertos de Navarra
 
-Última actualización: 2026-11-30 (criterio de validez anual aplicado y validado; medida de datos insuficientes; descripción en las 16 medidas)
+Última actualización: 2026-11-30 (informe de 3 páginas construido en PBIR y cifras verificadas)
 
-**Fase actual: informe.** Retomar en la sección 11.
+**Fase actual: README.** Ver la sección 13 (informe) y la sección 11 (pendientes).
 
 ## 1. Dataset
 **Calidad del aire: datos de las estaciones distribuidas por Navarra** — un dataset por año (2011–2026), un CSV por estación y año, datos validados, licencia **CC BY 4.0** (atribución + indicar cambios + no insinuar respaldo oficial).
@@ -231,11 +231,39 @@ Cifras esperadas calculadas **antes** de cambiar el modelo, con una consulta dir
 ## 11. Siguiente — retomar aquí
 1. ✅ Medidas base. 2. ✅ Umbrales y superaciones permitidas. 3. ✅ Indicadores anual, horario y diario. ✅ Pasos 25 y 26. ✅ Criterio de validez anual y descripciones (30/11).
 
-**Siguiente:** informe de 3 páginas (PBIR) y README.
+**Pendiente:**
 - Opcional: `Estaciones-año que incumplen (horario)` (hoy sería 0 en todo).
 4. Pendientes de diseño: máxima diaria de la media móvil de 8 h (O3, CO) — DAX frente a precálculo en Power Query (regla: ≥ 6 h por media de 8 h y ≥ 18 medias por día); comparaciones con 2026 a igualdad de periodo.
 5. Opcional: mapa de estaciones (convertir X25830/Y25830 a latitud/longitud).
 6. Mantenimiento: limpiar las carpetas de años de la raíz.
+
+## 13. Informe (PBIR) — 30/11
+Brief: `docs/brief_informe.md`. Tres páginas de 1600 px: `1. Evolución` (10 objetos, 5 con datos), `2. Dónde` (12, 7 con datos), `3. Cuándo` (12, 6 con datos). Sin medidas nuevas; el modelo no se tocó en este bloque.
+
+### Decisiones
+- Norma: segmentador de selección única sobre `Umbrales[Norma]`, sincronizado; por defecto `RD 102/2011`.
+- Contaminante: selección única (NO2, O3, PM10, PM10R). PM2.5 solo en la matriz estación × año de la página 2 (y en la lista de incumplimientos, por estación y año).
+- Página 2: todo porcentaje o recuento frente a umbral por estación usa el filtro `Cobertura % ≥ 90 %`; el resto se lista sin porcentaje. Los incumplimientos diarios se muestran solo como lista de casos observados (filtro ≥ 1), sin ceros.
+- 2026: solo en la comparación enero–septiembre con 2025 (página 1). Páginas 2 y 3 filtradas por `AñoCompleto`.
+- Página 3: perfiles por estación (una a la vez, sin efecto composición); 2020 con un conjunto fijo de 9 estaciones (8 con O3; ninguna con PM10R).
+- "Laborable" = lunes a viernes; no se descuentan festivos.
+
+### Trampas de PBIR encontradas (el validador no las detecta; se vieron en las capturas)
+- En `tableEx`, si solo las columnas llevan `active`, Desktop descarta las medidas sin avisar → ninguna proyección con `active`.
+- Un filtro `Cobertura % < 0,9` deja pasar las estaciones sin datos (BLANK < 0,9) → añadir `> 0`.
+- Los gráficos de líneas suavizan por defecto y el eje Año categórico recorta los múltiplos pequeños con barra de desplazamiento → interpolación lineal y eje escalar.
+
+### Herramientas
+- `@microsoft/powerbi-report-authoring-cli` 0.5.0, instalada solo en el directorio temporal de la sesión (no estaba en el equipo). JSON construido a partir de los esquemas publicados en `microsoft/json-schemas`; los párrafos de los cuadros de texto y el filtro persistido de los segmentadores no están descritos en el esquema y se comprobaron en las capturas.
+- Los ficheros de referencia de la skill no se leyeron (fuera del directorio de trabajo).
+- Se añadió `$schema` a `.pbip` y `definition.pbir` (el validador lo exige). Aviso restante: el esquema `report/3.4.0` no está publicado.
+
+### Validaciones
+- Cada página: validador (0 errores), recarga, captura y revisión. Las tres, además, con UE 2030 seleccionada.
+- Cifras: para los 18 visuales con datos, consulta con medidas generada desde el PBIR (todas las combinaciones de sus segmentadores) frente a un cálculo en Python sobre consultas directas a `FactMedicion`: **23.743 cifras, 0 diferencias**. Con un error inyectado a propósito (cobertura 0,75), detecta 9 diferencias.
+- `DimFecha` frente a un calendario propio: 5.844 días, 0 diferencias.
+- Cifras escritas en textos: única hora sobre umbral horario (SO2 464, 05/02/2011 22 h), umbrales 200 y 350, superaciones permitidas 24 y 3, cobertura SO2 de Plaza de la Cruz 2011 94 % (8.236 / 8.760), última fecha 30/09/2026.
+- No verificado: interacción manual (clic en segmentadores y filtrado cruzado) y el dibujo de las combinaciones distintas de las capturadas.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "c288367fb6b6659150fc",
+  "displayName": "2. Dónde",
+  "displayOption": "FitToPage",
+  "height": 1296,
+  "width": 1600,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "36822f379ab9a33517dc",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimFecha"
+              }
+            },
+            "Property": "AñoCompleto"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "DimFecha",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "AñoCompleto"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "0b35dc938898d51fd92e",
+      "target": "9fd005ea0b8486526252",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0b35dc938898d51fd92e",
+      "target": "137cfa087ec91e934463",
+      "type": "NoFilter"
+    },
+    {
+      "source": "517addf90ddfdeba092c",
+      "target": "9fd005ea0b8486526252",
+      "type": "NoFilter"
+    },
+    {
+      "source": "517addf90ddfdeba092c",
+      "target": "137cfa087ec91e934463",
+      "type": "NoFilter"
+    }
+  ]
+}
