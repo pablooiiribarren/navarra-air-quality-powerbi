@@ -1,0 +1,25 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-ES
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["RutaRaw","Ficheros","AliasEstacion","CodigosContaminante","Muestra","fnLeerCSV","FactMedicion","FechaUltimoDato","DimFecha","DimHora","Umbrales","DimContaminante","DimEstacion","_Medidas"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table FactMedicion
+ref table DimFecha
+ref table DimHora
+ref table Umbrales
+ref table DimContaminante
+ref table DimEstacion
+ref table _Medidas
+
+ref cultureInfo es-ES
+

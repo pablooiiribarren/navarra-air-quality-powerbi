@@ -1,0 +1,93 @@
+table DimContaminante
+	lineageTag: 0cb55b79-6083-4b79-9e84-11f08341e39a
+
+	column Contaminante
+		dataType: string
+		lineageTag: 04e9597f-57fb-4e9e-b4e3-728571090ed5
+		summarizeBy: none
+		sourceColumn: Contaminante
+		sortByColumn: Orden
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		dataType: string
+		lineageTag: e9492643-a210-44aa-a7d4-21ae3c5506e6
+		summarizeBy: none
+		sourceColumn: Nombre
+		sortByColumn: Orden
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidad
+		dataType: string
+		lineageTag: b232d661-5700-4742-8a09-59b6b98c83d8
+		summarizeBy: none
+		sourceColumn: Unidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		dataType: string
+		lineageTag: 6e74e375-b0bb-40f7-9bdc-40ea97aaece0
+		summarizeBy: none
+		sourceColumn: Grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 32906d73-a615-4dd3-a963-e6b20fd025c1
+		summarizeBy: sum
+		sourceColumn: Orden
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ConUmbralSalud
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a26f88ed-d9ac-48f1-939d-d0353a60cb68
+		summarizeBy: none
+		sourceColumn: ConUmbralSalud
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimContaminante = m
+		mode: import
+		source =
+				let
+				    Base = #table(
+				        type table [Contaminante = text, Nombre = text, Unidad = text, Grupo = text, Orden = Int64.Type],
+				        {
+				            {"NO2",     "Dióxido de nitrógeno",          "µg/m³", "Gases",               1},
+				            {"PM10",    "Partículas PM10",               "µg/m³", "Partículas",          2},
+				            {"PM10R",   "Partículas PM10R",              "µg/m³", "Partículas",          3},
+				            {"PM2.5",   "Partículas PM2,5",              "µg/m³", "Partículas",          4},
+				            {"O3",      "Ozono",                         "µg/m³", "Gases",               5},
+				            {"SO2",     "Dióxido de azufre",             "µg/m³", "Gases",               6},
+				            {"CO",      "Monóxido de carbono",           "mg/m³", "Gases",               7},
+				            {"BENCENO", "Benceno",                       "µg/m³", "Compuestos orgánicos", 8},
+				            {"NO",      "Monóxido de nitrógeno",         "µg/m³", "Gases",               9},
+				            {"NOX",     "Óxidos de nitrógeno",           "µg/m³", "Gases",               10},
+				            {"PM1",     "Partículas PM1",                "µg/m³", "Partículas",          11},
+				            {"TOLUENO", "Tolueno",                       "µg/m³", "Compuestos orgánicos", 12},
+				            {"XILENO",  "Xileno",                        "µg/m³", "Compuestos orgánicos", 13}
+				        }
+				    ),
+				    ConUmbral = Table.AddColumn(Base, "ConUmbralSalud",
+				        each List.Contains(Umbrales[Contaminante], [Contaminante]), type logical)
+				in
+				    ConUmbral
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

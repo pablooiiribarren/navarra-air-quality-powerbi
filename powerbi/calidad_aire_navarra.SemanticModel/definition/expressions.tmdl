@@ -1,0 +1,156 @@
+expression RutaRaw = "C:\DATA\datoscalidaddelaire\data\raw\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e600c968-8df8-4b03-a01b-d0b29b4e24af
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Text
+
+expression AliasEstacion =
+		let
+		    Origen = #table(
+		        type table [CodigoFichero = text, Estacion = text],
+		        {
+		            {"alsasua", "alsasua"}, {"funes", "funes"}, {"iturrama", "iturrama"},
+		            {"tudela", "tudela"}, {"tudela-ii", "tudela-ii"},
+		            {"rotxapea", "rotxapea"}, {"rochapea", "rotxapea"},
+		            {"olite", "olite"}, {"sanguesa", "sanguesa"}, {"lesaka", "lesaka"},
+		            {"leitza", "leitza"}, {"arguedas", "arguedas"},
+		            {"plaza-de-la-cruz", "plaza-de-la-cruz"}, {"pza-cruz", "plaza-de-la-cruz"},
+		            {"felisa-munarriz", "felisa-munarriz"}, {"upna", "upna"}
+		        }
+		    )
+		in
+		    Origen
+	lineageTag: ded3547c-777a-44fc-a1ce-3ea312a5db6d
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression CodigosContaminante =
+		let
+		    Origen = #table(
+		        type table [Orden = Int64.Type, Sufijo = text, Contaminante = text],
+		        {
+		            {1, "BENCENO", "BENCENO"}, {2, "TOLUENO", "TOLUENO"}, {3, "XILENO", "XILENO"},
+		            {4, "OZONO", "O3"},        {5, "PM10R", "PM10R"},     {6, "PM10", "PM10"},
+		            {7, "PM2.5", "PM2.5"},     {8, "PM2:5", "PM2.5"},     {9, "NOX", "NOX"},
+		            {10, "NO2", "NO2"},        {11, "SO2", "SO2"},        {12, "PM1", "PM1"},
+		            {13, "CO", "CO"},          {14, "O3", "O3"},          {15, "NO", "NO"}
+		        }
+		    )
+		in
+		    Origen
+	lineageTag: 3cc7ab91-7780-48c1-a64b-d76d16e4d43f
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression Ficheros =
+		let
+		    Origen = Folder.Files(RutaRaw),
+		    SoloCSV = Table.SelectRows(Origen, each Text.Lower([Extension]) = ".csv" and [Name] <> "manifest.csv"),
+		    Columnas = Table.SelectColumns(SoloCSV, {"Name", "Content"}),
+		    ConCodigo = Table.AddColumn(Columnas, "CodigoFichero",
+		        each Text.BeforeDelimiter([Name], "_", {0, RelativePosition.FromEnd}), type text),
+		    ConAnio = Table.AddColumn(ConCodigo, "AnioFichero",
+		        each Number.From(Text.BeforeDelimiter(Text.AfterDelimiter([Name], "_", {0, RelativePosition.FromEnd}), ".")),
+		        Int64.Type)
+		in
+		    ConAnio
+	lineageTag: 824d17a1-0f2d-4991-8674-0ee3fba70e23
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression Muestra =
+		let
+		    Fichero = Ficheros{[Name = "felisa-munarriz_2026.csv"]},
+		    Resultado = fnLeerCSV(Fichero[Content], Fichero[AnioFichero])
+		in
+		    Resultado
+	lineageTag: 120ddb60-13c2-49a7-a093-f2f501b62ff2
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
+expression fnLeerCSV =
+		(Contenido as binary, AnioFichero as number) as table =>
+		let
+		    Lineas = Lines.FromBinary(Contenido, null, null, 1252),
+		
+		    // Función auxiliar: ¿es esta línea la cabecera?
+		    EsCabecera = (linea as text) as logical =>
+		        let
+		            PrimerCampo = Text.BeforeDelimiter(linea & ";", ";"),
+		            SinComillas = Text.Trim(Text.Trim(PrimerCampo), """")
+		        in
+		            SinComillas = "FECHA" or Text.StartsWith(SinComillas, "FECHA("),
+		
+		    Marcas = List.Transform(Lineas, EsCabecera),
+		    PosCabecera = List.PositionOf(Marcas, true),
+		
+		    // Quitar lo anterior a la cabecera y leer como CSV
+		    LineasDatos = List.Skip(Lineas, PosCabecera),
+		    Texto = Text.Combine(LineasDatos, "#(lf)"),
+		    Tabla = Csv.Document(Texto, [Delimiter = ";", QuoteStyle = QuoteStyle.Csv]),
+		    ConCabecera = Table.PromoteHeaders(Tabla),
+		
+		    // Renombrar la columna de fecha por posición y despivotar
+		    NombreFecha = Table.ColumnNames(ConCabecera){0},
+		    Renombrada = Table.RenameColumns(ConCabecera, {{NombreFecha, "FechaTexto"}}),
+		    Despivotada = Table.UnpivotOtherColumns(Renombrada, {"FechaTexto"}, "ColumnaOriginal", "ValorTexto"),
+		    SinVacios = Table.SelectRows(Despivotada,
+		        each Text.Trim([ValorTexto]) <> "" and Text.Trim([FechaTexto]) <> ""),
+		
+		    // Código de contaminante por sufijo
+		    Sufijos = Table.Sort(CodigosContaminante, {{"Orden", Order.Ascending}}),
+		    fnCodigo = (columna as text) as text =>
+		        let
+		            Limpio = Text.Upper(Text.Trim(Text.BeforeDelimiter(columna & "(", "("))),
+		            Coincidencias = Table.SelectRows(Sufijos, each Text.EndsWith(Limpio, [Sufijo]))
+		        in
+		            if Table.IsEmpty(Coincidencias) then "??" else Coincidencias{0}[Contaminante],
+		
+		    ColumnasContaminante = List.Skip(Table.ColumnNames(Renombrada), 1),
+		    Mapa = Record.FromList(List.Transform(ColumnasContaminante, fnCodigo), ColumnasContaminante),
+		    ConCodigo = Table.AddColumn(SinVacios, "Contaminante",
+		        each Record.Field(Mapa, [ColumnaOriginal]), type text),
+		
+		    // Fecha y hora (inicio de intervalo), valor numérico, filtro de año
+		    ConFechaHora = Table.AddColumn(ConCodigo, "FechaHora",
+		        each DateTime.FromText([FechaTexto], [Format = "dd/MM/yyyy H:mm", Culture = "es-ES"])
+		             - #duration(0, 1, 0, 0),
+		        type datetime),
+		    ConFecha = Table.AddColumn(ConFechaHora, "Fecha", each DateTime.Date([FechaHora]), type date),
+		    ConHora = Table.AddColumn(ConFecha, "Hora", each Time.Hour([FechaHora]), Int64.Type),
+		    ConValor = Table.AddColumn(ConHora, "Valor", each Number.FromText([ValorTexto], "es-ES"), type number),
+		    DelAnio = Table.SelectRows(ConValor, each Date.Year([Fecha]) = AnioFichero),
+		    Final = Table.SelectColumns(DelAnio, {"Fecha", "Hora", "Contaminante", "ColumnaOriginal", "Valor"}),
+		
+		    // Duplicados exactos fuera; claves en conflicto fuera (todas sus filas)
+		    Clave = {"Fecha", "Hora", "Contaminante"},
+		    SinDuplicadosExactos = Table.Distinct(Final),
+		    Conteo = Table.Group(SinDuplicadosExactos, Clave, {{"N", each Table.RowCount(_), Int64.Type}}),
+		    ClavesConflicto = Table.SelectRows(Conteo, each [N] > 1),
+		    SinConflictos = Table.NestedJoin(SinDuplicadosExactos, Clave, ClavesConflicto, Clave,
+		        "Conflicto", JoinKind.LeftAnti),
+		    Resultado = Table.RemoveColumns(SinConflictos, {"Conflicto"})
+		in
+		    Resultado
+	lineageTag: 8ea0cc35-5a7a-4a4a-bdda-009e91ba1d78
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Function
+
+expression FechaUltimoDato = #date(2026, 9, 30) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: 3387d1f1-0e88-4c6e-a1a9-2888d577dac9
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Date
+

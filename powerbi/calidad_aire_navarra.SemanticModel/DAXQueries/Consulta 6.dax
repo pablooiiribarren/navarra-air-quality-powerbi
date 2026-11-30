@@ -1,0 +1,8 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimFecha[Año],
+    TREATAS ( { "PM2.5" }, DimContaminante[Contaminante] ),
+    TREATAS ( { "RD 102/2011" }, Umbrales[Norma] ),
+    TREATAS ( { 2013, 2016, 2021 }, DimFecha[Año] ),
+    "Umbral anual", [Umbral anual]
+)

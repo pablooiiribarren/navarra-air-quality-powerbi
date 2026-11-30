@@ -1,0 +1,103 @@
+table FactMedicion
+	lineageTag: fa4fcf51-684f-4816-b05b-a6c1d41581ac
+
+	column Estacion
+		dataType: string
+		isHidden
+		lineageTag: 83512088-f758-4bb5-aaec-db82e0273caf
+		summarizeBy: none
+		sourceColumn: Estacion
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 9b7a1d27-0209-41ce-84cc-53d882540c17
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hora
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4ada4707-c3a2-48d3-8898-e9dbed5ae2db
+		summarizeBy: none
+		sourceColumn: Hora
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Contaminante
+		dataType: string
+		isHidden
+		lineageTag: e072a1aa-4dad-4a3a-a662-f327daf97d79
+		summarizeBy: none
+		sourceColumn: Contaminante
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ColumnaOriginal
+		dataType: string
+		isHidden
+		lineageTag: 7078fe56-dd2b-406d-b8fb-26c815e1ba42
+		summarizeBy: none
+		sourceColumn: ColumnaOriginal
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valor
+		dataType: double
+		isHidden
+		lineageTag: 16058bf4-78c8-4e01-916a-5648d20ef4e8
+		summarizeBy: none
+		sourceColumn: Valor
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactMedicion = m
+		mode: import
+		source =
+				let
+				    Origen = Ficheros,
+				
+				    // Estación canónica a nivel de fichero (152 búsquedas, no millones)
+				    ConAlias = Table.NestedJoin(Origen, {"CodigoFichero"}, AliasEstacion, {"CodigoFichero"},
+				        "Alias", JoinKind.LeftOuter),
+				    ConEstacion = Table.ExpandTableColumn(ConAlias, "Alias", {"Estacion"}),
+				
+				    // Leer cada fichero con la función, declarando el tipo de la tabla que devuelve
+				    ConDatos = Table.AddColumn(ConEstacion, "Datos",
+				        each fnLeerCSV([Content], [AnioFichero]),
+				        type table [Fecha = date, Hora = Int64.Type, Contaminante = text,
+				                    ColumnaOriginal = text, Valor = number]),
+				
+				    Columnas = Table.SelectColumns(ConDatos, {"Estacion", "Datos"}),
+				    Expandida = Table.ExpandTableColumn(Columnas, "Datos",
+				        {"Fecha", "Hora", "Contaminante", "ColumnaOriginal", "Valor"}),
+				    Tipos = Table.TransformColumnTypes(Expandida, {{"Estacion", type text}})
+				in
+				    Tipos
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

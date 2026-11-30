@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "calidad_aire_navarra"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "82df6e52-6b05-4a77-b736-e2221d884b55"
+  }
+}

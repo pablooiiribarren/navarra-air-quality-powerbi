@@ -1,0 +1,11 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    Umbrales[Norma],
+    DimContaminante[Contaminante],
+    TREATAS ( { "NO2", "SO2" }, DimContaminante[Contaminante] ),
+    TREATAS ( { 2021 }, DimFecha[Año] ),
+    "Umbral", [Umbral horario],
+    "Permitidas", [Superaciones permitidas horarias],
+    "Horas sobre umbral", [Horas sobre umbral horario]
+)
+ORDER BY Umbrales[Norma], DimContaminante[Contaminante]

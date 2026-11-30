@@ -1,0 +1,14 @@
+EVALUATE
+FILTER (
+    SUMMARIZECOLUMNS (
+        DimEstacion[Estacion],
+        DimFecha[Año],
+        DimContaminante[Contaminante],
+        TREATAS ( { "NO2", "SO2" }, DimContaminante[Contaminante] ),
+        TREATAS ( { "RD 102/2011" }, Umbrales[Norma] ),
+        "Horas", [Horas sobre umbral horario],
+        "Permitidas", [Superaciones permitidas horarias]
+    ),
+    [Horas] > 0
+)
+ORDER BY [Horas] DESC

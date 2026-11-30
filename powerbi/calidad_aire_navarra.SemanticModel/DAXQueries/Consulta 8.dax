@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    Umbrales[Norma],
+    TREATAS ( { "O3" }, DimContaminante[Contaminante] ),
+    "Pares con dato", COUNTROWS ( SUMMARIZE ( FactMedicion, DimEstacion[Estacion], DimFecha[Año] ) ),
+    "Sobre umbral", [Estaciones-año sobre umbral anual]
+)

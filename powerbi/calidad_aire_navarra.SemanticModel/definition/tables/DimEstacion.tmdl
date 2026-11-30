@@ -1,0 +1,124 @@
+table DimEstacion
+	lineageTag: 78ccd832-745d-4f69-b3bc-b96399bee2ee
+
+	column Estacion
+		dataType: string
+		lineageTag: 81c206e0-52e7-4a3f-b04e-a067067641c2
+		summarizeBy: none
+		sourceColumn: Estacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		dataType: string
+		lineageTag: b8e9314f-ac9d-4cf6-a049-3bcb542d1166
+		summarizeBy: none
+		sourceColumn: Nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Municipio
+		dataType: string
+		lineageTag: 72016687-783e-4bbb-9cb5-d7804554c65c
+		summarizeBy: none
+		sourceColumn: Municipio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo
+		dataType: string
+		lineageTag: edbd03a2-8847-43bb-a9fd-dd8418fb6152
+		summarizeBy: none
+		sourceColumn: Tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Area
+		dataType: string
+		lineageTag: c276fe6b-3915-4eb7-906e-81e71434ad23
+		summarizeBy: none
+		sourceColumn: Area
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodigoEoI
+		dataType: string
+		lineageTag: 9a7dceb1-def0-4c08-8535-1ae28c6d5399
+		summarizeBy: none
+		sourceColumn: CodigoEoI
+
+		annotation SummarizationSetBy = Automatic
+
+	column Activa
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1f00de07-d099-46a8-b720-246600e6d392
+		summarizeBy: none
+		sourceColumn: Activa
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fuente
+		dataType: string
+		lineageTag: 4f079b54-aad3-4ffe-ba45-18f9c9b68009
+		summarizeBy: none
+		sourceColumn: Fuente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimEstacion = m
+		mode: import
+		source =
+				let
+				    // data\ref\estaciones.csv, a partir de RutaRaw (…\data\raw\ → …\data\)
+				    RutaRef = Text.BeforeDelimiter(RutaRaw, "raw\", {0, RelativePosition.FromEnd}) & "ref\estaciones.csv",
+				    Fuente = Csv.Document(File.Contents(RutaRef), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    ConCabecera = Table.PromoteHeaders(Fuente),
+				    Oficial = Table.SelectColumns(ConCabecera, {"CEIONET", "ESTACION", "TIPO", "AREAS"}),
+				
+				    // Correspondencia código canónico → código europeo (lo único escrito a mano para las activas)
+				    Mapa = #table(type table [Estacion = text, CodigoEoI = text, Municipio = text], {
+				        {"alsasua",         "ES1749A", "Alsasua"},
+				        {"felisa-munarriz", "ES2108A", "Pamplona"},
+				        {"funes",           "ES1662A", "Funes"},
+				        {"iturrama",        "ES1472A", "Pamplona"},
+				        {"leitza",          "ES2068A", "Leitza"},
+				        {"olite",           "ES2082A", "Olite"},
+				        {"rotxapea",        "ES1747A", "Pamplona"},
+				        {"sanguesa",        "ES1755A", "Sangüesa"},
+				        {"tudela",          "ES1661A", "Tudela"},
+				        {"tudela-ii",       "ES2094A", "Tudela"},
+				        {"upna",            "ES2168A", "Pamplona"}
+				    }),
+				    ConOficial = Table.NestedJoin(Mapa, {"CodigoEoI"}, Oficial, {"CEIONET"}, "Of", JoinKind.LeftOuter),
+				    Activas = Table.ExpandTableColumn(ConOficial, "Of", {"ESTACION", "TIPO", "AREAS"}, {"Nombre", "Tipo", "Area"}),
+				    ActivasCompletas = Table.AddColumn(
+				        Table.AddColumn(Activas, "Activa", each true, type logical),
+				        "Fuente", each "IDENA - Red de control de la calidad del aire", type text),
+				
+				    // Estaciones históricas (no están en la red actual)
+				    Historicas = #table(
+				        type table [Estacion = text, CodigoEoI = text, Municipio = text, Nombre = text,
+				                    Tipo = text, Area = text, Activa = logical, Fuente = text],
+				        {
+				            {"arguedas",         null, "Arguedas", "Arguedas",                    "FONDO",   "RURAL",  false, "MAPA - Anuario de Estadística 2009"},
+				            {"plaza-de-la-cruz", null, "Pamplona", "Pamplona - Plaza de la Cruz", "TRAFICO", "URBANA", false, "MAPA - Anuario de Estadística 2009"},
+				            {"lesaka",           null, "Lesaka",   "Lesaka",                      null,      null,     false, "Sin clasificación oficial encontrada"}
+				        }),
+				
+				    Todas = Table.Combine({ActivasCompletas, Historicas}),
+				
+				    // Formato legible: FONDO → Fondo, TRAFICO → Tráfico; vacíos → "Sin clasificar"
+				    Legible = Table.TransformColumns(Todas, {
+				        {"Tipo", each if _ = null then "Sin clasificar" else Text.Proper(_), type text},
+				        {"Area", each if _ = null then "Sin clasificar" else Text.Proper(_), type text}}),
+				    ConTilde = Table.ReplaceValue(Legible, "Trafico", "Tráfico", Replacer.ReplaceValue, {"Tipo"}),
+				    Ordenada = Table.SelectColumns(ConTilde,
+				        {"Estacion", "Nombre", "Municipio", "Tipo", "Area", "CodigoEoI", "Activa", "Fuente"})
+				in
+				    Ordenada
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

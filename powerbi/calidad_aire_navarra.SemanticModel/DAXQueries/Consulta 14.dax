@@ -1,0 +1,24 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    Umbrales[Norma],
+    DimContaminante[Contaminante],
+    TREATAS ( { "PM10", "PM10R", "NO2", "SO2", "PM2.5", "CO" }, DimContaminante[Contaminante] ),
+    "Días sobre umbral", [Días sobre umbral diario],
+    "Incumplen", [Estaciones-año que incumplen (diario)]
+)
+ORDER BY Umbrales[Norma], DimContaminante[Contaminante]
+
+EVALUATE
+TOPN (
+    10,
+    SUMMARIZECOLUMNS (
+        DimEstacion[Estacion],
+        DimFecha[Año],
+        TREATAS ( { "PM10" }, DimContaminante[Contaminante] ),
+        TREATAS ( { "RD 102/2011" }, Umbrales[Norma] ),
+        "Días", [Días sobre umbral diario],
+        "Permitidos", [Superaciones permitidas diarias]
+    ),
+    [Días], DESC
+)
+ORDER BY [Días] DESC

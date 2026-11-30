@@ -1,0 +1,21 @@
+EVALUATE
+FILTER (
+    SUMMARIZECOLUMNS (
+        DimContaminante[Contaminante],
+        DimEstacion[Estacion],
+        DimFecha[Año],
+        TREATAS ( { "NO2", "PM10", "PM10R", "PM2.5" }, DimContaminante[Contaminante] ),
+        TREATAS ( { "UE 2030" }, Umbrales[Norma] ),
+        "Días", [Días sobre umbral diario],
+        "Permitidos", [Superaciones permitidas diarias]
+    ),
+    [Días] > [Permitidos]
+)
+ORDER BY DimContaminante[Contaminante], [Días] DESC
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimFecha[Año],
+    DimFecha[AñoCompleto]
+)
+ORDER BY DimFecha[Año]

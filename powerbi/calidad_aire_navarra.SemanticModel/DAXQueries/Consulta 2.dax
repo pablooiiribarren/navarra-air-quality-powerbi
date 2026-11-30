@@ -1,0 +1,9 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimEstacion[Estacion],
+    TREATAS ( { "NO2" }, DimContaminante[Contaminante] ),
+    TREATAS ( { 2026 }, DimFecha[Año] ),
+    "Horas", [Mediciones],
+    "Posibles", [Horas posibles],
+    "Cobertura", [Cobertura %]
+)

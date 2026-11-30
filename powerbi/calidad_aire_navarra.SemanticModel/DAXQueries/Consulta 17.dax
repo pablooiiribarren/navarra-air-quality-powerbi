@@ -1,0 +1,13 @@
+EVALUATE
+ADDCOLUMNS (
+    SUMMARIZECOLUMNS (
+        DimEstacion[Estacion],
+        TREATAS ( { 2011 }, DimFecha[Año] ),
+        "Horas PM10", CALCULATE ( [Mediciones], DimContaminante[Contaminante] = "PM10" ),
+        "Horas PM10R", CALCULATE ( [Mediciones], DimContaminante[Contaminante] = "PM10R" ),
+        "Media PM10", CALCULATE ( [Concentración media], DimContaminante[Contaminante] = "PM10" ),
+        "Media PM10R", CALCULATE ( [Concentración media], DimContaminante[Contaminante] = "PM10R" )
+    ),
+    "Ratio R / PM10", DIVIDE ( [Media PM10R], [Media PM10] )
+)
+ORDER BY DimEstacion[Estacion]

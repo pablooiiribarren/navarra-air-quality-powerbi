@@ -1,0 +1,8 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    Umbrales[Norma],
+    Umbrales[AñoDesde],
+    Umbrales[AñoHasta],
+    "Filas", COUNTROWS ( Umbrales )
+)
+ORDER BY Umbrales[Norma], Umbrales[AñoDesde]

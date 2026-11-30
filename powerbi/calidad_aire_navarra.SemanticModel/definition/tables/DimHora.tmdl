@@ -1,0 +1,73 @@
+table DimHora
+	lineageTag: d24fa81f-e5e4-48eb-9f8e-b343a4ca9238
+
+	column Hora
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1af96568-4dd1-4cd1-b3fc-1dc7bd03b880
+		summarizeBy: none
+		sourceColumn: Hora
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoraTexto
+		dataType: string
+		lineageTag: e131a0fe-cfce-4193-9c88-27697ce8b579
+		summarizeBy: none
+		sourceColumn: HoraTexto
+		sortByColumn: Hora
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Franja
+		dataType: string
+		lineageTag: 859751c8-5c86-4e7f-bdc9-3230d5ad0ff9
+		summarizeBy: none
+		sourceColumn: Franja
+		sortByColumn: FranjaOrden
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column FranjaOrden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 987aeac0-0ca2-4a27-96ad-17520ae5363b
+		summarizeBy: none
+		sourceColumn: FranjaOrden
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimHora = m
+		mode: import
+		source =
+				let
+				    Horas = List.Numbers(0, 24),
+				    Tabla = #table(type table [Hora = Int64.Type], List.Transform(Horas, each {_})),
+				
+				    ConTexto = Table.AddColumn(Tabla, "HoraTexto",
+				        each Text.PadStart(Text.From([Hora]), 2, "0") & ":00", type text),
+				
+				    ConFranja = Table.AddColumn(ConTexto, "Franja",
+				        each if [Hora] < 6 then "Madrugada"
+				             else if [Hora] < 12 then "Mañana"
+				             else if [Hora] < 18 then "Tarde"
+				             else "Noche", type text),
+				    ConFranjaOrden = Table.AddColumn(ConFranja, "FranjaOrden",
+				        each Number.IntegerDivide([Hora], 6) + 1, Int64.Type)
+				in
+				    ConFranjaOrden
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

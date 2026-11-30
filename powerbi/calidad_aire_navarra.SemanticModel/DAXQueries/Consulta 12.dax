@@ -1,0 +1,13 @@
+EVALUATE
+FILTER (
+    FactMedicion,
+    ( FactMedicion[Contaminante] = "SO2" && FactMedicion[Valor] > 350 )
+        || ( FactMedicion[Contaminante] = "NO2" && FactMedicion[Valor] > 200 )
+)
+
+EVALUATE
+TOPN (
+    5,
+    FILTER ( FactMedicion, FactMedicion[Contaminante] = "NO2" ),
+    FactMedicion[Valor], DESC
+)

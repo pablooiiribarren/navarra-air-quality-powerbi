@@ -1,0 +1,153 @@
+table Umbrales
+	lineageTag: 135e5e21-ed71-4510-949c-5f5e0b778d1f
+
+	column Contaminante
+		dataType: string
+		isHidden
+		lineageTag: 53a61d09-fe53-451f-b55d-2c14c47d19f7
+		summarizeBy: none
+		sourceColumn: Contaminante
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Norma
+		dataType: string
+		lineageTag: d81e6d74-b43e-4277-a6c4-36801f0c0f85
+		summarizeBy: none
+		sourceColumn: Norma
+
+		annotation SummarizationSetBy = Automatic
+
+	column TipoValor
+		dataType: string
+		lineageTag: d2daed13-f47c-4920-9aea-cc105aee4cf5
+		summarizeBy: none
+		sourceColumn: TipoValor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Indicador
+		dataType: string
+		lineageTag: 4a6aee6c-6201-4749-8d07-258ddf81c0a6
+		summarizeBy: none
+		sourceColumn: Indicador
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valor
+		dataType: double
+		lineageTag: c67940ae-040a-4688-a2c8-5cb232cae7bc
+		summarizeBy: none
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SuperacionesMax
+		dataType: int64
+		formatString: 0
+		lineageTag: e075a089-602b-4d7a-bf4c-4da6ad5b2b02
+		summarizeBy: none
+		sourceColumn: SuperacionesMax
+
+		annotation SummarizationSetBy = User
+
+	column AñoDesde
+		dataType: int64
+		formatString: 0
+		lineageTag: 4665dc3b-28e9-4c35-a43b-efa4f8981784
+		summarizeBy: none
+		sourceColumn: AñoDesde
+
+		annotation SummarizationSetBy = User
+
+	column AñoHasta
+		dataType: int64
+		formatString: 0
+		lineageTag: 41b216e2-9b87-4df0-964e-c51df94721a9
+		summarizeBy: none
+		sourceColumn: AñoHasta
+
+		annotation SummarizationSetBy = User
+
+	column Notas
+		dataType: string
+		lineageTag: 8bd8032f-17e1-4662-a284-216fa9543643
+		summarizeBy: none
+		sourceColumn: Notas
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Umbrales = m
+		mode: import
+		source =
+				let
+				    Base = #table(
+				        type table [Contaminante = text, Norma = text, TipoValor = text, Indicador = text,
+				                    Valor = number, SuperacionesMax = nullable number,
+				                    AñoDesde = nullable number, AñoHasta = nullable number, Notas = text],
+				        {
+				            // RD 102/2011 (transpone la Directiva 2008/50/CE): norma vigente en todo el periodo
+				            {"NO2",     "RD 102/2011", "Valor límite",          "Media horaria",               200,  18,   null, null, "Superaciones en horas/año"},
+				            {"NO2",     "RD 102/2011", "Valor límite",          "Media anual",                 40,   null, null, null, ""},
+				            {"PM10",    "RD 102/2011", "Valor límite",          "Media diaria",                50,   35,   null, null, "Superaciones en días/año"},
+				            {"PM10",    "RD 102/2011", "Valor límite",          "Media anual",                 40,   null, null, null, ""},
+				            {"PM2.5",   "RD 102/2011", "Valor objetivo",        "Media anual",                 25,   null, 2011, 2014, ""},
+				            {"PM2.5",   "RD 102/2011", "Valor límite",          "Media anual",                 25,   null, 2015, 2019, "Fase I"},
+				            {"PM2.5",   "RD 102/2011", "Valor límite",          "Media anual",                 20,   null, 2020, null, "Fase II"},
+				            {"O3",      "RD 102/2011", "Valor objetivo",        "Máx. diario media móvil 8 h", 120,  25,   null, null, "Superaciones en días/año, promediado en 3 años"},
+				            {"O3",      "RD 102/2011", "Umbral de información", "Media horaria",               180,  null, null, null, ""},
+				            {"O3",      "RD 102/2011", "Umbral de alerta",      "Media horaria",               240,  null, null, null, ""},
+				            {"SO2",     "RD 102/2011", "Valor límite",          "Media horaria",               350,  24,   null, null, "Superaciones en horas/año"},
+				            {"SO2",     "RD 102/2011", "Valor límite",          "Media diaria",                125,  3,    null, null, "Superaciones en días/año"},
+				            {"CO",      "RD 102/2011", "Valor límite",          "Máx. diario media móvil 8 h", 10,   null, null, null, "mg/m³"},
+				            {"BENCENO", "RD 102/2011", "Valor límite",          "Media anual",                 5,    null, null, null, ""},
+				
+				            // Directiva (UE) 2024/2881: límites para 2030 (referencia a futuro)
+				            {"NO2",     "UE 2030", "Valor límite",   "Media horaria",               200, 3,    null, null, "Superaciones en horas/año"},
+				            {"NO2",     "UE 2030", "Valor límite",   "Media diaria",                50,  18,   null, null, "Superaciones en días/año"},
+				            {"NO2",     "UE 2030", "Valor límite",   "Media anual",                 20,  null, null, null, ""},
+				            {"PM10",    "UE 2030", "Valor límite",   "Media diaria",                45,  18,   null, null, "Superaciones en días/año"},
+				            {"PM10",    "UE 2030", "Valor límite",   "Media anual",                 20,  null, null, null, ""},
+				            {"PM2.5",   "UE 2030", "Valor límite",   "Media diaria",                25,  18,   null, null, "Superaciones en días/año"},
+				            {"PM2.5",   "UE 2030", "Valor límite",   "Media anual",                 10,  null, null, null, ""},
+				            {"O3",      "UE 2030", "Valor objetivo", "Máx. diario media móvil 8 h", 120, 18,   null, null, "Superaciones en días/año, promediado en 3 años"},
+				            {"SO2",     "UE 2030", "Valor límite",   "Media horaria",               350, 3,    null, null, "Superaciones en horas/año"},
+				            {"SO2",     "UE 2030", "Valor límite",   "Media diaria",                50,  18,   null, null, "Superaciones en días/año"},
+				            {"SO2",     "UE 2030", "Valor límite",   "Media anual",                 20,  null, null, null, ""},
+				            {"CO",      "UE 2030", "Valor límite",   "Máx. diario media móvil 8 h", 10,  null, null, null, "mg/m³"},
+				            {"CO",      "UE 2030", "Valor límite",   "Media diaria",                4,   18,   null, null, "mg/m³; superaciones en días/año"},
+				            {"BENCENO", "UE 2030", "Valor límite",   "Media anual",                 3.4, null, null, null, ""},
+				
+				            // OMS 2021: guías de calidad del aire (no vinculantes)
+				            {"PM2.5", "OMS 2021", "Guía", "Media anual",                 5,   null, null, null, ""},
+				            {"PM2.5", "OMS 2021", "Guía", "Media diaria",                15,  null, null, null, ""},
+				            {"PM10",  "OMS 2021", "Guía", "Media anual",                 15,  null, null, null, ""},
+				            {"PM10",  "OMS 2021", "Guía", "Media diaria",                45,  null, null, null, ""},
+				            {"NO2",   "OMS 2021", "Guía", "Media anual",                 10,  null, null, null, ""},
+				            {"NO2",   "OMS 2021", "Guía", "Media diaria",                25,  null, null, null, ""},
+				            {"O3",    "OMS 2021", "Guía", "Máx. diario media móvil 8 h", 100, null, null, null, ""},
+				            {"SO2",   "OMS 2021", "Guía", "Media diaria",                40,  null, null, null, ""},
+				            {"CO",    "OMS 2021", "Guía", "Media diaria",                4,   null, null, null, "mg/m³"}
+				        }
+				    ),
+				
+				    // PM10R: mismos umbrales que PM10 (supuesto declarado)
+				    FilasPM10 = Table.SelectRows(Base, each [Contaminante] = "PM10"),
+				    FilasPM10R = Table.ReplaceValue(FilasPM10, "PM10", "PM10R", Replacer.ReplaceValue, {"Contaminante"}),
+				    ConNota = Table.TransformColumns(FilasPM10R,
+				        {{"Notas", each Text.Trim(_ & " · Supuesto: mismos umbrales que PM10", {" ", "·"}), type text}}),
+				
+				    Todas = Table.Combine({Base, ConNota}),
+				    Tipos = Table.TransformColumnTypes(Todas,
+				        {{"SuperacionesMax", Int64.Type}, {"AñoDesde", Int64.Type}, {"AñoHasta", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

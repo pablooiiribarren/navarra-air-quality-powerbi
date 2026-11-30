@@ -1,0 +1,378 @@
+table _Medidas
+	lineageTag: 573b8111-42ca-4f17-9ec4-b9aafa390b9b
+
+	measure Mediciones =
+			
+			COUNTROWS ( FactMedicion )
+		formatString: #,0
+		displayFolder: 1. Base
+		lineageTag: 786ec3d9-eaae-401b-975d-7829117e5ef7
+
+	measure 'Concentración media' =
+			
+			IF (
+			    HASONEVALUE ( DimContaminante[Contaminante] ),
+			    AVERAGE ( FactMedicion[Valor] )
+			)
+		formatString: 0.0
+		displayFolder: 1. Base
+		lineageTag: 48041f49-e9ae-4be2-b0b1-d1b526f438eb
+
+	measure 'Concentración media (estaciones)' =
+			
+			IF (
+			    HASONEVALUE ( DimContaminante[Contaminante] ),
+			    AVERAGEX (
+			        VALUES ( DimEstacion[Estacion] ),
+			        [Concentración media]
+			    )
+			)
+		formatString: 0.0
+		displayFolder: 1. Base
+		lineageTag: 0c2aac01-6054-484c-aad5-236ef138abe6
+
+	measure 'Horas posibles' =
+			
+			VAR UltimaFecha =
+			    CALCULATE ( MAX ( FactMedicion[Fecha] ), REMOVEFILTERS () )
+			VAR Dias =
+			    COUNTROWS ( FILTER ( DimFecha, DimFecha[Fecha] <= UltimaFecha ) )
+			RETURN
+			    Dias * COUNTROWS ( DimHora )
+		formatString: #,0
+		isHidden
+		displayFolder: 1. Base
+		lineageTag: cec74109-fb05-4bf4-a934-748c9ab36e39
+
+		changedProperty = IsHidden
+
+	measure 'Cobertura %' =
+			
+			IF (
+			    HASONEVALUE ( DimContaminante[Contaminante] )
+			        && HASONEVALUE ( DimEstacion[Estacion] ),
+			    DIVIDE ( [Mediciones], [Horas posibles] )
+			)
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 1. Base
+		lineageTag: c889e802-c2d2-4c31-8ee9-dc1cc6fa571b
+
+	measure 'Umbral anual' =
+			
+			VAR AnioIni = MIN ( DimFecha[Año] )
+			VAR AnioFin = MAX ( DimFecha[Año] )
+			VAR Candidatos =
+			    ADDCOLUMNS (
+			        FILTER (
+			            Umbrales,
+			            Umbrales[Indicador] = "Media anual"
+			                && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			                && ( ISBLANK ( Umbrales[AñoDesde] ) || Umbrales[AñoDesde] <= AnioIni )
+			                && ( ISBLANK ( Umbrales[AñoHasta] ) || Umbrales[AñoHasta] >= AnioFin )
+			        ),
+			        "@Prioridad",
+			            SWITCH (
+			                Umbrales[TipoValor],
+			                "Valor límite", 1,
+			                "Valor objetivo", 2,
+			                "Guía", 3
+			            )
+			    )
+			VAR MejorPrioridad = MINX ( Candidatos, [@Prioridad] )
+			VAR Elegidos = FILTER ( Candidatos, [@Prioridad] = MejorPrioridad )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( Umbrales[Norma] )
+			            && COUNTROWS ( Elegidos ) = 1,
+			        MAXX ( Elegidos, Umbrales[Valor] )
+			    )
+		formatString: 0.0
+		displayFolder: 2. Umbrales
+		lineageTag: fc9e9cd4-7c19-4a91-88e5-f724674c1805
+
+	measure 'Umbral diario' =
+			
+			VAR AnioIni = MIN ( DimFecha[Año] )
+			VAR AnioFin = MAX ( DimFecha[Año] )
+			VAR Candidatos =
+			    ADDCOLUMNS (
+			        FILTER (
+			            Umbrales,
+			            Umbrales[Indicador] = "Media diaria"
+			                && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			                && ( ISBLANK ( Umbrales[AñoDesde] ) || Umbrales[AñoDesde] <= AnioIni )
+			                && ( ISBLANK ( Umbrales[AñoHasta] ) || Umbrales[AñoHasta] >= AnioFin )
+			        ),
+			        "@Prioridad",
+			            SWITCH (
+			                Umbrales[TipoValor],
+			                "Valor límite", 1,
+			                "Valor objetivo", 2,
+			                "Guía", 3
+			            )
+			    )
+			VAR MejorPrioridad = MINX ( Candidatos, [@Prioridad] )
+			VAR Elegidos = FILTER ( Candidatos, [@Prioridad] = MejorPrioridad )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( Umbrales[Norma] )
+			            && COUNTROWS ( Elegidos ) = 1,
+			        MAXX ( Elegidos, Umbrales[Valor] )
+			    )
+		formatString: 0.0
+		displayFolder: 2. Umbrales
+		lineageTag: d698cd4f-3fcd-4f4b-9917-b7132b549807
+
+	measure 'Umbral horario' =
+			
+			VAR AnioIni = MIN ( DimFecha[Año] )
+			VAR AnioFin = MAX ( DimFecha[Año] )
+			VAR Candidatos =
+			    ADDCOLUMNS (
+			        FILTER (
+			            Umbrales,
+			            Umbrales[Indicador] = "Media horaria"
+			                && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			                && ( ISBLANK ( Umbrales[AñoDesde] ) || Umbrales[AñoDesde] <= AnioIni )
+			                && ( ISBLANK ( Umbrales[AñoHasta] ) || Umbrales[AñoHasta] >= AnioFin )
+			        ),
+			        "@Prioridad",
+			            SWITCH (
+			                Umbrales[TipoValor],
+			                "Valor límite", 1,
+			                "Valor objetivo", 2,
+			                "Guía", 3
+			            )
+			    )
+			VAR MejorPrioridad = MINX ( Candidatos, [@Prioridad] )
+			VAR Elegidos = FILTER ( Candidatos, [@Prioridad] = MejorPrioridad )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( Umbrales[Norma] )
+			            && COUNTROWS ( Elegidos ) = 1,
+			        MAXX ( Elegidos, Umbrales[Valor] )
+			    )
+		formatString: 0.0
+		displayFolder: 2. Umbrales
+		lineageTag: 717d8d20-1955-47af-b7e7-04f829fde589
+
+	measure '% del umbral anual' =
+			
+			IF (
+			    HASONEVALUE ( DimEstacion[Estacion] )
+			        && HASONEVALUE ( DimFecha[Año] ),
+			    DIVIDE ( [Concentración media], [Umbral anual] )
+			)
+		formatString: 0\ %;-0\ %;0\ %
+		displayFolder: 3. Cumplimiento
+		lineageTag: 7c08a349-99f4-4ad2-889b-4745636fcfb8
+
+	measure 'Estaciones-año sobre umbral anual' =
+			
+			VAR ParesSobreUmbral =
+			    FILTER (
+			        CROSSJOIN (
+			            VALUES ( DimEstacion[Estacion] ),
+			            VALUES ( DimFecha[Año] )
+			        ),
+			        VAR Media = [Concentración media]
+			        VAR Umbral = [Umbral anual]
+			        RETURN
+			            NOT ISBLANK ( Media )
+			                && NOT ISBLANK ( Umbral )
+			                && Media > Umbral
+			    )
+			VAR TieneSentido =
+			    HASONEVALUE ( DimContaminante[Contaminante] )
+			        && HASONEVALUE ( Umbrales[Norma] )
+			        && NOT ISEMPTY ( FILTER ( Umbrales, Umbrales[Indicador] = "Media anual" ) )
+			        && NOT ISBLANK ( [Mediciones] )
+			RETURN
+			    IF ( TieneSentido, COALESCE ( COUNTROWS ( ParesSobreUmbral ), 0 ) )
+		formatString: 0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 5c387c4f-f98d-4578-87c8-4421686d142e
+
+	measure 'Horas sobre umbral horario' =
+			
+			VAR Horas =
+			    SUMX (
+			        CROSSJOIN (
+			            VALUES ( DimEstacion[Estacion] ),
+			            VALUES ( DimFecha[Año] )
+			        ),
+			        VAR Umbral = [Umbral horario]
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( Umbral ),
+			                CALCULATE (
+			                    COUNTROWS ( FactMedicion ),
+			                    FactMedicion[Valor] > Umbral
+			                )
+			            )
+			    )
+			VAR TieneSentido =
+			    HASONEVALUE ( DimContaminante[Contaminante] )
+			        && HASONEVALUE ( Umbrales[Norma] )
+			        && NOT ISEMPTY ( FILTER ( Umbrales, Umbrales[Indicador] = "Media horaria" ) )
+			        && NOT ISBLANK ( [Mediciones] )
+			RETURN
+			    IF ( TieneSentido, COALESCE ( Horas, 0 ) )
+		formatString: #,0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 9f10aadf-c257-47c6-b250-7d5f7430c74c
+
+	measure 'Superaciones permitidas horarias' =
+			
+			VAR AnioIni = MIN ( DimFecha[Año] )
+			VAR AnioFin = MAX ( DimFecha[Año] )
+			VAR Candidatos =
+			    ADDCOLUMNS (
+			        FILTER (
+			            Umbrales,
+			            Umbrales[Indicador] = "Media horaria"
+			                && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			                && ( ISBLANK ( Umbrales[AñoDesde] ) || Umbrales[AñoDesde] <= AnioIni )
+			                && ( ISBLANK ( Umbrales[AñoHasta] ) || Umbrales[AñoHasta] >= AnioFin )
+			        ),
+			        "@Prioridad",
+			            SWITCH (
+			                Umbrales[TipoValor],
+			                "Valor límite", 1,
+			                "Valor objetivo", 2,
+			                "Guía", 3
+			            )
+			    )
+			VAR MejorPrioridad = MINX ( Candidatos, [@Prioridad] )
+			VAR Elegidos = FILTER ( Candidatos, [@Prioridad] = MejorPrioridad )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( Umbrales[Norma] )
+			            && COUNTROWS ( Elegidos ) = 1,
+			        MAXX ( Elegidos, Umbrales[SuperacionesMax] )
+			    )
+		formatString: 0
+		displayFolder: 2. Umbrales
+		lineageTag: 4df816cd-7af0-489f-a904-afd182e6ca48
+
+	measure 'Días sobre umbral diario' =
+			
+			VAR Dias =
+			    SUMX (
+			        VALUES ( DimFecha[Año] ),
+			        VAR Umbral = [Umbral diario]
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( Umbral ),
+			                COUNTROWS (
+			                    FILTER (
+			                        CALCULATETABLE (
+			                            SUMMARIZE ( FactMedicion, DimEstacion[Estacion], DimFecha[Fecha] )
+			                        ),
+			                        [Mediciones] >= 18
+			                            && [Concentración media] > Umbral
+			                    )
+			                )
+			            )
+			    )
+			VAR TieneSentido =
+			    HASONEVALUE ( DimContaminante[Contaminante] )
+			        && HASONEVALUE ( Umbrales[Norma] )
+			        && NOT ISEMPTY ( FILTER ( Umbrales, Umbrales[Indicador] = "Media diaria" ) )
+			        && NOT ISBLANK ( [Mediciones] )
+			RETURN
+			    IF ( TieneSentido, COALESCE ( Dias, 0 ) )
+		formatString: #,0
+		displayFolder: 3. Cumplimiento
+		lineageTag: a57b0ac7-6a1d-4ce5-b023-cbc1dac36266
+
+	measure 'Superaciones permitidas diarias' =
+			
+			VAR AnioIni = MIN ( DimFecha[Año] )
+			VAR AnioFin = MAX ( DimFecha[Año] )
+			VAR Candidatos =
+			    ADDCOLUMNS (
+			        FILTER (
+			            Umbrales,
+			            Umbrales[Indicador] = "Media diaria"
+			                && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			                && ( ISBLANK ( Umbrales[AñoDesde] ) || Umbrales[AñoDesde] <= AnioIni )
+			                && ( ISBLANK ( Umbrales[AñoHasta] ) || Umbrales[AñoHasta] >= AnioFin )
+			        ),
+			        "@Prioridad",
+			            SWITCH (
+			                Umbrales[TipoValor],
+			                "Valor límite", 1,
+			                "Valor objetivo", 2,
+			                "Guía", 3
+			            )
+			    )
+			VAR MejorPrioridad = MINX ( Candidatos, [@Prioridad] )
+			VAR Elegidos = FILTER ( Candidatos, [@Prioridad] = MejorPrioridad )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( Umbrales[Norma] )
+			            && COUNTROWS ( Elegidos ) = 1,
+			        MAXX ( Elegidos, Umbrales[SuperacionesMax] )
+			    )
+		formatString: 0
+		displayFolder: 2. Umbrales
+		lineageTag: e6b63c97-9203-4d47-b99a-4648cff8e06d
+
+	measure 'Estaciones-año que incumplen (diario)' =
+			
+			VAR ParesQueIncumplen =
+			    FILTER (
+			        CROSSJOIN (
+			            VALUES ( DimEstacion[Estacion] ),
+			            VALUES ( DimFecha[Año] )
+			        ),
+			        VAR Dias = [Días sobre umbral diario]
+			        VAR Permitidos = [Superaciones permitidas diarias]
+			        RETURN
+			            NOT ISBLANK ( Permitidos )
+			                && Dias > Permitidos
+			    )
+			VAR TieneSentido =
+			    HASONEVALUE ( DimContaminante[Contaminante] )
+			        && HASONEVALUE ( Umbrales[Norma] )
+			        && NOT ISEMPTY (
+			            FILTER (
+			                Umbrales,
+			                Umbrales[Indicador] = "Media diaria"
+			                    && NOT ISBLANK ( Umbrales[SuperacionesMax] )
+			            )
+			        )
+			        && NOT ISBLANK ( [Mediciones] )
+			RETURN
+			    IF ( TieneSentido, COALESCE ( COUNTROWS ( ParesQueIncumplen ), 0 ) )
+		formatString: 0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 48082952-1640-48d5-b245-adf5c88a6c86
+
+	column Columna1
+		dataType: string
+		isHidden
+		lineageTag: 6c8bf712-e05d-41a3-83ff-df8e83ae6ba9
+		summarizeBy: none
+		sourceColumn: Columna1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Columna1 = _t])
+				in
+				    Origen
+
+	annotation PBI_ResultType = Table
+
