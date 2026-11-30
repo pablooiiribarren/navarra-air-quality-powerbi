@@ -1,8 +1,8 @@
 # Estado del proyecto — Power BI · Datos abiertos de Navarra
 
-Última actualización: 2026-11-30 (PM10R de 2011 eliminado en Power Query y validado; corregidas la ordenación de `MesAño` y la condición `TieneSentido` de los recuentos; documento revisado contra el modelo)
+Última actualización: 2026-11-30 (criterio de validez anual aplicado y validado; medida de datos insuficientes; descripción en las 16 medidas)
 
-**Fase actual: medidas DAX.** Retomar en la sección 11: **criterio de validez anual**.
+**Fase actual: informe.** Retomar en la sección 11.
 
 ## 1. Dataset
 **Calidad del aire: datos de las estaciones distribuidas por Navarra** — un dataset por año (2011–2026), un CSV por estación y año, datos validados, licencia **CC BY 4.0** (atribución + indicar cambios + no insinuar respaldo oficial).
@@ -64,13 +64,13 @@
 - Página 3 – Cuándo: hora, laborable/fin de semana, temporada; 2020.
 - PM2.5: solo por estación y periodo disponible.
 
-### Hallazgos hasta ahora (sin el PM10R de 2011; todavía sin el criterio de validez anual)
+### Hallazgos hasta ahora (sin el PM10R de 2011; recuentos anuales con el criterio de validez)
 - **RD 102/2011 (ley vigente): 0 incumplimientos** en media anual de NO2, superaciones horarias (NO2, SO2) y superaciones diarias (PM10, PM10R, SO2). Máximo NO2 anual: 39,55 (Plaza de la Cruz 2011, límite 40). Máximo NO2 horario: 183,8 (límite 200). Máximo de días PM10 > 50 en un par estación × año: 13 (Iturrama 2011; permitidos 35).
-- **UE 2030:** NO2 anual > 20 en 22 pares estación × año (Felisa Munárriz todos los años; Iturrama, Rotxapea y Plaza de la Cruz en varios). Incumplimientos diarios (13 pares):
+- **UE 2030:** NO2 anual > 20 en **20 pares estación × año evaluables** (Felisa Munárriz 2021–2025; Iturrama 2011–2014 y 2016–2019; Plaza de la Cruz 2011–2013; Rotxapea 2011–2014). Fuera del recuento: Felisa Munárriz 2020 (cobertura 26 %) y 2026 (parcial), ambos también sobre 20. Incumplimientos diarios (13 pares):
   - NO2 (10): Plaza de la Cruz 2011 (82 días) y 2012 (54); Iturrama 2012 (32), 2011 (26), 2014 (24), 2017 (21), 2013 (19); Felisa Munárriz 2022 (27), 2023 (22); Rotxapea 2011 (26).
   - PM10 (1): Iturrama 2011 (29). PM2.5 (2): Iturrama 2011 (23), 2012 (20).
   - PM10R (0). Los 2 que aparecían antes (Olite e Iturrama 2011) eran el duplicado eliminado.
-- **OMS 2021:** NO2 anual > 10 en 70 pares estación × año. Diario: días sobre la guía, sin evaluar incumplimiento (superaciones permitidas no definidas).
+- **OMS 2021:** NO2 anual > 10 en 62 pares estación × año evaluables. Diario: días sobre la guía, sin evaluar incumplimiento (superaciones permitidas no definidas).
 
 ## 5. Modelo de datos (COMPLETO)
 Relaciones: todas \*:1, filtro cruzado **único**, activas. Integridad validada con DAX (0 filas huérfanas en las 4 dimensiones).
@@ -124,7 +124,9 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - **Cumplimiento por estación y año natural** (pares estación × año), nunca con la media de la red.
 - **Recuentos de cumplimiento: 0 cuando la pregunta tiene sentido, BLANK cuando no** (sin umbral, sin superaciones permitidas, sin datos, varias normas o contaminantes). Patrón `TieneSentido` + `COALESCE(x, 0)`.
 - **`TieneSentido` solo cuenta umbrales aplicables (30/11):** exige `TipoValor` en `Valor límite`, `Valor objetivo` o `Guía`, igual que las medidas `Umbral …`. Antes, los umbrales de información y alerta de O3 hacían que `Horas sobre umbral horario` devolviera 0 con el RD. Aplicado a las cuatro medidas de recuento.
-- **Validez (decidido el 25/11):** media diaria válida con ≥ 18 h (regla oficial, ya aplicada). Media anual: pares estación × año con cobertura < 90 % → "datos insuficientes": se excluyen de los recuentos de cumplimiento pero se siguen mostrando en la evolución. **2026 siempre aparte** (Ene–Sep; su cobertura con el tope del 30/09 es alta, pero no es una media anual). **← pendiente de implementar** (usar `DimFecha[AñoCompleto] = TRUE()`).
+- **Validez (decidido el 25/11):** media diaria válida con ≥ 18 h (regla oficial, ya aplicada). Media anual: pares estación × año con cobertura < 90 % → "datos insuficientes": se excluyen de los recuentos de cumplimiento pero se siguen mostrando en la evolución. **2026 siempre aparte** (Ene–Sep; su cobertura con el tope del 30/09 es alta, pero no es una media anual). **Implementado el 30/11** en `Estaciones-año sobre umbral anual` y `Estaciones-año con datos insuficientes`.
+- **Supuestos de la implementación (30/11):** (a) 2026 no cuenta como "datos insuficientes": es parcial y va aparte; (b) un par sin ningún dato no se cuenta (no se distingue si la estación medía ese contaminante, p. ej. Olite 2012); (c) cobertura y media se evalúan sobre el año natural entero, ignorando filtros de mes, día y hora; (d) si no queda ningún par evaluable, el recuento anual es BLANK y no 0 (un 0 se leería como cumplimiento); (e) el criterio **no** se aplica al incumplimiento diario ni a las horas: una superación observada con datos parciales ya es real, y la lectura de un 0 en esos pares queda como limitación.
+- **Cumplimiento diario en el informe (30/11):** no se muestran nunca "pares que cumplen (diario)" calculados como total menos incumplen. Si hace falta mostrar cumplimiento, solo con pares de cobertura ≥ 90 %.
 - Se siguen las reglas oficiales de cada periodo (no endurecer la diaria a 90 %: daría menos superaciones de las reales y no sería comparable con los informes oficiales).
 - DAX: los nombres de variable no admiten ñ ni tildes (`AnioIni`); las columnas con ñ van entre corchetes sin problema.
 - **Formato PBIP** (`powerbi\calidad_aire_navarra.pbip`), versionado en Git. El `calidad_aire_navarra.pbix` de la raíz es del 25/11, no incluye los cambios posteriores y no se versiona.
@@ -184,7 +186,7 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - Integridad: 0 huérfanos en las 4 dimensiones; 14 estaciones; 13 contaminantes; fecha máxima 30/09/2026. Dimensiones sin cambios de filas.
 - Solo cambian las cifras de PM10R; el resto de norma × contaminante × año es idéntico.
 
-**Recuentos vigentes (serie completa; vacío = BLANK; sin criterio de validez anual):**
+**Recuentos del 30/11 antes del criterio de validez (serie completa; vacío = BLANK; la columna anual queda sustituida por la tabla siguiente):**
 | Norma | Contaminante | Sobre umbral anual | Días sobre umbral diario | Incumplen (diario) | Horas sobre umbral horario |
 |---|---|---|---|---|---|
 | OMS 2021 | CO | | 0 | | |
@@ -207,15 +209,33 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 | UE 2030 | PM2.5 | 8 | 120 | 2 | |
 | UE 2030 | SO2 | 0 | 8 | 0 | 1 |
 
-## 11. Siguiente — retomar aquí
-1. ✅ Medidas base. 2. ✅ Umbrales y superaciones permitidas. 3. ✅ Indicadores anual, horario y diario. ✅ Pasos 25 y 26 (30/11).
+### 30/11 — criterio de validez anual
+Cifras esperadas calculadas **antes** de cambiar el modelo, con una consulta directa sobre `FactMedicion` (horas / (días del año × 24); años ≤ 2025). Obtenido por las medidas = esperado en todas las celdas.
 
-**Siguiente:**
-- Aplicar el **criterio de validez anual** a `Estaciones-año sobre umbral anual` (cobertura ≥ 90 % y `DimFecha[AñoCompleto] = TRUE()`); valorar una medida visible tipo "Datos insuficientes" para marcar los pares excluidos.
+| Contaminante | Pares año completo | Insuficientes | Evaluables | Sobre anual RD (antes → después) | UE 2030 | OMS 2021 |
+|---|---|---|---|---|---|---|
+| NO2 | 141 | 7 | 134 | 0 → 0 | 22 → 20 | 70 → 62 |
+| PM10R | 12 | 1 | 11 | 0 → 0 | 1 → 0 | 8 → 3 |
+| PM10 | 129 | 14 | 115 | 0 → 0 | 14 → 12 | 73 → 64 |
+| PM2.5 | 17 | 6 | 11 | 0 → 0 | 8 → 4 | 19 → 11 |
+| SO2 | 102 | 8 | 94 | — | 0 → 0 | — |
+| Benceno | 15 | 4 | 11 | 0 → 0 | 0 → 0 | — |
+
+- Insuficientes en el resto: CO 12, NO 7, NOX 7, O3 8, PM1 3, tolueno 4, xileno 4.
+- Par a par (NO2 y PM10R, 3 normas, 1.344 combinaciones): 0 diferencias entre medidas y consulta directa.
+- Contextos límite: solo 2026 o `AñoCompleto` = FALSE → BLANK; Felisa Munárriz 2020 → anual BLANK, insuficientes 1; filtro de mes u hora → mismo resultado que sin filtro (20 / 7).
+- Días, incumplimientos y horas: 0 celdas distintas respecto a antes del cambio.
+- Descripciones: 23 casos de BLANK descritos, comprobados con DAX; las cifras no cambian.
+- Guardado (Ctrl+S) comparado con el commit anterior y con el modelo abierto: 1 medida nueva, 1 expresión modificada, 16 descripciones; sin propiedades ni otros ficheros del modelo cambiados; disco = modelo en las 16 medidas.
+
+## 11. Siguiente — retomar aquí
+1. ✅ Medidas base. 2. ✅ Umbrales y superaciones permitidas. 3. ✅ Indicadores anual, horario y diario. ✅ Pasos 25 y 26. ✅ Criterio de validez anual y descripciones (30/11).
+
+**Siguiente:** informe de 3 páginas (PBIR) y README.
 - Opcional: `Estaciones-año que incumplen (horario)` (hoy sería 0 en todo).
 4. Pendientes de diseño: máxima diaria de la media móvil de 8 h (O3, CO) — DAX frente a precálculo en Power Query (regla: ≥ 6 h por media de 8 h y ≥ 18 medias por día); comparaciones con 2026 a igualdad de periodo.
 5. Opcional: mapa de estaciones (convertir X25830/Y25830 a latitud/longitud).
-6. Mantenimiento: añadir descripción a las 15 medidas (ninguna la tiene); limpiar las carpetas de años de la raíz.
+6. Mantenimiento: limpiar las carpetas de años de la raíz.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
@@ -246,12 +266,15 @@ Lógica común (solo cambian el texto del indicador y la columna devuelta):
 - El editor marca en rojo `DimFecha[Año]` en `Umbral horario`, pero la medida funciona (aviso falso del corrector; sin triángulo de advertencia).
 
 ### Carpeta `3. Cumplimiento` (validadas el 25/11; `TieneSentido` corregido y revalidado el 30/11)
-En las cuatro medidas de recuento, `TieneSentido` solo considera filas de `Umbrales` con `TipoValor` en `Valor límite`, `Valor objetivo` o `Guía` (en la de incumplimiento, además con `SuperacionesMax`).
+Las 16 medidas tienen descripción en el modelo (30/11).
+
+En las cuatro medidas de recuento con umbral, `TieneSentido` solo considera filas de `Umbrales` con `TipoValor` en `Valor límite`, `Valor objetivo` o `Guía` (en la de incumplimiento, además con `SuperacionesMax`).
 
 | Medida | Qué calcula | Formato | Clave del diseño |
 |---|---|---|---|
 | `% del umbral anual` | `DIVIDE([Concentración media], [Umbral anual])` con una estación y un año | Porcentaje, 0 | BLANK si no hay una estación y un año |
-| `Estaciones-año sobre umbral anual` | Pares estación × año con media > umbral anual | Entero | `FILTER(CROSSJOIN(VALUES(estación), VALUES(año)), …)` + transición de contexto; `NOT ISBLANK` en media **y umbral** (BLANK se compara como 0 → sin esa comprobación el O3 "superaría" en todos los pares); `TieneSentido` + `COALESCE`. **Pendiente: criterio de validez anual** |
+| `Estaciones-año sobre umbral anual` | Pares estación × año **evaluables** (año completo y cobertura ≥ 90 %) con media > umbral anual | Entero | Años con `KEEPFILTERS(DimFecha[AñoCompleto] = TRUE())`; cobertura y media del par con `ALLEXCEPT(DimFecha, DimFecha[Año])` y `REMOVEFILTERS(DimHora)`; `NOT ISBLANK` en media **y umbral** (BLANK se compara como 0); `TieneSentido` exige algún par evaluable; `COALESCE` |
+| `Estaciones-año con datos insuficientes` | Pares estación × año completo con datos y cobertura < 90 % | Entero | Mismos pares y modificadores; no depende de la norma; BLANK sin un contaminante o sin pares con datos |
 | `Horas sobre umbral horario` | Horas con valor > umbral horario | Entero, miles | `SUMX` sobre pares estación × año; por par `CALCULATE(COUNTROWS(FactMedicion), FactMedicion[Valor] > Umbral)` |
 | `Días sobre umbral diario` | Días válidos (≥ 18 h) con media diaria > umbral diario | Entero, miles | `SUMX(VALUES(Año))` → umbral una vez por año; `CALCULATETABLE(SUMMARIZE(FactMedicion, Estacion, Fecha))` (sin CALCULATETABLE el contexto de fila del año no filtra y se contaría 16 veces); `FILTER([Mediciones] >= 18 && [Concentración media] > Umbral)` |
 | `Estaciones-año que incumplen (diario)` | Pares estación × año con días sobre umbral > superaciones permitidas | Entero | `TieneSentido` exige `SuperacionesMax` no vacía → OMS = BLANK |

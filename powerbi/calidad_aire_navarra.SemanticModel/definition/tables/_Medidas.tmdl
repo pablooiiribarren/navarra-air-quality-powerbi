@@ -1,6 +1,7 @@
 table _Medidas
 	lineageTag: 573b8111-42ca-4f17-9ec4-b9aafa390b9b
 
+	/// Número de datos horarios en el contexto (con un solo contaminante, horas con dato). BLANK si no hay ningún dato.
 	measure Mediciones =
 			
 			COUNTROWS ( FactMedicion )
@@ -8,6 +9,7 @@ table _Medidas
 		displayFolder: 1. Base
 		lineageTag: 786ec3d9-eaae-401b-975d-7829117e5ef7
 
+	/// Media de los valores horarios, en µg/m³ (CO en mg/m³); cada hora pesa igual. BLANK si no hay exactamente un contaminante en el contexto o no hay datos.
 	measure 'Concentración media' =
 			
 			IF (
@@ -18,6 +20,7 @@ table _Medidas
 		displayFolder: 1. Base
 		lineageTag: 48041f49-e9ae-4be2-b0b1-d1b526f438eb
 
+	/// Media de las medias de cada estación (todas pesan igual); no corrige el efecto composición. BLANK si no hay exactamente un contaminante o ninguna estación tiene datos.
 	measure 'Concentración media (estaciones)' =
 			
 			IF (
@@ -31,6 +34,7 @@ table _Medidas
 		displayFolder: 1. Base
 		lineageTag: 0c2aac01-6054-484c-aad5-236ef138abe6
 
+	/// Auxiliar: horas teóricas del periodo hasta la última fecha con datos (días × horas del contexto), sin depender de estación ni contaminante. BLANK si todo el periodo es posterior al último dato.
 	measure 'Horas posibles' =
 			
 			VAR UltimaFecha =
@@ -46,6 +50,7 @@ table _Medidas
 
 		changedProperty = IsHidden
 
+	/// Horas con dato sobre horas posibles del periodo; un año de alta o baja cuenta entero. BLANK si no hay exactamente una estación y un contaminante, o si no hay datos.
 	measure 'Cobertura %' =
 			
 			IF (
@@ -57,6 +62,7 @@ table _Medidas
 		displayFolder: 1. Base
 		lineageTag: c889e802-c2d2-4c31-8ee9-dc1cc6fa571b
 
+	/// Umbral de la media anual para la norma elegida (límite, objetivo o guía, por ese orden). BLANK sin un único contaminante y norma, si la norma no lo fija o si ningún valor cubre todos los años del periodo.
 	measure 'Umbral anual' =
 			
 			VAR AnioIni = MIN ( DimFecha[Año] )
@@ -91,6 +97,7 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: fc9e9cd4-7c19-4a91-88e5-f724674c1805
 
+	/// Umbral de la media diaria para la norma elegida (límite, objetivo o guía, por ese orden). BLANK sin un único contaminante y norma, si la norma no lo fija o si ningún valor cubre todos los años del periodo.
 	measure 'Umbral diario' =
 			
 			VAR AnioIni = MIN ( DimFecha[Año] )
@@ -125,6 +132,7 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: d698cd4f-3fcd-4f4b-9917-b7132b549807
 
+	/// Umbral de la media horaria para la norma elegida; excluye información y alerta. BLANK sin un único contaminante y norma, si la norma no lo fija (p. ej., O3) o si ningún valor cubre todos los años.
 	measure 'Umbral horario' =
 			
 			VAR AnioIni = MIN ( DimFecha[Año] )
@@ -159,6 +167,7 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: 717d8d20-1955-47af-b7e7-04f829fde589
 
+	/// Concentración media como porcentaje del umbral anual; no aplica el criterio de validez (también años incompletos). BLANK si no hay una sola estación y un solo año, o falta el dato o el umbral.
 	measure '% del umbral anual' =
 			
 			IF (
@@ -170,15 +179,35 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 7c08a349-99f4-4ad2-889b-4745636fcfb8
 
+	/// Pares estación × año completo con cobertura ≥ 90 % y media del año natural sobre el umbral anual (ignora filtros de mes, día y hora). BLANK sin un único contaminante y norma, sin umbral o sin pares evaluables.
 	measure 'Estaciones-año sobre umbral anual' =
 			
+			VAR ParesAnioCompleto =
+			    CROSSJOIN (
+			        VALUES ( DimEstacion[Estacion] ),
+			        CALCULATETABLE (
+			            VALUES ( DimFecha[Año] ),
+			            KEEPFILTERS ( DimFecha[AñoCompleto] = TRUE () )
+			        )
+			    )
+			VAR ParesEvaluables =
+			    FILTER (
+			        ParesAnioCompleto,
+			        CALCULATE (
+			            [Cobertura %],
+			            ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			            REMOVEFILTERS ( DimHora )
+			        ) >= 0.9
+			    )
 			VAR ParesSobreUmbral =
 			    FILTER (
-			        CROSSJOIN (
-			            VALUES ( DimEstacion[Estacion] ),
-			            VALUES ( DimFecha[Año] )
-			        ),
-			        VAR Media = [Concentración media]
+			        ParesEvaluables,
+			        VAR Media =
+			            CALCULATE (
+			                [Concentración media],
+			                ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			                REMOVEFILTERS ( DimHora )
+			            )
 			        VAR Umbral = [Umbral anual]
 			        RETURN
 			            NOT ISBLANK ( Media )
@@ -195,13 +224,14 @@ table _Medidas
 			                    && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
 			            )
 			        )
-			        && NOT ISBLANK ( [Mediciones] )
+			        && NOT ISEMPTY ( ParesEvaluables )
 			RETURN
 			    IF ( TieneSentido, COALESCE ( COUNTROWS ( ParesSobreUmbral ), 0 ) )
 		formatString: 0
 		displayFolder: 3. Cumplimiento
 		lineageTag: 5c387c4f-f98d-4578-87c8-4421686d142e
 
+	/// Horas-estación con valor sobre el umbral horario, incluidos años incompletos. BLANK sin un único contaminante y norma, si no hay umbral horario aplicable (p. ej., O3 u OMS) o si no hay datos.
 	measure 'Horas sobre umbral horario' =
 			
 			VAR Horas =
@@ -237,6 +267,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 9f10aadf-c257-47c6-b250-7d5f7430c74c
 
+	/// Horas al año que la norma permite superar el umbral horario. BLANK sin un único contaminante y norma, sin umbral horario aplicable o si la norma no fija un número.
 	measure 'Superaciones permitidas horarias' =
 			
 			VAR AnioIni = MIN ( DimFecha[Año] )
@@ -271,6 +302,7 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: 4df816cd-7af0-489f-a904-afd182e6ca48
 
+	/// Días-estación con al menos 18 horas de dato y media sobre el umbral diario (no usar con filtro de hora: daría 0). BLANK sin un único contaminante y norma, sin umbral diario aplicable o sin datos.
 	measure 'Días sobre umbral diario' =
 			
 			VAR Dias =
@@ -308,6 +340,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: a57b0ac7-6a1d-4ce5-b023-cbc1dac36266
 
+	/// Días al año que la norma permite superar el umbral diario. BLANK sin un único contaminante y norma, sin umbral diario aplicable o si la norma no fija un número (OMS).
 	measure 'Superaciones permitidas diarias' =
 			
 			VAR AnioIni = MIN ( DimFecha[Año] )
@@ -342,6 +375,7 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: e6b63c97-9203-4d47-b99a-4648cff8e06d
 
+	/// Pares estación × año con más días sobre el umbral diario que los permitidos; no exige cobertura anual e incluye el año en curso. BLANK sin un único contaminante y norma, sin superaciones permitidas (OMS) o sin datos.
 	measure 'Estaciones-año que incumplen (diario)' =
 			
 			VAR ParesQueIncumplen =
@@ -373,6 +407,41 @@ table _Medidas
 		formatString: 0
 		displayFolder: 3. Cumplimiento
 		lineageTag: 48082952-1640-48d5-b245-adf5c88a6c86
+
+	/// Pares estación × año completo con datos pero cobertura anual < 90 %, excluidos del recuento anual; no depende de la norma. BLANK si no hay un único contaminante o ningún par de año completo con datos.
+	measure 'Estaciones-año con datos insuficientes' =
+			
+			VAR ParesAnioCompleto =
+			    CROSSJOIN (
+			        VALUES ( DimEstacion[Estacion] ),
+			        CALCULATETABLE (
+			            VALUES ( DimFecha[Año] ),
+			            KEEPFILTERS ( DimFecha[AñoCompleto] = TRUE () )
+			        )
+			    )
+			VAR ParesConDatos =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ParesAnioCompleto,
+			            "@Cobertura",
+			                CALCULATE (
+			                    [Cobertura %],
+			                    ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			                    REMOVEFILTERS ( DimHora )
+			                )
+			        ),
+			        NOT ISBLANK ( [@Cobertura] )
+			    )
+			VAR ParesInsuficientes =
+			    FILTER ( ParesConDatos, [@Cobertura] < 0.9 )
+			VAR TieneSentido =
+			    HASONEVALUE ( DimContaminante[Contaminante] )
+			        && NOT ISEMPTY ( ParesConDatos )
+			RETURN
+			    IF ( TieneSentido, COALESCE ( COUNTROWS ( ParesInsuficientes ), 0 ) )
+		formatString: 0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 8ff83319-cc8b-4f05-95db-1c335369f532
 
 	column Columna1
 		dataType: string
