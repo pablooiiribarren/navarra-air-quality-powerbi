@@ -82,13 +82,28 @@ table FactMedicion
 		summarizeBy: none
 		sourceColumn: HoraOficial
 
+	/// De dónde sale cada valor: CSV, PM10R (columna PM10R del CSV, en la serie única de PM10), AEMA (serie enviada por España a la Agencia Europea de Medio Ambiente), Sin corregir (partículas sin ninguna versión que reproduzca la cifra oficial) o No contrastado (partículas del año en curso).
+	column Origen
+		dataType: string
+		lineageTag: 109783cd-16e3-4ef8-aeb8-6cfd5d5df370
+		summarizeBy: none
+		sourceColumn: Origen
+
+	/// Falso en los valores 'Sin corregir' y 'No contrastado': se muestran, pero no entran en ningún recuento de cumplimiento.
+	column Comparable
+		dataType: boolean
+		isHidden
+		lineageTag: 6585f420-961a-41ae-8f70-7b49629163c0
+		summarizeBy: none
+		sourceColumn: Comparable
+
 	partition FactMedicion = m
 		mode: import
 		source =
 				let
 				    Origen = Ficheros,
 				
-				    // Estación canónica a nivel de fichero (152 búsquedas, no millones)
+				    // Estación canónica a nivel de fichero (una búsqueda por fichero, no por fila)
 				    ConAlias = Table.NestedJoin(Origen, {"CodigoFichero"}, AliasEstacion, {"CodigoFichero"},
 				        "Alias", JoinKind.LeftOuter),
 				    ConEstacion = Table.ExpandTableColumn(ConAlias, "Alias", {"Estacion"}),
@@ -104,9 +119,56 @@ table FactMedicion
 				        {"Fecha", "Hora", "Contaminante", "ColumnaOriginal", "Valor"}),
 				    Tipos = Table.TransformColumnTypes(Expandida, {{"Estacion", type text}}),
 				
-				    // El PM10R de 2011 duplica la medición de PM10 (con factor de corrección)
-				    #"Quitar PM10R duplicado 2011" = Table.SelectRows(Tipos,
-				        each not ([Contaminante] = "PM10R" and Date.Year([Fecha]) = 2011)),
+				    // Serie única de PM10 y PM2.5: para cada estación y año, la versión elegida por script/elegir_particulas.py
+				    RutaDatos = Text.BeforeDelimiter(RutaRaw, "raw\", {0, RelativePosition.FromEnd}),
+				    Versiones = Table.Buffer(Table.PromoteHeaders(Csv.Document(
+				        File.Contents(RutaDatos & "ref\particulas_version.csv"),
+				        [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]))),
+				    Mapa = Record.FromList(
+				        List.Transform(Table.ToRecords(Versiones), each [Fuente = [Fuente], Origen = [Origen]]),
+				        List.Transform(Table.ToRecords(Versiones), each [Estacion] & "|" & [Anio] & "|" & [Contaminante])),
+				
+				    // De los CSV se conserva la columna elegida. Si falta la versión de algún año, el refresco falla
+				    ConOrigen = Table.AddColumn(Tipos, "Origen", each
+				        if [Contaminante] = "PM10" or [Contaminante] = "PM10R" or [Contaminante] = "PM2.5" then
+				            let
+				                Serie = if [Contaminante] = "PM10R" then "PM10" else [Contaminante],
+				                Version = Record.Field(Mapa, [Estacion] & "|" & Text.From(Date.Year([Fecha])) & "|" & Serie)
+				            in
+				                if Version[Fuente] = "CSV " & [Contaminante] then Version[Origen] else null
+				        else "CSV", type nullable text),
+				    DeCSV = Table.ReplaceValue(Table.SelectRows(ConOrigen, each [Origen] <> null),
+				        "PM10R", "PM10", Replacer.ReplaceValue, {"Contaminante"}),
+				
+				    // Estaciones y años cuya versión elegida es la serie enviada a la AEMA
+				    fnAEMA = (grupo as record) as table =>
+				        let
+				            Datos = Parquet.Document(File.Contents(RutaDatos & "eea\" & Text.Replace(grupo[FicheroAEMA], "/", "\"))),
+				            Validas = Table.SelectRows(Datos, each [Validity] > 0 and [AggType] = "hour" and [Value] <> null),
+				            // la serie verificada (e1a) va en UTC+1; la histórica, en UTC
+				            Desfase = if Text.StartsWith(grupo[FicheroAEMA], "e1a/") then #duration(0, 1, 0, 0) else #duration(0, 0, 0, 0),
+				            ConInicio = Table.AddColumn(Validas, "Inicio", each [Start] - Desfase, type datetime),
+				            Anios = grupo[Filas][Anio],
+				            DeLosAnios = Table.SelectRows(ConInicio, each List.Contains(Anios, Text.From(Date.Year([Inicio])))),
+				            PorAnio = Record.FromList(grupo[Filas][Origen], Anios),
+				            C1 = Table.AddColumn(DeLosAnios, "Estacion", each grupo[Estacion], type text),
+				            C2 = Table.AddColumn(C1, "Fecha", each DateTime.Date([Inicio]), type date),
+				            C3 = Table.AddColumn(C2, "Hora", each Time.Hour([Inicio]), Int64.Type),
+				            C4 = Table.AddColumn(C3, "Contaminante", each grupo[Contaminante], type text),
+				            C5 = Table.AddColumn(C4, "ColumnaOriginal", each grupo[FicheroAEMA], type text),
+				            C6 = Table.AddColumn(C5, "Valor", each Number.From([Value]), type number),
+				            C7 = Table.AddColumn(C6, "Origen", each Record.Field(PorAnio, Text.From(Date.Year([Inicio]))), type text)
+				        in
+				            Table.SelectColumns(C7,
+				                {"Estacion", "Fecha", "Hora", "Contaminante", "ColumnaOriginal", "Valor", "Origen"}),
+				    GruposAEMA = Table.Group(Table.SelectRows(Versiones, each [Fuente] = "AEMA"),
+				        {"FicheroAEMA", "Estacion", "Contaminante"}, {{"Filas", each _, type table}}),
+				    DeAEMA = Table.Combine(List.Transform(Table.ToRecords(GruposAEMA), fnAEMA)),
+				
+				    Todas = Table.Combine({DeCSV, DeAEMA}),
+				    // Sin corregir y No contrastado se muestran, pero no cuentan en el cumplimiento
+				    ConComparable = Table.AddColumn(Todas, "Comparable",
+				        each [Origen] <> "Sin corregir" and [Origen] <> "No contrastado", type logical),
 				
 				    // Hora oficial peninsular, solo para el perfil horario. Fecha y Hora van en UTC: +1 h en invierno y
 				    // +2 h entre la 01:00 UTC del último domingo de marzo y la del último domingo de octubre
@@ -116,7 +178,7 @@ table FactMedicion
 				                Duration.Days(Date.StartOfWeek(#date(anio, mes, 31), Day.Sunday) - #date(2011, 1, 1)) * 24 + 1
 				        in
 				            [Desde = Cambio(3), Hasta = Cambio(10)])),
-				    #"Hora oficial" = Table.AddColumn(#"Quitar PM10R duplicado 2011", "HoraOficial", each
+				    #"Hora oficial" = Table.AddColumn(ConComparable, "HoraOficial", each
 				        let
 				            DelAnio = CambiosHora{Date.Year([Fecha]) - 2011},
 				            Indice = Duration.Days([Fecha] - #date(2011, 1, 1)) * 24 + [Hora],

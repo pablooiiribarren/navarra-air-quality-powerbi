@@ -158,11 +158,14 @@ Ozone has an hourly *information* threshold (180 µg/m³), which is a warning ra
 
 ## Open and reproduce
 
-1. Get the raw files (Python with `requests`), from the repository root:
+1. Install the script dependencies (versions pinned in `requirements.txt`, tested with Python 3.11 on Windows) and get the raw files, from the repository root:
 
    ```bash
+   python -m pip install -r requirements.txt
    python script/download_data.py
    ```
+
+   The download scripts verify TLS certificates against the operating system's certificate store (through `truststore`), which avoids `CERTIFICATE_VERIFY_FAILED` errors on machines where Python's own certificate bundle is not enough. Verification is never disabled. If `pip` itself fails with that error (seen with pip 24.0), run `python -m pip install --use-feature=truststore -r requirements.txt`.
 
    `data/raw/manifest.csv` records the source URL and SHA-256 of each file used here. A later download may bring revised or newer data and change the figures.
 

@@ -1,0 +1,20 @@
+# Direct dependencies of the scripts in script/, pinned to the versions they were run with
+# (Python 3.11.9, Windows). script/verify.py uses only the standard library.
+#
+#   python -m pip install -r requirements.txt
+
+# download_data.py, download_eea.py, download_miteco.py
+requests==2.32.5
+truststore==0.10.5
+
+# elegir_particulas.py (official spreadsheets and EEA Parquet files)
+openpyxl==3.1.5
+xlrd==2.0.2
+pyarrow==21.0.0
+
+# profile_raw.py
+pandas==2.3.3
+numpy==2.3.4
+
+# estaciones_shp_a_csv.py
+pyshp==3.1.9

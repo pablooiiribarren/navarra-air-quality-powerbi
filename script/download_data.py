@@ -39,7 +39,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-import requests
+# TLS certificates are verified against the operating system store (on Windows, the
+# Windows certificate store). Verification stays on. Must run before importing requests.
+import truststore
+
+truststore.inject_into_ssl()
+
+import requests  # noqa: E402
 
 BASE_URL = "https://datosabiertos.navarra.es"
 SEARCH_URL = f"{BASE_URL}/api/3/action/package_search"

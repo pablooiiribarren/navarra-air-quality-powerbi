@@ -4,7 +4,7 @@
 - Pregunta de negocio: "¿Cumple el aire de Navarra los límites legales y las recomendaciones de la OMS? ¿Dónde y cuándo no, y está mejorando?"
 - Referencias: RD 102/2011 (ley vigente 2011–2026), UE 2030 (Directiva 2024/2881), OMS 2021.
 - Estado completo del proyecto (modelo, consultas, medidas, validaciones, decisiones): `docs/estado_proyecto.md`. **Léelo entero antes de cualquier cambio.**
-- Rutas: datos brutos `data/raw/` (160 CSV), referencia `data/ref/`, scripts `script/`, proyecto Power BI `powerbi/`.
+- Rutas: datos brutos `data/raw/` (160 CSV), series de la AEMA `data/eea/`, evaluaciones del Ministerio `data/miteco/`, referencia `data/ref/`, scripts `script/`, proyecto Power BI `powerbi/`.
 - Informe en español. README en inglés.
 - Datos con licencia CC BY 4.0: atribución en el informe y en el README, indicar cambios, no insinuar respaldo oficial.
 
@@ -23,10 +23,10 @@
 ## Definiciones que no se pueden romper
 - Cumplimiento por **estación × año natural**, nunca con la media de la red.
 - Tendencias por estación o con un conjunto fijo de estaciones: la red pasa de 9–10 estaciones (2011–2022) a 11 (desde 2023) (efecto composición).
-- PM10 es **una sola serie** (decidido el 01/12, **pendiente de implementar**; sustituye a la antigua regla de separar PM10 y PM10R y al borrado del PM10R de 2011): en cada estación × año se usa la versión que reproduce la cifra oficial (PM10 del CSV, PM10R del CSV o AEMA). Si ninguna la reproduce, el par queda "sin corregir": fuera de los recuentos de cumplimiento, como los datos insuficientes, pero visible. Sin factores estimados. Cada valor lleva su origen en los hechos. La misma regla se aplica a PM2.5. No se implementa el descuento por fuentes naturales (limitación documentada). Ver `docs/estado_proyecto.md`, sección 17.
+- PM10 es **una sola serie** (desde el 01/12; sustituye a la antigua regla de separar PM10 y PM10R y al borrado del PM10R de 2011). En cada estación × año se usa la versión (PM10 o PM10R del CSV, o AEMA) que reproduce la cifra oficial; si el Ministerio publica cifra, prevalece sobre la AEMA; en 2011–2012 sin cifra del Ministerio, la referencia es la serie enviada a la AEMA. Lo que no reproduce nada es «Sin corregir» y el año en curso, «No contrastado»: se muestran, pero no entran en ningún recuento (`FactMedicion[Comparable]`). Sin factores estimados. Igual en PM2.5. Cada valor lleva su origen en `FactMedicion[Origen]`. El descuento por fuentes naturales no se implementa. Ver `docs/estado_proyecto.md`, sección 17.
 - Felisa Munárriz y Plaza de la Cruz son series separadas (traslado de estación).
-- 2026 es parcial (hasta el 30/09/2026): siempre aparte; comparaciones a igualdad de periodo; usar `DimFecha[AñoCompleto]`.
-- Validez: media diaria con ≥ 18 h de datos. Media anual con ≥ 90 % de las horas; los pares por debajo son "datos insuficientes": fuera de los recuentos de cumplimiento, pero visibles en la evolución.
+- 2026 es parcial (hasta el 30/09/2026): siempre aparte; comparaciones a igualdad de periodo; usar `DimFecha[AñoCompleto]`. Nunca entra en los recuentos anuales. En los recuentos diarios y horarios sí cuenta (un día o un incumplimiento ya observado es real, como con los datos insuficientes), salvo en las partículas, cuyo 2026 es «No contrastado» y no se puede dar por comparable.
+- Validez: media diaria con ≥ 18 h de datos. Media anual con ≥ 90 % de las horas; los pares por debajo son "datos insuficientes": fuera de los recuentos de cumplimiento, pero visibles en la evolución. Los pares "Sin corregir" se cuentan aparte (cada par excluido tiene un solo motivo; "Sin corregir" tiene prioridad).
 - Umbral aplicable: Valor límite > Valor objetivo > Guía. Umbrales de alerta e información excluidos. Norma elegida con un segmentador de selección única sobre `Umbrales[Norma]`.
 - Recuentos de cumplimiento: 0 cuando la pregunta tiene sentido, BLANK cuando no (patrón `TieneSentido` + `COALESCE`).
 - Concentraciones solo mediante medidas. `FactMedicion[Valor]` oculta y en "No resumir".

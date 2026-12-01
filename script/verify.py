@@ -161,7 +161,7 @@ def dax_query(v):
 
 
 DIRECT = {
-    "d_daily": 'EVALUATE ADDCOLUMNS ( SUMMARIZE ( FactMedicion, FactMedicion[Contaminante], FactMedicion[Estacion], FactMedicion[Fecha] ), "N", CALCULATE ( COUNTROWS ( FactMedicion ) ), "S", CALCULATE ( SUM ( FactMedicion[Valor] ) ) )',
+    "d_daily": 'EVALUATE ADDCOLUMNS ( SUMMARIZE ( FactMedicion, FactMedicion[Contaminante], FactMedicion[Estacion], FactMedicion[Fecha], FactMedicion[Comparable] ), "N", CALCULATE ( COUNTROWS ( FactMedicion ) ), "S", CALCULATE ( SUM ( FactMedicion[Valor] ) ) )',
     "d_hourly": 'EVALUATE ADDCOLUMNS ( SUMMARIZE ( FactMedicion, FactMedicion[Contaminante], FactMedicion[Estacion], DimFecha[Año], DimFecha[DiaSemana], FactMedicion[HoraOficial] ), "N", CALCULATE ( COUNTROWS ( FactMedicion ) ), "S", CALCULATE ( SUM ( FactMedicion[Valor] ) ) )',
     "d_over": 'EVALUATE FILTER ( FactMedicion, ( FactMedicion[Contaminante] = "SO2" && FactMedicion[Valor] > 350 ) || ( FactMedicion[Contaminante] = "NO2" && FactMedicion[Valor] > 200 ) || ( FactMedicion[Contaminante] = "O3" && FactMedicion[Valor] > 180 ) )',
     "m_o3": 'EVALUATE ROW ( "Informacion", CALCULATE ( [Mediciones], DimContaminante[Contaminante] = "O3", FactMedicion[Valor] > 180 ), "Alerta", CALCULATE ( [Mediciones], DimContaminante[Contaminante] = "O3", FactMedicion[Valor] > 240 ) + 0 )',
@@ -214,6 +214,9 @@ for r in table("d_fechas"):
 print(f"DimFecha frente a calendario propio: {len(cal)} días, {bad_dates} diferencias")
 
 daily = [(r["Contaminante"], r["Estacion"], dt.date.fromisoformat(r["Fecha"]), int(r["N"]), float(r["S"])) for r in table("d_daily")]
+# pares con valores "Sin corregir" o "No contrastado": se muestran, pero no entran en el cumplimiento
+excluded = {(r["Contaminante"], r["Estacion"], dt.date.fromisoformat(r["Fecha"]).year)
+            for r in table("d_daily") if r["Comparable"] != "True"}
 hourly = [(r["Contaminante"], r["Estacion"], int(r["Año"]), int(r["DiaSemana"]), int(r["HoraOficial"]), int(r["N"]), float(r["S"])) for r in table("d_hourly")]
 annual = defaultdict(lambda: [0, 0.0])
 for c, s, f, n, tot in daily:
@@ -436,7 +439,7 @@ def expected(v):
                 elif m == "Superaciones permitidas diarias":
                     val = threshold(cont, norm, "Media diaria", years[0], years[-1], "SuperacionesMax") if cont else None
                 elif m == "% del umbral anual":
-                    if cont and single_station and len(years) == 1:
+                    if cont and single_station and len(years) == 1 and (cont, single_station, years[0]) not in excluded:
                         u = threshold(cont, norm, "Media anual", years[0], years[0])
                         val = (b["s"] / b["n"]) / u if u and b["n"] else None
                 elif m in ("Estaciones-año sobre umbral anual", "Estaciones-año con datos insuficientes"):
@@ -446,11 +449,14 @@ def expected(v):
                             if (cont, s, y) in annual:
                                 n, t = annual[(cont, s, y)]
                                 days_year = 366 if calendar.isleap(y) else 365
-                                pairs.append((y, n / (days_year * 24), t / n))
+                                if (cont, s, y) in excluded:
+                                    pairs.append((y, None, t / n))
+                                else:
+                                    pairs.append((y, n / (days_year * 24), t / n))
                     if m.endswith("insuficientes"):
-                        val = sum(1 for _, cov, _m in pairs if cov < 0.9) if cont and pairs else None
+                        val = sum(1 for _, cov, _m in pairs if cov is not None and cov < 0.9) if cont and pairs else None
                     else:
-                        ok = [(y, mean) for y, cov, mean in pairs if cov >= 0.9]
+                        ok = [(y, mean) for y, cov, mean in pairs if cov is not None and cov >= 0.9]
                         if cont and norm and has_threshold(cont, norm, "Media anual") and ok:
                             val = 0
                             for y, mean in ok:
@@ -460,20 +466,24 @@ def expected(v):
                     over = defaultdict(int)
                     if uses_hour:
                         raise ValueError("medida diaria con eje horario")
-                    for c, s, f, n, t in b["days"]:
+                    comparable = [x for x in b["days"] if (x[0], x[1], x[2].year) not in excluded]
+                    for c, s, f, n, t in comparable:
                         u = threshold(c, norm, "Media diaria", f.year, f.year)
                         if u is not None and n >= 18 and above(t / n, u):
                             over[(s, f.year)] += 1
                     if m.startswith("Días"):
-                        val = sum(over.values()) if cont and norm and has_threshold(cont, norm, "Media diaria") else None
+                        val = sum(over.values()) if cont and norm and comparable and has_threshold(cont, norm, "Media diaria") else None
                     else:
-                        if cont and norm and has_threshold(cont, norm, "Media diaria", need_max=True):
+                        if cont and norm and comparable and has_threshold(cont, norm, "Media diaria", need_max=True):
                             val = sum(1 for (s, y), n in over.items()
                                       if (lim := threshold(cont, norm, "Media diaria", y, y, "SuperacionesMax")) is not None and n > lim)
                 elif m in ("Media anual (datos insuficientes)", "Fondo datos insuficientes"):
                     if cont and single_station and len(years) == 1 and years[0] <= 2025 and (cont, single_station, years[0]) in annual:
                         n, t = annual[(cont, single_station, years[0])]
-                        if n / ((366 if calendar.isleap(years[0]) else 365) * 24) < 0.9:
+                        low = n / ((366 if calendar.isleap(years[0]) else 365) * 24) < 0.9
+                        if (cont, single_station, years[0]) in excluded:
+                            val = "#FCE4D6" if m.startswith("Fondo") else None
+                        elif low:
                             val = "#D9D9D9" if m.startswith("Fondo") else t / n
                 else:
                     raise ValueError("medida sin segunda vía: " + m)

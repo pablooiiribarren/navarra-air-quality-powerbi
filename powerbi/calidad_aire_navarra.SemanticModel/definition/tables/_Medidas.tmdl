@@ -167,19 +167,22 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: 717d8d20-1955-47af-b7e7-04f829fde589
 
-	/// Concentración media como porcentaje del umbral anual; no aplica el criterio de validez (también años incompletos). BLANK si no hay una sola estación y un solo año, o falta el dato o el umbral.
+	/// Concentración media como porcentaje del umbral anual; no aplica el criterio de cobertura (también años incompletos). BLANK si no hay una sola estación y un solo año, si falta el dato o el umbral, o si los valores son 'Sin corregir' o 'No contrastado'.
 	measure '% del umbral anual' =
 			
 			IF (
 			    HASONEVALUE ( DimEstacion[Estacion] )
-			        && HASONEVALUE ( DimFecha[Año] ),
+			        && HASONEVALUE ( DimFecha[Año] )
+			        && ISEMPTY (
+			            CALCULATETABLE ( FactMedicion, REMOVEFILTERS ( DimHora ), FactMedicion[Comparable] = FALSE () )
+			        ),
 			    DIVIDE ( [Concentración media], [Umbral anual] )
 			)
 		formatString: 0\ %;-0\ %;0\ %
 		displayFolder: 3. Cumplimiento
 		lineageTag: 7c08a349-99f4-4ad2-889b-4745636fcfb8
 
-	/// Pares estación × año completo con cobertura ≥ 90 % y media del año natural sobre el umbral anual (ignora filtros de mes, día y hora). La media se redondea una vez, antes de comparar, a los decimales del valor legislado (Decisión 2011/850/UE, anexo I.A.2). BLANK sin un único contaminante y norma, sin umbral o sin pares evaluables.
+	/// Pares estación × año completo comparables (ni 'Sin corregir' ni 'No contrastado'), con cobertura ≥ 90 % y media del año natural sobre el umbral anual (ignora filtros de mes, día y hora). La media se redondea una vez, antes de comparar, a los decimales del valor legislado (Decisión 2011/850/UE, anexo I.A.2). BLANK sin un único contaminante y norma, sin umbral o sin pares evaluables.
 	measure 'Estaciones-año sobre umbral anual' =
 			
 			VAR ParesAnioCompleto =
@@ -198,6 +201,14 @@ table _Medidas
 			            ALLEXCEPT ( DimFecha, DimFecha[Año] ),
 			            REMOVEFILTERS ( DimHora )
 			        ) >= 0.9
+			            && ISEMPTY (
+			                CALCULATETABLE (
+			                    FactMedicion,
+			                    ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			                    REMOVEFILTERS ( DimHora ),
+			                    FactMedicion[Comparable] = FALSE ()
+			                )
+			            )
 			    )
 			VAR ParesSobreUmbral =
 			    FILTER (
@@ -232,7 +243,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 5c387c4f-f98d-4578-87c8-4421686d142e
 
-	/// Horas-estación con valor sobre el umbral horario, incluidos años incompletos; cada valor se redondea una vez, antes de comparar, a los decimales del valor legislado. BLANK sin un único contaminante y norma, si no hay umbral horario aplicable (p. ej., O3 u OMS) o si no hay datos.
+	/// Horas-estación comparables con valor sobre el umbral horario, incluidos años incompletos; cada valor se redondea una vez, antes de comparar, a los decimales del valor legislado. BLANK sin un único contaminante y norma, si no hay umbral horario aplicable (p. ej., O3 u OMS) o si no hay datos comparables.
 	measure 'Horas sobre umbral horario' =
 			
 			VAR Horas =
@@ -248,6 +259,7 @@ table _Medidas
 			                NOT ISBLANK ( Umbral ),
 			                CALCULATE (
 			                    COUNTROWS ( FactMedicion ),
+			                    KEEPFILTERS ( FactMedicion[Comparable] = TRUE () ),
 			                    ROUND ( ROUND ( FactMedicion[Valor], 9 ), Decimales ) > Umbral
 			                )
 			            )
@@ -262,7 +274,7 @@ table _Medidas
 			                    && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
 			            )
 			        )
-			        && NOT ISBLANK ( [Mediciones] )
+			        && NOT ISBLANK ( CALCULATE ( [Mediciones], KEEPFILTERS ( FactMedicion[Comparable] = TRUE () ) ) )
 			RETURN
 			    IF ( TieneSentido, COALESCE ( Horas, 0 ) )
 		formatString: #,0
@@ -304,27 +316,30 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: 4df816cd-7af0-489f-a904-afd182e6ca48
 
-	/// Días-estación con al menos 18 horas de dato y media sobre el umbral diario; la media se redondea una vez, antes de comparar, a los decimales del valor legislado. Días en UTC. No usar con filtro de hora: daría 0. BLANK sin un único contaminante y norma, sin umbral diario aplicable o sin datos.
+	/// Días-estación comparables (ni 'Sin corregir' ni 'No contrastado') con al menos 18 horas de dato y media sobre el umbral diario; la media se redondea una vez, antes de comparar, a los decimales del valor legislado. Días en UTC. No usar con filtro de hora: daría 0. BLANK sin un único contaminante y norma, sin umbral diario aplicable o sin datos comparables.
 	measure 'Días sobre umbral diario' =
 			
 			VAR Dias =
-			    SUMX (
-			        VALUES ( DimFecha[Año] ),
-			        VAR Umbral = [Umbral diario]
-			        VAR Decimales = IF ( Umbral = INT ( Umbral ), 0, 1 )
-			        RETURN
-			            IF (
-			                NOT ISBLANK ( Umbral ),
-			                COUNTROWS (
-			                    FILTER (
-			                        CALCULATETABLE (
-			                            SUMMARIZE ( FactMedicion, DimEstacion[Estacion], DimFecha[Fecha] )
-			                        ),
-			                        [Mediciones] >= 18
-			                            && ROUND ( ROUND ( [Concentración media], 9 ), Decimales ) > Umbral
+			    CALCULATE (
+			        SUMX (
+			            VALUES ( DimFecha[Año] ),
+			            VAR Umbral = [Umbral diario]
+			            VAR Decimales = IF ( Umbral = INT ( Umbral ), 0, 1 )
+			            RETURN
+			                IF (
+			                    NOT ISBLANK ( Umbral ),
+			                    COUNTROWS (
+			                        FILTER (
+			                            CALCULATETABLE (
+			                                SUMMARIZE ( FactMedicion, DimEstacion[Estacion], DimFecha[Fecha] )
+			                            ),
+			                            [Mediciones] >= 18
+			                                && ROUND ( ROUND ( [Concentración media], 9 ), Decimales ) > Umbral
+			                        )
 			                    )
 			                )
-			            )
+			        ),
+			        KEEPFILTERS ( FactMedicion[Comparable] = TRUE () )
 			    )
 			VAR TieneSentido =
 			    HASONEVALUE ( DimContaminante[Contaminante] )
@@ -336,7 +351,7 @@ table _Medidas
 			                    && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
 			            )
 			        )
-			        && NOT ISBLANK ( [Mediciones] )
+			        && NOT ISBLANK ( CALCULATE ( [Mediciones], KEEPFILTERS ( FactMedicion[Comparable] = TRUE () ) ) )
 			RETURN
 			    IF ( TieneSentido, COALESCE ( Dias, 0 ) )
 		formatString: #,0
@@ -378,7 +393,7 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: e6b63c97-9203-4d47-b99a-4648cff8e06d
 
-	/// Pares estación × año con más días sobre el umbral diario que los permitidos; no exige cobertura anual e incluye el año en curso. BLANK sin un único contaminante y norma, sin superaciones permitidas (OMS) o sin datos.
+	/// Pares estación × año con más días comparables sobre el umbral diario que los permitidos; no exige cobertura anual e incluye el año en curso para los contaminantes comparables. Los valores 'Sin corregir' y 'No contrastado' no cuentan. BLANK sin un único contaminante y norma, sin superaciones permitidas (OMS) o sin datos comparables.
 	measure 'Estaciones-año que incumplen (diario)' =
 			
 			VAR ParesQueIncumplen =
@@ -404,14 +419,14 @@ table _Medidas
 			                    && NOT ISBLANK ( Umbrales[SuperacionesMax] )
 			            )
 			        )
-			        && NOT ISBLANK ( [Mediciones] )
+			        && NOT ISBLANK ( CALCULATE ( [Mediciones], KEEPFILTERS ( FactMedicion[Comparable] = TRUE () ) ) )
 			RETURN
 			    IF ( TieneSentido, COALESCE ( COUNTROWS ( ParesQueIncumplen ), 0 ) )
 		formatString: 0
 		displayFolder: 3. Cumplimiento
 		lineageTag: 48082952-1640-48d5-b245-adf5c88a6c86
 
-	/// Pares estación × año completo con datos pero cobertura anual < 90 %, excluidos del recuento anual; no depende de la norma. BLANK si no hay un único contaminante o ningún par de año completo con datos.
+	/// Pares estación × año completo comparables, con datos pero cobertura anual < 90 %, excluidos de los recuentos. Los pares 'Sin corregir' no entran aquí: se cuentan en su propia medida. BLANK si no hay un único contaminante o ningún par de año completo con datos.
 	measure 'Estaciones-año con datos insuficientes' =
 			
 			VAR ParesAnioCompleto =
@@ -436,7 +451,18 @@ table _Medidas
 			        NOT ISBLANK ( [@Cobertura] )
 			    )
 			VAR ParesInsuficientes =
-			    FILTER ( ParesConDatos, [@Cobertura] < 0.9 )
+			    FILTER (
+			        ParesConDatos,
+			        [@Cobertura] < 0.9
+			            && ISEMPTY (
+			                CALCULATETABLE (
+			                    FactMedicion,
+			                    ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			                    REMOVEFILTERS ( DimHora ),
+			                    FactMedicion[Comparable] = FALSE ()
+			                )
+			            )
+			    )
 			VAR TieneSentido =
 			    HASONEVALUE ( DimContaminante[Contaminante] )
 			        && NOT ISEMPTY ( ParesConDatos )
@@ -446,7 +472,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 8ff83319-cc8b-4f05-95db-1c335369f532
 
-	/// Auxiliar del informe: media del año natural solo en pares estación × año completo con cobertura < 90 %, para marcarlos. BLANK en el resto, en años incompletos o sin una sola estación, año y contaminante.
+	/// Auxiliar del informe: media del año natural solo en pares estación × año completo comparables con cobertura < 90 %, para marcarlos. BLANK en el resto, en años incompletos o sin una sola estación, año y contaminante.
 	measure 'Media anual (datos insuficientes)' =
 			
 			VAR Completo =
@@ -460,12 +486,22 @@ table _Medidas
 			        ALLEXCEPT ( DimFecha, DimFecha[Año] ),
 			        REMOVEFILTERS ( DimHora )
 			    )
+			VAR Comparable =
+			    ISEMPTY (
+			        CALCULATETABLE (
+			            FactMedicion,
+			            ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			            REMOVEFILTERS ( DimHora ),
+			            FactMedicion[Comparable] = FALSE ()
+			        )
+			    )
 			RETURN
 			    IF (
 			        HASONEVALUE ( DimFecha[Año] )
 			            && Completo = TRUE ()
 			            && NOT ISBLANK ( Cobertura )
-			            && Cobertura < 0.9,
+			            && Cobertura < 0.9
+			            && Comparable,
 			        CALCULATE (
 			            [Concentración media],
 			            ALLEXCEPT ( DimFecha, DimFecha[Año] ),
@@ -477,10 +513,14 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: d6da0734-c736-445a-a7b3-64d815ca3985
 
-	/// Auxiliar del informe: color de fondo gris para las celdas de pares estación × año completo con cobertura < 90 %. BLANK en el resto.
+	/// Auxiliar del informe: color de fondo de las celdas de pares estación × año completo excluidos del cumplimiento: gris con cobertura < 90 %, salmón si son 'Sin corregir'. BLANK en el resto.
 	measure 'Fondo datos insuficientes' =
 			
-			IF ( NOT ISBLANK ( [Media anual (datos insuficientes)] ), "#D9D9D9" )
+			SWITCH (
+			    TRUE (),
+			    NOT ISBLANK ( [Media anual (sin corregir)] ), "#FCE4D6",
+			    NOT ISBLANK ( [Media anual (datos insuficientes)] ), "#D9D9D9"
+			)
 		isHidden
 		displayFolder: 3. Cumplimiento
 		lineageTag: 8e6d2ee5-d86e-4c3c-83c4-d35a82c93c6f
@@ -503,12 +543,16 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 11fff0cb-3f3d-4029-aa68-0dfabc82d439
 
-	/// Auxiliar del informe: aviso cuando ninguna estación del contexto tiene cobertura ≥ 90 %. BLANK si hay alguna.
+	/// Auxiliar del informe: aviso cuando ninguna estación del contexto es comparable y tiene cobertura ≥ 90 %. BLANK si hay alguna.
 	measure 'Texto vacío - estaciones evaluables' =
 			
 			VAR Evaluables =
 			    COUNTROWS (
-			        FILTER ( VALUES ( DimEstacion[Estacion] ), [Cobertura %] >= 0.9 )
+			        FILTER (
+			            VALUES ( DimEstacion[Estacion] ),
+			            [Cobertura %] >= 0.9
+			                && ISEMPTY ( CALCULATETABLE ( FactMedicion, FactMedicion[Comparable] = FALSE () ) )
+			        )
 			    )
 			RETURN
 			    IF (
@@ -519,7 +563,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 2c3dac77-185c-475c-bf2b-06133952c6c7
 
-	/// Auxiliar del informe: distingue entre no tener datos y no tener estaciones con cobertura < 90 %. BLANK si hay alguna estación insuficiente.
+	/// Auxiliar del informe: distingue entre no tener datos y no tener estaciones comparables con cobertura < 90 %. BLANK si hay alguna estación insuficiente.
 	measure 'Texto vacío - datos insuficientes' =
 			
 			VAR Coberturas =
@@ -528,7 +572,13 @@ table _Medidas
 			        NOT ISBLANK ( [@Cobertura] )
 			    )
 			VAR Insuficientes =
-			    COUNTROWS ( FILTER ( Coberturas, [@Cobertura] < 0.9 ) )
+			    COUNTROWS (
+			        FILTER (
+			            Coberturas,
+			            [@Cobertura] < 0.9
+			                && ISEMPTY ( CALCULATETABLE ( FactMedicion, FactMedicion[Comparable] = FALSE () ) )
+			        )
+			    )
 			RETURN
 			    SWITCH (
 			        TRUE (),
@@ -848,6 +898,80 @@ table _Medidas
 		formatString: 0
 		displayFolder: 3. Cumplimiento
 		lineageTag: 54d11195-1b87-43f8-ae5d-662f877d331f
+
+	/// Pares estación × año completo con partículas 'Sin corregir' (ninguna versión reproduce la cifra oficial), excluidos de todos los recuentos, tengan o no cobertura suficiente. No depende de la norma. BLANK si no hay un único contaminante o ningún par de año completo con datos.
+	measure 'Estaciones-año sin corregir' =
+			
+			VAR ParesAnioCompleto =
+			    CROSSJOIN (
+			        VALUES ( DimEstacion[Estacion] ),
+			        CALCULATETABLE (
+			            VALUES ( DimFecha[Año] ),
+			            KEEPFILTERS ( DimFecha[AñoCompleto] = TRUE () )
+			        )
+			    )
+			VAR ParesConDatos =
+			    FILTER (
+			        ParesAnioCompleto,
+			        NOT ISEMPTY (
+			            CALCULATETABLE ( FactMedicion, ALLEXCEPT ( DimFecha, DimFecha[Año] ), REMOVEFILTERS ( DimHora ) )
+			        )
+			    )
+			VAR ParesSinCorregir =
+			    FILTER (
+			        ParesConDatos,
+			        NOT ISEMPTY (
+			            CALCULATETABLE (
+			                FactMedicion,
+			                ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			                REMOVEFILTERS ( DimHora ),
+			                FactMedicion[Comparable] = FALSE ()
+			            )
+			        )
+			    )
+			VAR TieneSentido =
+			    HASONEVALUE ( DimContaminante[Contaminante] )
+			        && NOT ISEMPTY ( ParesConDatos )
+			RETURN
+			    IF ( TieneSentido, COALESCE ( COUNTROWS ( ParesSinCorregir ), 0 ) )
+		formatString: 0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 95006895-5f96-4b0b-abfb-f21c346d3fda
+
+	/// Auxiliar del informe: media del año natural solo en pares estación × año completo 'Sin corregir', para marcarlos. BLANK en el resto, en años incompletos o sin una sola estación, año y contaminante.
+	measure 'Media anual (sin corregir)' =
+			
+			VAR Completo =
+			    CALCULATE (
+			        SELECTEDVALUE ( DimFecha[AñoCompleto] ),
+			        ALLEXCEPT ( DimFecha, DimFecha[Año] )
+			    )
+			VAR SinCorregir =
+			    NOT ISEMPTY (
+			        CALCULATETABLE (
+			            FactMedicion,
+			            ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			            REMOVEFILTERS ( DimHora ),
+			            FactMedicion[Comparable] = FALSE ()
+			        )
+			    )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimEstacion[Estacion] )
+			            && HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( DimFecha[Año] )
+			            && Completo = TRUE ()
+			            && SinCorregir,
+			        CALCULATE (
+			            [Concentración media],
+			            ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			            REMOVEFILTERS ( DimHora )
+			        )
+			    )
+		formatString: 0.0
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: c16c53ab-7216-493d-9ac2-5dcee6f82579
 
 	column Columna1
 		dataType: string

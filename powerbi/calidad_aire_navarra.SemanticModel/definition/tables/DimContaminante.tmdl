@@ -68,18 +68,18 @@ table DimContaminante
 				        type table [Contaminante = text, Nombre = text, Unidad = text, Grupo = text, Orden = Int64.Type],
 				        {
 				            {"NO2",     "Dióxido de nitrógeno",          "µg/m³", "Gases",               1},
+				            // PM10 es una sola serie: ver la columna FactMedicion[Origen]
 				            {"PM10",    "Partículas PM10",               "µg/m³", "Partículas",          2},
-				            {"PM10R",   "Partículas PM10R",              "µg/m³", "Partículas",          3},
-				            {"PM2.5",   "Partículas PM2,5",              "µg/m³", "Partículas",          4},
-				            {"O3",      "Ozono",                         "µg/m³", "Gases",               5},
-				            {"SO2",     "Dióxido de azufre",             "µg/m³", "Gases",               6},
-				            {"CO",      "Monóxido de carbono",           "mg/m³", "Gases",               7},
-				            {"BENCENO", "Benceno",                       "µg/m³", "Compuestos orgánicos", 8},
-				            {"NO",      "Monóxido de nitrógeno",         "µg/m³", "Gases",               9},
-				            {"NOX",     "Óxidos de nitrógeno",           "µg/m³", "Gases",               10},
-				            {"PM1",     "Partículas PM1",                "µg/m³", "Partículas",          11},
-				            {"TOLUENO", "Tolueno",                       "µg/m³", "Compuestos orgánicos", 12},
-				            {"XILENO",  "Xileno",                        "µg/m³", "Compuestos orgánicos", 13}
+				            {"PM2.5",   "Partículas PM2,5",              "µg/m³", "Partículas",          3},
+				            {"O3",      "Ozono",                         "µg/m³", "Gases",               4},
+				            {"SO2",     "Dióxido de azufre",             "µg/m³", "Gases",               5},
+				            {"CO",      "Monóxido de carbono",           "mg/m³", "Gases",               6},
+				            {"BENCENO", "Benceno",                       "µg/m³", "Compuestos orgánicos", 7},
+				            {"NO",      "Monóxido de nitrógeno",         "µg/m³", "Gases",               8},
+				            {"NOX",     "Óxidos de nitrógeno",           "µg/m³", "Gases",               9},
+				            {"PM1",     "Partículas PM1",                "µg/m³", "Partículas",          10},
+				            {"TOLUENO", "Tolueno",                       "µg/m³", "Compuestos orgánicos", 11},
+				            {"XILENO",  "Xileno",                        "µg/m³", "Compuestos orgánicos", 12}
 				        }
 				    ),
 				    ConUmbral = Table.AddColumn(Base, "ConUmbralSalud",

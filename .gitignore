@@ -2,6 +2,11 @@
 data/raw/*
 !data/raw/manifest.csv
 data/raw.zip
+# Re-downloadable with script/download_eea.py and script/download_miteco.py
+data/eea/*
+!data/eea/manifest.csv
+data/miteco/*
+!data/miteco/manifest.csv
 data/ref/estaciones/
 data/profile/
 

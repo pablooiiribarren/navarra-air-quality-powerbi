@@ -134,15 +134,7 @@ table Umbrales
 				            {"CO",    "OMS 2021", "Guía", "Media diaria",                4,   null, null, null, "mg/m³"}
 				        }
 				    ),
-				
-				    // PM10R: mismos umbrales que PM10 (supuesto declarado)
-				    FilasPM10 = Table.SelectRows(Base, each [Contaminante] = "PM10"),
-				    FilasPM10R = Table.ReplaceValue(FilasPM10, "PM10", "PM10R", Replacer.ReplaceValue, {"Contaminante"}),
-				    ConNota = Table.TransformColumns(FilasPM10R,
-				        {{"Notas", each Text.Trim(_ & " · Supuesto: mismos umbrales que PM10", {" ", "·"}), type text}}),
-				
-				    Todas = Table.Combine({Base, ConNota}),
-				    Tipos = Table.TransformColumnTypes(Todas,
+				    Tipos = Table.TransformColumnTypes(Base,
 				        {{"SuperacionesMax", Int64.Type}, {"AñoDesde", Int64.Type}, {"AñoHasta", Int64.Type}})
 				in
 				    Tipos
