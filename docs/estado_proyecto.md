@@ -792,6 +792,12 @@ Sobre el valor objetivo para la salud: RD 9 → 10, UE 2030 20 → 21. Sin año 
 
 **Verificación:** esperado del modelo escrito antes (matriz 258 celdas, recuentos, 39 filas de muestras, casos límite: 0 diferencias). `verify.py`: 31 visuales, **26.687 comparaciones, 0 diferencias**; **69 de 69** textos (informe y README), con consultas de medidas para las cifras que no salen en ningún visual; `DimFecha` 0 diferencias; control y 12 de 12 errores introducidos a propósito detectados. Validador PBIR: 0 errores (aviso conocido). Capturas revisadas de las páginas 1, 2 y 4; la página 3 no cambia y conserva la anterior (con la ventana de Desktop minimizada la captura salía en mosaico). No probado: clics a mano. No comprobado automáticamente: la p. 213 del informe de 2024 y la incertidumbre del muestreo.
 
+### Respuesta corta en cinco frases (01/12)
+**Decisión del usuario:** condensar la respuesta de la página 1 a cuatro o cinco frases (ley vigente; ozono; 2025 con UE 2030 y OMS, no exigibles ni vinculantes; tendencia; cuándo), pasar las salvedades a la página 4 y al README, y que ninguna frase afirme más que la versión larga.
+- Página 1: cinco frases y título que remite a la página 4 (alto 1610). Página 4: cuadro «Salvedades y detalle de la respuesta corta (página 1)» (alto 1780). El README conserva la versión larga con sus salvedades.
+- Criterio para no afirmar más: se mantienen en la página 1 las restricciones sin las que una frase ganaría fuerza («en los datos evaluables», «observados en las estaciones con medición continua», «solo permite contrastar», «sin fecha de cumplimiento», conjuntos «evaluables», sin tráfico y sin controlar la meteorología, un solo año válido de Arguedas). Se omiten cifras y hallazgos, no matices.
+- `verify.py` comprueba las cinco frases enteras con sus cifras recalculadas, que el cuadro contiene exactamente esas cinco, y las salvedades en la página 4. Resultado: 26.687 comparaciones, 0 diferencias; 75 de 75 textos; 4 de 4 errores introducidos detectados. Validador PBIR: 0 errores. Capturas de las páginas 1 y 4 revisadas; 2 y 3 no cambian.
+
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
 | Medida | Fórmula (resumen) | Formato | Notas |

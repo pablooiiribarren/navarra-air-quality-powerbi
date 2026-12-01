@@ -78,7 +78,7 @@ The screenshots show the default view: RD 102/2011 and NO2.
 
 ### 1. Evolution
 
-The short answer, annual mean and threshold for each station, station-years above the threshold or excluded (by reason), and January–September 2025 against the same months of 2026. Excluded years are marked on the lines: grey diamond for insufficient data, orange square for particles that are not corrected.
+A five-sentence version of the [short answer](#short-answer) (its caveats are on page 4), annual mean and threshold for each station, station-years above the threshold or excluded (by reason), and January–September 2025 against the same months of 2026. Excluded years are marked on the lines: grey diamond for insufficient data, orange square for particles that are not corrected.
 
 ![Evolution page](docs/img/page1-evolution.png)
 
@@ -96,7 +96,7 @@ Hour of day in official time, weekdays against weekends, season, 2020 (highlight
 
 ### 4. Ozone and CO
 
-Ozone for health by station (three-year average for the legal references, 99th percentile for the WHO guideline), days above the 8-hour threshold by station and year, January–September 2025 against 2026, and the annual maximum 8-hour CO.
+Ozone for health by station (three-year average for the legal references, 99th percentile for the WHO guideline), days above the 8-hour threshold by station and year, January–September 2025 against 2026, the annual maximum 8-hour CO, and the caveats and detail behind the short answer of page 1.
 
 ![Ozone and CO page](docs/img/page4-ozone-co.png)
 

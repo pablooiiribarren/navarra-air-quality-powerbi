@@ -1,0 +1,104 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "835ff94bad0de824d75b",
+  "position": {
+    "x": 20,
+    "y": 1366,
+    "z": 9000,
+    "height": 240,
+    "width": 1560,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Salvedades y detalle de la respuesta corta (página 1)",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1A1A1A",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Qué se evalúa: los años con datos insuficientes, las partículas «Sin corregir» y las partículas de 2026 quedan fuera; no observar superaciones con pocos datos no acredita cumplimiento.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "UE 2030 en 2025: NO2 en Pamplona - Milagrosa (1 de 11 estaciones evaluables) y PM2,5 en Pamplona - Iturrama (13 µg/m³, mediciones aleatorias; 1 de 3). El límite diario de PM2,5 no se evalúa en Pamplona - Iturrama (9 de sus 113 muestras superan 25 µg/m³). Tampoco se superaría el valor objetivo de ozono para la salud (trienio 2023–2025) y ningún día de CO está sobre sus límites.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "OMS en 2025: por percentil 99, la guía de 24 horas la superan 5 de 11 estaciones en NO2, 2 de 11 en PM10 (entre 1 y 5 según el método de cálculo) y las 2 con medición continua en PM2,5, y ninguna en SO2 ni CO; la de 8 horas de ozono, 7 de 10. La guía de ozono de temporada alta no se evalúa.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Tendencia: conjuntos fijos definidos por el proyecto (NO2, 5 estaciones; PM10, 4; ozono, 4). Ozono, media del trienio de días sobre 120 µg/m³: Altsasu (de 5 a 1), Funes (de 31 a 9), Pamplona - Iturrama (de 8 a 1) y Tudela - Canraso (de 43 a 8); los 89 días-estación de enero–septiembre de 2026 son la cifra más alta para ese periodo desde 2015.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "PM10: 15,0 µg/m³ de media en 2013–2015 y 14,5 en 2023–2025, con unas estaciones que bajan y otras que suben; la bajada anterior coincide con un cambio de referencia (AEMA en 2011–2012, Ministerio desde 2013) y no se puede atribuir a una mejora. PM2,5 en Pamplona - Iturrama, con el mismo método de muestreo: de 7,4 µg/m³ (2016) a 13,1 (2025).",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Cuándo: julio es el mes con más días-estación de ozono sobre 120 µg/m³ (364). La comparación del NO2 usa toda la serie de cada estación, incluidos años con datos insuficientes.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
