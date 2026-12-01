@@ -50,11 +50,11 @@
 - Pares estación × año con dato: NO2 152, O3 142.
 
 ## 3. Formatos de los CSV (perfilado con `script/profile_raw.py`)
-- Separador `;`, decimal `,`, fecha **dd/MM/yyyy** en todos (la cabecera de 2014–2015 dice `yyyy/MM/dd` y es falsa). Horario, etiqueta de **fin de intervalo**. Codificación 1252.
+- Separador `;`, decimal `,`, fecha **dd/MM/yyyy** en todos (la cabecera de 2014–2015 dice `yyyy/MM/dd` y es falsa). Horario en **UTC** («horario solar»; no es hora local, ver la sección 14), etiqueta de **fin de intervalo**. Codificación 1252.
 - Familias: **A0** 2011–2013 (sin metadatos, unidades en la cabecera, hora `1:00`); **A** 2014–2015 (cabecera `FECHA(yyyy/MM/dd HH:mm)`, cambio de hora); **B** 2016–2019 (3 filas de metadatos de un solo campo, comillas, prefijo de estación, `(In)`, `OZONO`); **C** 2020–2024 (como B, con `O3`, sin `(In)`); **D** 2025–2026 (sin comillas, `PM10R`, `PM2:5` en 2026).
 - Anomalías: cambio de hora (2.ª fila `03:00` vacía); Funes 2012 (duplicados con valores distintos, alguna triplicada, 9 días de enero; 3 filas sin fecha); Arguedas 2012 (6 filas de 2013 al final); filas con fecha vacía; 24 negativos mínimos (se mantienen); cobertura < 75 % en Alsasua 2017, Felisa Munárriz 2020, UPNA 2023 y PM10/PM10R de UPNA 2024; **PM10R publicado en paralelo con PM10 en 2011** (ver la sección 2).
-- **Valor extremo aislado:** SO2 = 464 µg/m³ en Plaza de la Cruz, 05/02/2011 22:00–23:00 (única hora de toda la serie sobre un **valor límite** horario). Se mantiene (dato validado oficial); mencionarlo en el README.
-- **Corrección (01/12):** hasta ahora se decía "única hora sobre un umbral horario" y era falso: hay 3 horas de O3 sobre el umbral de **información** del RD (180 µg/m³) en Tudela - Canraso, 11/07/2013 14:00–17:00 (182,4 / 183,7 / 184,7); ninguna sobre el de alerta (240). Verificado con consulta directa, medida y CSV original. Los umbrales de información y alerta son avisos y no se evalúan.
+- **Valor extremo aislado:** SO2 = 464 µg/m³ en Plaza de la Cruz, 05/02/2011 22:00–23:00 UTC (23:00–00:00 hora oficial) (única hora de toda la serie sobre un **valor límite** horario). Se mantiene (dato validado oficial); mencionarlo en el README.
+- **Corrección (01/12):** hasta ahora se decía "única hora sobre un umbral horario" y era falso: hay 3 horas de O3 sobre el umbral de **información** del RD (180 µg/m³) en Tudela - Canraso, 11/07/2013 14:00–17:00 UTC (16:00–19:00 hora oficial) (182,4 / 183,7 / 184,7); ninguna sobre el de alerta (240). Verificado con consulta directa, medida y CSV original. Los umbrales de información y alerta son avisos y no se evalúan.
 - **PM10 vs PM10R:** misma medida con factor distinto por estación (≈0,85–1,20, correlación ≈1,00) → **separados** (unirlos daría saltos de hasta ±20 % en 2025).
 
 ## 4. Pregunta de negocio
@@ -79,7 +79,7 @@ Relaciones: todas \*:1, filtro cruzado **único**, activas. Integridad validada 
 |---|---|---|---|
 | **FactMedicion** | 8.159.006 | Estacion, Fecha, Hora, Contaminante, ColumnaOriginal, Valor | Claves y ColumnaOriginal ocultas; **Valor oculto y "No resumir"** (solo se usa vía medidas) |
 | **DimFecha** | 5.844 | Fecha, Año, Mes, NombreMes, MesCorto, AñoMes, MesAño, DiaSemana, NombreDia, TipoDia, Temporada, TemporadaOrden, AñoCompleto | Power Query, 01/01/2011–31/12/2026, cultura es-ES; **marcada como tabla de fechas**; ordenaciones NombreMes→Mes, MesAño→AñoMes, NombreDia→DiaSemana, Temporada→TemporadaOrden; ocultas Mes, AñoMes, DiaSemana, TemporadaOrden, MesCorto. **`AñoCompleto` es booleano: True 2011–2025, False 2026** |
-| **DimHora** | 24 | Hora, HoraTexto, Franja, FranjaOrden | HoraTexto→Hora, Franja→FranjaOrden; ocultas Hora, FranjaOrden. "08:00" = de 08:00 a 09:00 |
+| **DimHora** | 24 | Hora, HoraTexto, Franja, FranjaOrden | HoraTexto→Hora, Franja→FranjaOrden; ocultas Hora, FranjaOrden. "08:00" = de 08:00 a 09:00 **UTC** (09:00–10:00 hora oficial en invierno, 10:00–11:00 en verano) |
 | **DimContaminante** | 13 | Contaminante, Nombre, Unidad, Grupo, Orden, ConUmbralSalud | Contaminante y Nombre ordenados por Orden (oculta). ConUmbralSalud calculada desde Umbrales (8 TRUE) |
 | **DimEstacion** | 14 | Estacion, Nombre, Municipio, Tipo, Area, CodigoEoI, Activa, Fuente | Activas leídas de `data\ref\estaciones.csv` (mapa código canónico → CEIONET); 3 históricas escritas con fuente; CodigoEoI vacío en las históricas (21 %, esperado) |
 | **Umbrales** | 43 | Contaminante, Norma, TipoValor, Indicador, Valor, SuperacionesMax, AñoDesde, AñoHasta, Notas | Relacionada con DimContaminante (\*:1). 37 filas escritas + 6 de PM10R generadas desde PM10. Numéricas en "No resumir" |
@@ -160,7 +160,7 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - **Medidas base (25/11), NO2 por estación × año:** coberturas bajas = años de alta/baja (Leitza 2015 8 %, Felisa Munárriz 2020 26 %, Arguedas 2013 56 %, UPNA 2023 62 %, Lesaka 2015 77 %) y Alsasua 2017 68 % (= perfilado); comprobadas a mano con las fechas del inventario. Añadido el 30/11: Alsasua 2013 79,0 % (faltaba en esta lista) → 7 pares de NO2 por debajo del 90 % sin contar 2026. Máximo = 1 (Tudela 2012: 8.769/8.784). 2026: `Horas posibles` = 6.552 (273 días × 24) → el tope del 30/09 funciona. Olite 2012 no aparece (sin filas → BLANK).
 - **Umbrales (25/11), año 2021:** anual → OMS NO2 10, PM10/PM10R 15, PM2.5 5; RD NO2 40, PM10/PM10R 40, PM2.5 20, benceno 5; UE 2030 NO2 20, PM10/PM10R 20, PM2.5 10, SO2 20, benceno 3,4. PM2.5 RD por año: 2013 → 25 (objetivo), 2016 → 25, 2021 → 20. Diario → OMS CO 4, NO2 25, PM10/PM10R 45, PM2.5 15, SO2 40; RD PM10/PM10R 50, SO2 125; UE 2030 CO 4, NO2 50, PM10/PM10R 45, PM2.5 25, SO2 50. Horario → RD y UE 2030: NO2 200, SO2 350; O3 sin umbral horario (solo información, excluido a propósito).
 - **Anual (25/11), NO2:** 152 pares con dato en las 3 normas; sobre umbral RD 0, UE 2030 22, OMS 70. Detalle UE 2030 con `% del umbral anual` > 1 → 22 filas (= recuento, validación cruzada). O3: 142 pares, recuento BLANK en las 3 normas (sin umbral anual).
-- **Horario (25/11):** NO2/SO2 en 2021 → 0 horas (RD = UE, mismo umbral); OMS no aparece. Serie completa RD: 1 hora (SO2 464, Plaza de la Cruz 05/02/2011 22 h) = consulta directa sobre FactMedicion (validación cruzada). Top NO2 horario: 183,8 / 179,8 (Plaza de la Cruz 09/09/2011), 178 / 171 (Felisa Munárriz 24–25/01/2024), 173 (Felisa Munárriz 30/09/2020).
+- **Horario (25/11):** NO2/SO2 en 2021 → 0 horas (RD = UE, mismo umbral); OMS no aparece. Serie completa RD: 1 hora (SO2 464, Plaza de la Cruz 05/02/2011 22 h UTC) = consulta directa sobre FactMedicion (validación cruzada). Top NO2 horario: 183,8 / 179,8 (Plaza de la Cruz 09/09/2011), 178 / 171 (Felisa Munárriz 24–25/01/2024), 173 (Felisa Munárriz 30/09/2020).
 - **Diario (25/11), serie completa, días-estación sobre umbral:** OMS CO 0, NO2 6.130, PM10 597, PM10R 139, PM2.5 919, SO2 12; RD PM10 361, PM10R 66, SO2 0; UE 2030 CO 0, NO2 518, PM10 597, PM10R 139, PM2.5 120, SO2 8. UE = OMS en PM10 y PM10R (mismo umbral 45). Pares que incumplen: RD 0 en todo (top PM10 RD: Iturrama 2011, 13 días); UE 2030 NO2 10, PM10 1, PM10R 2, PM2.5 2, SO2 0, CO 0; OMS BLANK. **Detalle UE 2030: 15 filas = recuento (validación cruzada)**, listado en la sección 4. (Las cifras de PM10R incluyen el duplicado de 2011 → cambiarán tras el paso 25.)
 
 ### 30/11 — revisión del modelo, paso 25 y correcciones (vía Power BI Modeling MCP y consultas de solo lectura)
@@ -315,6 +315,31 @@ Trienios según la nota (2): sin serie completa y consecutiva basta un año vál
 - **`FactMedicion` en los dos días:** 42.963 claves esperadas desde los CSV = 42.963 en el modelo (0 faltan, 0 sobran).
 - **Corrección:** lo registrado antes («los CSV parecen ir en hora local») era erróneo, y la conversión del prototipo (restar 1 h en verano) también.
 - **Consecuencias fuera de los indicadores de 8 h:** las horas del modelo (`DimHora`, perfiles de la página 3, la hora del SO2 de 464) y los días de las medias diarias son UTC.
+
+### Impacto de la base UTC fuera de los indicadores de 8 h (evaluado el 01/12, **sin cambiar nada**)
+Cálculo en Python desde los CSV en tres bases: UTC (modelo actual), HEC (UTC+1 todo el año) y hora oficial. La variante UTC reproduce las cifras documentadas del modelo (días sobre umbral y 13 pares que incumplen).
+- **Veredictos que no cambian en ninguna base:** pares estación × año sobre los días permitidos (13: NO2 10, PM10 1, PM2.5 2, UE 2030) y sobre el umbral anual.
+- **Días-estación sobre el umbral diario (UTC → HEC → oficial):** NO2 UE 518 → 515 → 514; NO2 OMS 6.130 → 6.107 → 6.110; PM10 RD 361 → 367 → 374; PM10 UE y OMS 597 → 604 → 609; PM10R RD 20 → 24 → 23; PM10R UE y OMS 49 → 47 → 47; PM2.5 UE 120 → 124 → 124; PM2.5 OMS 919 → 929 → 933; SO2 UE 8 → 7 → 7; SO2 OMS 12 → 13 → 14; SO2 RD y CO sin cambios (0). El neto oculta movimientos: entre UTC y hora oficial cambian de estado, p. ej., 72 días de PM10 UE.
+- **Laborable / fin de semana (NO2 por estación):** diferencia máxima con UTC, 0,14 (HEC) y 0,23 µg/m³ (oficial).
+- **Perfil horario (Iturrama, NO2 laborable):** el pico pasa de la hora 07 (UTC) a la 08 en HEC y en hora oficial. En UTC, «07:00» son las 08:00 en invierno y las 09:00 en verano.
+- **Valor objetivo de O3** (HEC frente a hora del fichero): cambian 3 veredictos (Alsasua UE 2015, Tudela RD 2016, Tudela UE 2020).
+
+**Base horaria de los informes oficiales para las medias diarias: no confirmada.** No se ha encontrado ninguna fuente que lo declare.
+- RD 102/2011: solo el apartado H (ozono) fija la HEC. Directiva 2024/2881: hora central europea solo en la definición de la AOT40.
+- Decisión 2011/850/UE, anexo I.A.1 (https://publications.europa.eu/resource/celex/32011D0850): las referencias temporales se envían en ISO 8601 indicando la diferencia con UTC, y la marca es el final del período. No fija dónde empieza el día.
+- MITECO, documento del visor de calidad del aire, p. 11: «La hora de referencia de los datos es UTC» (visor, datos horarios).
+- Según resúmenes de búsqueda **no verificados** (los PDF de Eionet no cargaron): la AEMA publica los horarios en UTC+1, los diarios en la zona declarada por cada país, y la guía IPR recomienda hora local de invierno.
+- No se localizó el informe anual oficial de Navarra con su método.
+
+**Propuesta (pendiente de decisión):** hora oficial solo en el perfil horario de la página 3 (es la pregunta de comportamiento y donde la etiqueta engaña); medias diarias y tipo de día como vienen publicados, rotulados como UTC, hasta confirmar la base oficial con el Gobierno de Navarra; O3 en HEC porque la norma lo exige.
+
+### Redondeo antes de comparar (hallazgo del 01/12, pendiente de decisión)
+Decisión 2011/850/UE, anexo I.A.2: «El redondeo debe ser el último paso de cualquier cálculo, es decir, justo antes de comparar el resultado con el objetivo medioambiental y solo debe hacerse una vez», con los mismos dígitos que la red y redondeo comercial. Corrige la interpretación 3 («el texto no dice cómo redondear»): el RD no lo dice, esta decisión sí. Los CSV traen O3 con un decimal en 2011–2013 y enteros desde 2014.
+- O3, trienios que superan (A sin redondear, aprobado / B redondeando la media / C redondeando además cada máximo diario): RD 10 / 10 / 9 (C quita Tudela 2016); UE 22 / 21 / 20 (B quita Tudela 2020; C también Alsasua 2015).
+- Medias anuales ya publicadas: 11 pares dejarían de superar si se redondeara a entero (UE 2030: Iturrama 2013 PM10 20,34 y PM2.5 10,40; 9 de la OMS). RD: ninguno. No se ha cambiado nada.
+
+### Refresco de la tabla de 8 h: atasco del 01/12
+El primer refresco quedó 20 minutos sin consumir CPU: Desktop mostraba «Could not find a PackageSession for the given sessionID» y la cancelación por XMLA no surtió efecto. **No es una medida de rendimiento.** Causa probable, no confirmada: el `powerbi-desktop reload` hecho tras el prototipo invalidó la sesión de Power Query. Los cambios se copiaron a los TMDL desde la exportación del modelo abierto (`FactMaximo8h`, 3 relaciones, CO con 0 superaciones en `Umbrales`); **sin refrescar ni validar**.
 
 ### Directiva (UE) 2024/2881 — reglas de O3 y CO (norma «UE 2030»)
 Fuente: DO L de 20/11/2024, versión en español, ELI http://data.europa.eu/eli/dir/2024/2881/oj, PDF de la Oficina de Publicaciones (sha256 `1570987f0588fdf46ccb4ecb6ba16f739b9b8a062bf40613815f3886b06b74c1`, 70 páginas).
