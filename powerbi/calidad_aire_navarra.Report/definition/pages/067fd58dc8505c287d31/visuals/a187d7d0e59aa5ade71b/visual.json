@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cómo leerlo: «sobre umbral anual» solo usa años completos evaluables. Quedan fuera, y se marcan en las líneas, los años con menos del 90 % de las horas (rombo gris) y las partículas «Sin corregir» (cuadrado naranja): ninguna versión publicada reproduce la cifra oficial.",
+                    "value": "Cómo leerlo: «sobre umbral anual» solo usa años completos evaluables. Quedan fuera, y se marcan en las líneas, los años con menos del 90 % de las horas (rombo gris) y las partículas «Sin corregir» (cuadrado naranja): ninguna versión publicada reproduce la cifra oficial, o no hay cifra oficial con la que comparar.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"

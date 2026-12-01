@@ -882,7 +882,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 54d11195-1b87-43f8-ae5d-662f877d331f
 
-	/// Pares estación × año completo con partículas 'Sin corregir' (ninguna versión reproduce la cifra oficial), excluidos de todos los recuentos, tengan o no cobertura suficiente. No depende de la norma. BLANK si no hay un único contaminante o ningún par de año completo con datos.
+	/// Pares estación × año completo con partículas 'Sin corregir' (ninguna versión reproduce la cifra oficial o no hay cifra con la que comparar), excluidos de todos los recuentos, tengan o no cobertura suficiente. No depende de la norma. BLANK si no hay un único contaminante o ningún par de año completo con datos.
 	measure 'Estaciones-año sin corregir' =
 			
 			VAR ParesAnioCompleto =
