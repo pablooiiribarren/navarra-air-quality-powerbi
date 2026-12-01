@@ -646,7 +646,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 179f1990-df78-4876-9006-4bf82bf59d1e
 
-	/// Años válidos (0 a 3) que entran en el promedio del trienio del valor objetivo de O3 para la salud que termina en el año del contexto, según la regla de la norma elegida (RD 102/2011 o UE 2030). Requiere una estación, O3, un año completo desde 2013 y algún día válido ese año; si no, BLANK.
+	/// Años válidos (0 a 3) que entran en el promedio del trienio del valor objetivo de O3 para la salud que termina en el año del contexto, según la regla de la norma elegida (RD 102/2011 o UE 2030). Requiere una estación, O3, un año final completo desde 2013 y algún día válido en alguno de los tres años; no exige datos en el año final. Si no, BLANK.
 	measure 'Años válidos en el trienio (O3)' =
 			
 			VAR AnioFin = SELECTEDVALUE ( DimFecha[Año] )
@@ -665,7 +665,7 @@ table _Medidas
 			            CALCULATETABLE (
 			                FactMaximo8h,
 			                REMOVEFILTERS ( DimFecha ),
-			                DimFecha[Año] = AnioFin,
+			                DimFecha[Año] >= AnioFin - 2 && DimFecha[Año] <= AnioFin,
 			                FactMaximo8h[Valido] = TRUE ()
 			            )
 			        )
@@ -745,7 +745,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 7d801cde-f1dd-4cf1-9eec-47d8caf38610
 
-	/// Pares estación × trienio con datos en el año final pero ningún año válido: datos insuficientes para el valor objetivo de O3 para la salud. BLANK sin O3 y una norma con días permitidos, o sin pares.
+	/// Pares estación × trienio con datos en alguno de los tres años pero ningún año válido: datos insuficientes para el valor objetivo de O3 para la salud. BLANK sin O3 y una norma con días permitidos, o sin pares.
 	measure 'Estaciones-trienio sin año válido (O3)' =
 			
 			VAR Pares =
@@ -1239,6 +1239,40 @@ table _Medidas
 		isHidden
 		displayFolder: 3. Cumplimiento
 		lineageTag: 2ff73c43-da14-4ee5-9c58-10cb8ac5fdeb
+
+	/// Auxiliar de verificación: mediciones aleatorias (FactMuestreo) de una estación, contaminante y año, ignorando filtros de mes y día. BLANK sin una sola estación, contaminante y año, o sin muestras. La usa script/verify.py para las cifras de los textos.
+	measure 'Muestras aleatorias' =
+			
+			IF (
+			    HASONEVALUE ( DimEstacion[Estacion] )
+			        && HASONEVALUE ( DimContaminante[Contaminante] )
+			        && HASONEVALUE ( DimFecha[Año] ),
+			    CALCULATE ( COUNTROWS ( FactMuestreo ), ALLEXCEPT ( DimFecha, DimFecha[Año] ) )
+			)
+		formatString: 0
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: d61ca8d5-c6f9-4c67-97de-5ca1bbc8a7e8
+
+	/// Auxiliar de verificación: mediciones aleatorias de una estación y año sobre el umbral diario de la norma, redondeadas una vez a los decimales del umbral. No es un recuento de días ni evalúa el cumplimiento diario. 0 con muestras y ninguna sobre el umbral; BLANK sin muestras o sin umbral diario.
+	measure 'Muestras sobre umbral diario' =
+			
+			VAR Umbral = [Umbral diario]
+			VAR Decimales = IF ( Umbral = INT ( Umbral ), 0, 1 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Umbral ) && NOT ISBLANK ( [Muestras aleatorias] ),
+			        CALCULATE (
+			            COUNTROWS (
+			                FILTER ( FactMuestreo, ROUND ( ROUND ( FactMuestreo[Valor], 9 ), Decimales ) > Umbral )
+			            ),
+			            ALLEXCEPT ( DimFecha, DimFecha[Año] )
+			        ) + 0
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: 42947bc3-a166-4d31-a0b2-419a8e8f941a
 
 	column Columna1
 		dataType: string
