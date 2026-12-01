@@ -744,6 +744,24 @@ En 2025, entre los seis métodos: NO2 5 y PM2.5 2 estables; PM10 entre 1 y 5; O3
 - Capturas revisadas: las cuatro páginas con RD/NO2; páginas 2 y 4 con OMS. No probado: clics a mano.
 - No comprobado automáticamente: las frases tomadas del informe en PDF del Ministerio (vegetación 2014–2017 y 2019; «desde 2015 no se ha superado») y la incertidumbre del 25 % del muestreo.
 
+### Segunda revisión independiente (01/12): hallazgos **pendientes de decisión** (nada aplicado)
+Revisor sin participación previa, solo la respuesta principal y las frases que concluyen; solo lectura. Reconstruyó las series desde los ficheros (0 diferencias de recuento y suma con el modelo) y no refutó ninguna cifra principal. Hallazgos:
+
+| N.º | Gravedad | Hallazgo | Comprobado después por Claude |
+|---|---|---|---|
+| 1 | Alta | «No hay incumplimientos diarios» en 2025 no avisa de que el PM2,5 de Iturrama (muestreo) no se evalúa en diario | Sí: 9 de 113 muestras > 25 en 2025; valor de la posición 0,951 N = 31. La extrapolación y la regla del percentil para PM2,5 son inferencia del revisor |
+| 2 | Media | La tendencia del PM10 depende del conjunto de estaciones; el escalón 2012–2013 coincide con el cambio de referencia | Sí: con Iturrama 18,6 → 14,3; Funes y Rochapea suben desde 2013–2015; 2011–2012 con referencia AEMA y desde 2013 Ministerio en las cinco estaciones |
+| 3 | Media | No se menciona el objetivo a largo plazo de ozono para la salud del RD, que no se alcanza | Recuento sí (7 de 10 estaciones con algún día > 120 en 2025); texto del RD sin releer |
+| 4 | Media | No se dice en el informe que la guía OMS de temporada alta no se evalúa | Sí (solo el README); la estimación 68–95 µg/m³ no |
+| 5 | Media | La respuesta del informe no dice que la UE 2030 aún no es exigible ni que la OMS no es vinculante | Sí (texto) |
+| 6 | Media | Trienios sin datos en el año final no se evalúan y la regla no está escrita (Arguedas 2012–2014 superaría) | Sí: 27 días en 2012, único año válido; 9 → 10 (RD) si se incluye; UE 21 sin recomprobar |
+| 7 | Media | Vegetación: la respuesta corta omite 2013 (hoja anual) | Sí (ya recogido en README y sección 20) |
+| 8 | Baja | Comparar 2026 solo con 2025 se queda corto | Sí: 89 es el máximo de enero–septiembre desde 2015 (147) |
+| 9 | Baja | PM2,5 de Iturrama sin mejora visible (14,1 en 2011; 7,4 en 2016; 13,1 en 2025) | Cifras sí; mezclan serie horaria y muestreo |
+| 10 | Baja | Salvedades: PM10 24 h entre 1 y 5; partículas 2026 no evaluadas; del contraste oficial solo 5 de 9 pares en superación; la respuesta no contesta «cuándo» | Sí |
+
+No verificado por el revisor: p. 213 del informe de 2024, incertidumbre del muestreo, hojas `.xls` 2011–2012, textos legales, base horaria publicada, dibujo del informe.
+
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
 | Medida | Fórmula (resumen) | Formato | Notas |
