@@ -277,6 +277,53 @@ Brief: `docs/brief_informe.md`. Tres páginas de 1600 px: `1. Evolución` (10 ob
 - **Validaciones:** validador con 0 errores (aviso conocido del esquema 3.4.0); capturas con RD/NO2, OMS/PM10 y UE 2030/PM10R; `script/verify.py`: 23 visuales, **24.256 comparaciones, 0 diferencias**, 9 de 9 textos; DimFecha 5.844 días, 0 diferencias. Con tres errores introducidos a propósito, detecta 45 y 75 diferencias y 1 texto erróneo.
 - **No verificado:** clics en segmentadores y visuales; aspecto de combinaciones no capturadas. Los gráficos de barras y el mensual quedan en blanco sin texto cuando no hay datos.
 
+## 14. Indicadores de 8 horas — norma y prototipo (01/12, **sin implementar**)
+
+### Fuente
+RD 102/2011, texto consolidado del BOE, **BOE-A-2011-1645**, "Última modificación: 25 de enero de 2023". PDF: https://www.boe.es/buscar/pdf/2011/BOE-A-2011-1645-consolidado.pdf, descargado el 01/12 (sha256 `c7bfd16ba9972856b1f180a68e12a9a4ec4880232e5e13b92198a91dfd6d9017`; no se versiona). No consta derogación en el texto. El anexo I fue modificado por el art. 1.6 del RD 34/2023; los pasajes citados aquí figuran también en el PDF original de 2011.
+
+### Citas
+- **Anexo I, apartado G (CO).** "Valor límite. Máxima diaria de las medias móviles octohorarias. 10 mg/m3. En vigor desde el 1 de enero de 2005." No fija ninguna superación permitida (los apartados A, B y C sí las fijan). **Art. 2.37**, valor límite: nivel "que debe alcanzarse en un período determinado y no superarse una vez alcanzado". → **Superaciones permitidas de CO = 0** (el texto no escribe "0": es la consecuencia de ambos pasajes).
+- **Anexo I, apartado G, y apartado H.I, nota (1) (asignación).** Cada media octohoraria "se atribuirá al día en que termine el período, es decir, el primer período de cálculo para cualquier día dado será el período que comience a las 17:00 de la víspera y termine a la 1:00 de ese día; el último período […] entre las 16:00 y las 24:00 de ese día."
+- **Anexo I, apartado H (hora).** "La hora será la Hora de Europa Central (HEC)."
+- **Anexo I, apartado H.I, fila 1 (valor objetivo, salud).** "120 µg/m3 que no deberá superarse más de 25 días por cada año civil de promedio en un período de 3 años (2)." Fecha de cumplimiento: 1 de enero de 2010.
+- **Anexo I, apartado H.I, nota (2).** "Si las medias de tres o cinco años no pueden determinarse a partir de una serie completa y consecutiva de datos anuales, los datos anuales mínimos necesarios para verificar el cumplimiento de los valores objetivo serán los siguientes: Para el valor objetivo relativo a la protección de la salud humana: datos válidos correspondientes a un año."
+- **Anexo I, apartado J (criterios de agregación).**
+  - "Valores octohorarios. Al menos 75 % de los valores, es decir, 6 horas."
+  - "Máxima diaria de las medias móviles octohorarias. Al menos 75 % […], es decir, 18 medias octohorarias móviles […]."
+  - "Número de superaciones y valores máximos mensuales (1). Al menos 90 % de las máximas diarias de las medias móviles octohorarias, es decir, 27 valores diarios disponibles al mes. Al menos 90 % de los valores horarios entre las 8:00 y las 20:00 HEC."
+  - "Número de superaciones y valores máximos anuales (1). Al menos cinco de los seis meses del período estival, entendido de abril a septiembre."
+  - "(1) Sólo para el ozono."
+- **Art. 2.38**, valor objetivo: nivel "que deberá alcanzarse, en la medida de lo posible, en un momento determinado" → redactar "supera el valor objetivo", no "incumple un límite".
+
+### Decisiones del 01/12
+Trienios según la nota (2): sin serie completa y consecutiva basta un año válido; promediar los válidos y mostrar cuántos entran. CO: 0 superaciones. OMS: solo días, sin evaluar incumplimiento.
+
+### Interpretaciones pendientes de confirmar
+1. Año válido de O3 = al menos 5 de los 6 meses estivales que cumplan **los dos** criterios mensuales (el texto da las filas por separado).
+2. 27 valores diarios también en los meses de 31 días (el 90 % serían 27,9; se sigue el literal).
+3. En un año válido se cuentan los días de todo el año; media del trienio comparada con 25 sin redondear (el texto no dice cómo redondear).
+4. Trienios que terminan en 2011 y 2012: los datos empiezan en 2011.
+5. Base horaria. Los CSV parecen ir en **hora local**: en los cambios de marzo de 2011–2026 hay 23 horas con dato en lo habitual (en 2012, un fichero con 24) y en octubre 24 etiquetas, sin la hora repetida. No confirmado por el publicador. El apartado H exige HEC para O3; el apartado G no dice nada para CO.
+6. Reglas de agregación de la Directiva 2024/2881 (UE 2030): no leídas.
+
+### Prototipo en Power Query — Iturrama (250.685 horas de O3 y CO)
+Tablas temporales creadas en el modelo abierto, refrescadas tres veces cada una (refresco de esa tabla) y borradas; **nada guardado**. Código: `docs/prototipo_8h.m`.
+
+| Variante | Tiempo (3 intentos) | Resultado frente a Python desde los CSV |
+|---|---|---|
+| Solo lectura de la estación | 20,3 · 17,8 · 17,9 s | horas y suma = `FactMedicion` |
+| Expansión (cada hora en 8 medias) | 21,7 · 21,6 · 21,2 s | 10.670 días-contaminante, 0 diferencias |
+| Serie en memoria (`List.Buffer`) | 24,2 · 23,0 · 23,4 s | 10.670, 0 diferencias |
+| Expansión + conversión a HEC | 22,5 · 23,0 · 22,5 s | 10.669, 0 diferencias |
+
+- Máximos redondeados a 6 decimales antes de comparar (hay días exactamente en 120).
+- Iturrama, días válidos: O3 5.438 (hora del fichero) / 5.436 (HEC); > 120: 42 / 41; > 100: 325 / 328. CO 4.778 / 4.777; > 10 mg/m³: 0.
+- Efecto de la base horaria en O3: máximo distinto en 712 de 5.435 días comunes; cambian de lado 1 día respecto a 120 y 6 respecto a 100.
+- **Estimación no medida** para las 14 estaciones: 25–35 s de cálculo si escala linealmente, más volver a leer los 152 CSV (del orden de 1,5–2 min). Memoria no medida.
+- Tras borrar las tablas: modelo exportado = disco; Desktop recargado, 8.159.006 filas, árbol sin cambios del modelo.
+- **Corrección (01/12):** la comprobación de las horas de O3 > 180 sobre CSV registrada antes solo había leído los ficheros de 2011–2015 (error al localizar la cabecera). Repetida sobre los 152 ficheros (142 con O3, 1.161.540 valores): las mismas 3 horas.
+
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
 | Medida | Fórmula (resumen) | Formato | Notas |
