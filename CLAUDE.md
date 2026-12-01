@@ -4,7 +4,7 @@
 - Pregunta de negocio: "¿Cumple el aire de Navarra los límites legales y las recomendaciones de la OMS? ¿Dónde y cuándo no, y está mejorando?"
 - Referencias: RD 102/2011 (ley vigente 2011–2026), UE 2030 (Directiva 2024/2881), OMS 2021.
 - Estado completo del proyecto (modelo, consultas, medidas, validaciones, decisiones): `docs/estado_proyecto.md`. **Léelo entero antes de cualquier cambio.**
-- Rutas: datos brutos `data/raw/` (152 CSV), referencia `data/ref/`, scripts `script/`, proyecto Power BI `powerbi/`.
+- Rutas: datos brutos `data/raw/` (160 CSV), referencia `data/ref/`, scripts `script/`, proyecto Power BI `powerbi/`.
 - Informe en español. README en inglés.
 - Datos con licencia CC BY 4.0: atribución en el informe y en el README, indicar cambios, no insinuar respaldo oficial.
 
@@ -22,8 +22,8 @@
 
 ## Definiciones que no se pueden romper
 - Cumplimiento por **estación × año natural**, nunca con la media de la red.
-- Tendencias por estación o con un conjunto fijo de estaciones: la red pasa de 8–10 a 11 estaciones (efecto composición).
-- PM10 y PM10R son series separadas; nunca unirlas. El PM10R de 2011 es un duplicado de PM10 y se elimina en Power Query. El PM10R de UPNA 2024 se mantiene.
+- Tendencias por estación o con un conjunto fijo de estaciones: la red pasa de 9–10 estaciones (2011–2022) a 11 (desde 2023) (efecto composición).
+- PM10 es **una sola serie** (decidido el 01/12, **pendiente de implementar**; sustituye a la antigua regla de separar PM10 y PM10R y al borrado del PM10R de 2011): en cada estación × año se usa la versión que reproduce la cifra oficial (PM10 del CSV, PM10R del CSV o AEMA). Si ninguna la reproduce, el par queda "sin corregir": fuera de los recuentos de cumplimiento, como los datos insuficientes, pero visible. Sin factores estimados. Cada valor lleva su origen en los hechos. La misma regla se aplica a PM2.5. No se implementa el descuento por fuentes naturales (limitación documentada). Ver `docs/estado_proyecto.md`, sección 17.
 - Felisa Munárriz y Plaza de la Cruz son series separadas (traslado de estación).
 - 2026 es parcial (hasta el 30/09/2026): siempre aparte; comparaciones a igualdad de periodo; usar `DimFecha[AñoCompleto]`.
 - Validez: media diaria con ≥ 18 h de datos. Media anual con ≥ 90 % de las horas; los pares por debajo son "datos insuficientes": fuera de los recuentos de cumplimiento, pero visibles en la evolución.
@@ -39,7 +39,7 @@
 - Cada medida nueva con descripción, formato y carpeta. Las auxiliares, ocultas.
 
 ## Informe (3 páginas)
-1. Evolución: NO2, O3, PM10 (hasta 2024) y PM10R (desde 2025).
+1. Evolución: NO2, O3 y PM10 (serie única; ver las definiciones).
 2. Dónde: ranking de estaciones, por tipo y área.
 3. Cuándo: hora, laborable/fin de semana, temporada; 2020.
 - PM2.5: solo por estación y periodo disponible.

@@ -58,7 +58,7 @@
 - Anomalías: cambio de hora (2.ª fila `03:00` vacía); Funes 2012 (duplicados con valores distintos, alguna triplicada, 9 días de enero; 3 filas sin fecha); Arguedas 2012 (6 filas de 2013 al final); filas con fecha vacía; 24 negativos mínimos (se mantienen); cobertura < 75 % en Alsasua 2017, Felisa Munárriz 2020, UPNA 2023 y PM10/PM10R de UPNA 2024; **PM10R publicado en paralelo con PM10 en 2011** (ver la sección 2).
 - **Valor extremo aislado:** SO2 = 464 µg/m³ en Plaza de la Cruz, 05/02/2011 22:00–23:00 UTC (23:00–00:00 hora oficial) (única hora de toda la serie sobre un **valor límite** horario). Se mantiene (dato validado oficial); mencionarlo en el README.
 - **Corrección (01/12):** hasta ahora se decía "única hora sobre un umbral horario" y era falso: hay 3 horas de O3 sobre el umbral de **información** del RD (180 µg/m³) en Tudela - Canraso, 11/07/2013 14:00–17:00 UTC (16:00–19:00 hora oficial) (182,4 / 183,7 / 184,7); ninguna sobre el de alerta (240). Verificado con consulta directa, medida y CSV original. Los umbrales de información y alerta son avisos y no se evalúan.
-- **PM10 vs PM10R:** misma medida con factor distinto por estación (≈0,85–1,20, correlación ≈1,00) → **separados** (unirlos daría saltos de hasta ±20 % en 2025).
+- **[SUSTITUIDO el 01/12 por la decisión de la sección 17; pendiente de implementar]** **PM10 vs PM10R:** misma medida con factor distinto por estación (≈0,85–1,20, correlación ≈1,00) → **separados** (unirlos daría saltos de hasta ±20 % en 2025).
 
 ## 4. Pregunta de negocio
 "¿Cumple el aire de Navarra los límites legales y las recomendaciones de la OMS? ¿Dónde y cuándo no, y está mejorando?"
@@ -99,7 +99,7 @@ Relaciones: todas \*:1, filtro cruzado **único**, activas. Integridad validada 
 - RD 102/2011: tabla oficial de valores legislados (aragonaire.aragon.es, "Tablas valores límite contaminantes"). PM2.5: objetivo 25 (2011–2014), límite 25 (2015–2019, fase I), 20 (desde 2020, fase II).
 - UE 2030: tabla comparativa de la AEMA (EEA, Air quality status report 2025, "benchmark analysis against the standards in the revised directive").
 - OMS 2021: tabla 3.26 de las guías (NCBI Bookshelf NBK574591) + CO 4 mg/m³ 24 h.
-- **Supuesto:** PM10R con los mismos umbrales que PM10.
+- **[SUSTITUIDO el 01/12 por la decisión de la sección 17; pendiente de implementar]** **Supuesto:** PM10R con los mismos umbrales que PM10.
 - Fuera a propósito: guía de O3 de "temporada alta" de la OMS; superaciones permitidas en las guías de 24 h de la OMS (no verificadas → vacías → la medida de incumplimiento diario devuelve BLANK para la OMS).
 - Indicadores con cálculo especial pendiente: máxima diaria de la media móvil de 8 h (O3, CO); el valor objetivo de O3 se evalúa promediando 3 años.
 
@@ -117,8 +117,8 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 ## 7. Decisiones
 - Periodo 2011–2026 (2026 parcial → comparaciones a igualdad de periodo; `AñoCompleto`).
 - **Informe en español; README en inglés.**
-- PM10R separado de PM10; negativos mínimos se mantienen; Felisa Munárriz y Plaza de la Cruz separadas.
-- **PM10R de 2011 se elimina en Power Query (decidido el 25/11, aplicado el 30/11):** es la misma medición que PM10 con el factor de corrección (mismas horas en las 6 estaciones). Mantenerlo duplicaba episodios en los recuentos (los 2 incumplimientos PM10R UE 2030 son de 2011) y dejaba un punto suelto en la serie PM10R. Se hace en Power Query y no en los visuales porque es una regla de validez de datos. **PM10R de UPNA 2024 se mantiene** (inicio de la serie nueva, no duplicado).
+- **[SUSTITUIDO el 01/12 por la decisión de la sección 17; pendiente de implementar]** PM10R separado de PM10; (siguen vigentes:) negativos mínimos se mantienen; Felisa Munárriz y Plaza de la Cruz separadas.
+- **[SUSTITUIDO el 01/12 por la decisión de la sección 17; pendiente de implementar]** **PM10R de 2011 se elimina en Power Query (paso 25; decidido el 25/11, aplicado el 30/11):** es la misma medición que PM10 con el factor de corrección (mismas horas en las 6 estaciones). Mantenerlo duplicaba episodios en los recuentos (los 2 incumplimientos PM10R UE 2030 son de 2011) y dejaba un punto suelto en la serie PM10R. Se hace en Power Query y no en los visuales porque es una regla de validez de datos. **PM10R de UPNA 2024 se mantiene** (inicio de la serie nueva, no duplicado).
 - Cultura `"es-ES"` explícita en todas las conversiones; tablas auxiliares con `#table`; `Muestra` solo llama a `fnLeerCSV`.
 - **Toda la transformación en Power Query** (también DimFecha y DimHora); rango de DimFecha fijo para no releer los 152 ficheros.
 - Validaciones con la vista de consultas DAX (`EVALUATE`), sin crear objetos.
@@ -479,6 +479,49 @@ Datos insuficientes: +1 en NO2 y SO2. RD: sigue sin incumplimientos.
 - **Serie única de prueba** (2011 PM10R; 2012–2013 CSV; 2014–2024 ajuste lineal contra la AEMA; 2025–2026 PM10R): reproduce 117 de 118 medias anuales oficiales y 114 de 118 recuentos de días > 50 (modelo actual: 48 y 66). Sin serie para ajustar: Arguedas 2011 (hay otro fichero AEMA), Leitza 2015, Lesaka 2014–2015, Olite 2014–2016, UPNA 2024. Ajustes con r < 0,995: Funes 2023, Olite 2024, Tudela 2024, Tudela - Centro 2023.
 - Efecto estimado: RD días > 50, 380 → 345 (0 incumplimientos); UE pares sobre anual 12 → 13; UE pares que incumplen (diario) 1 → 2; UE y OMS días > 45, 643 → 601; OMS pares sobre anual 67 → 59.
 - **No investigado:** PM2.5 (la hoja de 2016 lista un factor de PM2.5 para Iturrama); descuento de fuentes naturales; licencia de los datos de la AEMA.
+
+## 17. Serie única de partículas (decidida el 01/12, **pendiente de implementar**)
+
+### Decisión (sustituye al paso 25 y a la regla de separar PM10 y PM10R)
+Por estación y año se usa la versión que coincida con la cifra oficial (PM10 del CSV, PM10R del CSV o AEMA). Si ninguna coincide, el par es «sin corregir» y queda fuera de los recuentos de cumplimiento, como los datos insuficientes. Sin factores estimados. Los hechos llevan el origen de cada valor. Igual en PM2.5. El descuento por fuentes naturales no se implementa.
+
+### Licencias (comprobadas el 01/12)
+- **AEMA**, https://www.eea.europa.eu/en/legal-notice: «EEA materials are published under the CC-BY license» (enlaza CC BY 4.0); reutilización libre «provided that the EEA is always acknowledged as the original source of the material and that the original meaning or message of the content is not distorted. Such acknowledgment must be included in each copy of the material.» Advierte de que datos concretos pueden tener otras condiciones; la ficha del servicio de descarga no cargó (tiempo agotado y 504). La política de datos de la AEMA fija por defecto ODC-By «unless indicated otherwise» (también exige atribución).
+- **Ministerio** (hojas de evaluación), https://www.miteco.gob.es/es/atencion-al-ciudadano/aviso-legal.html: reutilización sin autorización expresa «siempre que se cite la fuente de los documentos objeto de la reutilización», sin sugerir respaldo y conservando los metadatos de actualización. No nombra licencia.
+- **Atribución pendiente de añadir al informe y al README** (no se han tocado): «PM10 y PM2,5: en parte, Agencia Europea de Medio Ambiente (AEMA), Air Quality Download Service (series verificadas y AirBase), CC BY 4.0. Contraste: Ministerio para la Transición Ecológica y el Reto Demográfico, evaluación de la calidad del aire en España. Datos transformados por el autor; sin respaldo de estas instituciones.»
+
+### Contraste por estación y año (en Python; series en UTC)
+- Regla de coincidencia: media anual redondeada a los decimales del dato oficial = oficial y, en PM10, mismo número de días > 50. Si coinciden varias: PM10R del CSV, PM10 del CSV, AEMA.
+- **PM10:** 160 pares con datos, 119 con cifra del Ministerio (2013–2025), **118 coinciden exactamente** (PM10 CSV 31, AEMA 76, PM10R 11). Falla Alsasua 2017 (oficial 9,9; AEMA 9,8; cobertura 68 %). Sin cifra: 2011–2012, 2026, Lesaka 2013–2015, Olite 2013–2016, Arguedas 2013, Leitza 2015, UPNA 2024.
+- **PM2.5:** 20 pares, 14 con cifra, **12 coinciden** (todos PM2.5 CSV). Fallan Iturrama 2013 (cobertura oficial 27 %) y 2014 (9,5 frente a 9,4). En 2012 el CSV de Iturrama está sin corregir (13,0; AEMA 10,9; cuestionario oficial 11,0).
+- Corrección de lo dicho en la sección 16: también hay factores publicados para 2011 y 2012 (cuestionarios del Ministerio, formulario 3). Esos cuestionarios no traen medias anuales de PM10 por estación.
+
+### Variantes propuestas y cifras esperadas
+- **A1** (solo cifra del Ministerio): PM10 118 pares contrastados y 42 sin corregir; PM2.5 12 y 8.
+- **A2** (además, 2011–2012 contra la serie que España envió a la AEMA; media igual y días a ±1): PM10 134 y 26; PM2.5 16 y 4.
+
+| Recuento (RD / UE 2030 / OMS) | Modelo actual (PM10 + PM10R) | A1 | A2 |
+|---|---|---|---|
+| PM10, pares sobre umbral anual | 0 / 12 / 67 | 0 / 3 / 36 | 0 / 8 / 50 |
+| PM10, días sobre umbral diario | 380 / 643 / 643 | 203 / 364 / 364 | 296 / 500 / 500 |
+| PM10, pares que incumplen (diario) | 0 / 1 / — | 0 / 0 / — | 0 / 1 / — |
+| PM2.5, pares sobre umbral anual | 0 / 3 / 11 | 0 / 1 / 7 | 0 / 4 / 10 |
+| PM2.5, días sobre umbral diario (UE / OMS) | 114 / 809 | 44 / 420 | 103 / 747 |
+| PM2.5, pares que incumplen (diario, UE) | 2 | 0 | 1 |
+
+En A2, Sangüesa 2012 PM2.5 quedaría contrastado (AEMA = CSV = 13,6) aunque el cuestionario oficial dice 12,0. Sangüesa 2011 no tiene PM2.5 en el CSV y sí en la AEMA (en A1 entraría como «sin corregir»).
+
+PM10, años ≤ 2025: insuficientes 15; sin corregir 31 (A1) o 15 (A2); 6 pares son ambas cosas. `FactMedicion`: 8.607.945 → 8.621.498 (A1) u 8.621.380 (A2) filas.
+
+### Diseño propuesto (pendiente de aprobación)
+- Descarga reproducible: `script/download_eea.py` (parquet a `data/eea/`, con manifiesto) y `script/download_miteco.py` (hojas a `data/miteco/`); `script/elegir_particulas.py` genera `data/ref/particulas_version.csv` (versionado: contaminante, estación, año, origen, cifra oficial y obtenida, estado).
+- Power Query: `FactMedicion` toma de cada estación × año la versión elegida (CSV o parquet, AEMA pasada a UTC), renombra PM10R a PM10 y añade `Origen` (`CSV`, `PM10R`, `AEMA`, `Sin corregir`; visible) y `Comparable` (booleana, oculta).
+- `DimContaminante`: desaparece `PM10R` (13 → 12). `Umbrales`: desaparecen sus 6 filas (43 → 37) y el supuesto asociado.
+- Medidas: `Estaciones-año sobre umbral anual` exige par comparable; `Días sobre umbral diario` (y por tanto `Estaciones-año que incumplen (diario)`) solo cuenta valores comparables; nueva `Estaciones-año sin corregir`; auxiliar para marcarlos en las líneas. Concentración y cobertura muestran todo. `FactMaximo8h` no cambia.
+
+### Limitaciones
+- **Descuento por fuentes naturales** (polvo africano y otras): la normativa permite descontarlo en la evaluación; no se implementa.
+- Los pares sin cifra oficial no se evalúan, aunque sus datos se muestren.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
