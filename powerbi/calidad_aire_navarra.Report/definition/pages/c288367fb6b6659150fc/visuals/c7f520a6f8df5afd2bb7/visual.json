@@ -224,7 +224,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Estaciones evaluables (cobertura ≥ 90 %)'"
+                  "Value": "'Estaciones evaluables ese año'"
                 }
               }
             },
@@ -265,7 +265,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Más del 100 % del umbral = por encima. Columnas vacías si la norma no fija ese umbral. No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO.'"
+                  "Value": "'% del umbral sin redondear; para contar, la media se redondea antes a los decimales del umbral. Columnas vacías si la norma no lo fija. Días en UTC.'"
                 }
               }
             },
@@ -337,7 +337,7 @@
                 "Entity": "_Medidas"
               }
             },
-            "Property": "Cobertura %"
+            "Property": "Estación evaluable"
           }
         },
         "type": "Advanced",
@@ -354,7 +354,7 @@
             {
               "Condition": {
                 "Comparison": {
-                  "ComparisonKind": 2,
+                  "ComparisonKind": 0,
                   "Left": {
                     "Measure": {
                       "Expression": {
@@ -362,12 +362,12 @@
                           "Source": "t"
                         }
                       },
-                      "Property": "Cobertura %"
+                      "Property": "Estación evaluable"
                     }
                   },
                   "Right": {
                     "Literal": {
-                      "Value": "0.9D"
+                      "Value": "1L"
                     }
                   }
                 }

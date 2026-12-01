@@ -272,7 +272,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Media anual (µg/m³) y cobertura. Fondo gris: menos del 90 % de las horas; no es una media anual válida.'"
+                  "Value": "'Media anual (µg/m³) y cobertura. Fondo gris: menos del 90 % de las horas. Fondo salmón: «Sin corregir». En ambos casos la media no se evalúa.'"
                 }
               }
             },

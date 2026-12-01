@@ -5,7 +5,7 @@
     "x": 795,
     "y": 808,
     "z": 10000,
-    "height": 126,
+    "height": 218,
     "width": 785,
     "tabOrder": 10000
   },
@@ -20,44 +20,56 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimEstacion"
+                      "Entity": "HorasSobreLimite"
                     }
                   },
-                  "Property": "Nombre"
+                  "Property": "Estación"
                 }
               },
-              "queryRef": "DimEstacion.Nombre",
-              "nativeQueryRef": "Nombre",
-              "displayName": "Estación"
+              "queryRef": "HorasSobreLimite.Estación",
+              "nativeQueryRef": "Estación"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimFecha"
+                      "Entity": "HorasSobreLimite"
                     }
                   },
-                  "Property": "Fecha"
+                  "Property": "Contaminante"
                 }
               },
-              "queryRef": "DimFecha.Fecha",
-              "nativeQueryRef": "Fecha"
+              "queryRef": "HorasSobreLimite.Contaminante",
+              "nativeQueryRef": "Contaminante"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimHora"
+                      "Entity": "HorasSobreLimite"
                     }
                   },
-                  "Property": "HoraTexto"
+                  "Property": "Fecha y hora (UTC)"
                 }
               },
-              "queryRef": "DimHora.HoraTexto",
-              "nativeQueryRef": "HoraTexto",
-              "displayName": "Hora de inicio"
+              "queryRef": "HorasSobreLimite.Fecha y hora (UTC)",
+              "nativeQueryRef": "Fecha y hora (UTC)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "HorasSobreLimite"
+                    }
+                  },
+                  "Property": "Hora oficial"
+                }
+              },
+              "queryRef": "HorasSobreLimite.Hora oficial",
+              "nativeQueryRef": "Hora oficial"
             },
             {
               "field": {
@@ -67,15 +79,32 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Concentración media"
+                  "Property": "Concentración horaria sobre el límite"
                 }
               },
-              "queryRef": "_Medidas.Concentración media",
-              "nativeQueryRef": "Concentración media",
-              "displayName": "SO2 (µg/m³)"
+              "queryRef": "_Medidas.Concentración horaria sobre el límite",
+              "nativeQueryRef": "Concentración horaria sobre el límite",
+              "displayName": "Valor (µg/m³)"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "HorasSobreLimite"
+                  }
+                },
+                "Property": "Fecha y hora (UTC)"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
       }
     },
     "objects": {
@@ -98,7 +127,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.0D"
+                  "Value": "8.0D"
                 }
               }
             }
@@ -111,7 +140,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.0D"
+                  "Value": "8.0D"
                 }
               }
             }
@@ -133,7 +162,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Horas de SO2 por encima de 350 µg/m³ (valor límite horario)'"
+                  "Value": "'Horas sobre un valor límite horario, toda la serie'"
                 }
               }
             },
@@ -160,113 +189,53 @@
             }
           }
         }
-      ]
-    },
-    "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "9cccd4218bff2c7b6ed5",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimContaminante"
-              }
-            },
-            "Property": "Contaminante"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "DimContaminante",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "Contaminante"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'SO2'"
-                        }
-                      }
-                    ]
-                  ]
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
-            }
-          ]
-        }
-      },
-      {
-        "name": "6736f8ea85651526170a",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Medidas"
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'NO2 > 200 y SO2 > 350 µg/m³ (RD 102/2011 y UE 2030). Inicio del intervalo. No depende de los segmentadores.'"
+                }
               }
             },
-            "Property": "Concentración media"
-          }
-        },
-        "type": "Advanced",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "_Medidas",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "Comparison": {
-                  "ComparisonKind": 1,
-                  "Left": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Source": "t"
-                        }
-                      },
-                      "Property": "Concentración media"
-                    }
-                  },
-                  "Right": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9.0D"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
                     "Literal": {
-                      "Value": "350.0D"
+                      "Value": "'#595959'"
                     }
                   }
                 }
               }
             }
-          ]
+          }
         }
-      }
-    ]
+      ]
+    },
+    "drillFilterOtherVisuals": true
   }
 }

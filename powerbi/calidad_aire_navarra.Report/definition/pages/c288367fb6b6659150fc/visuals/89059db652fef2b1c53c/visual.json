@@ -38,6 +38,21 @@
                       "Entity": "_Medidas"
                     }
                   },
+                  "Property": "Motivo de exclusión"
+                }
+              },
+              "queryRef": "_Medidas.Motivo de exclusión",
+              "nativeQueryRef": "Motivo de exclusión",
+              "displayName": "Motivo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
                   "Property": "Concentración media"
                 }
               },
@@ -119,7 +134,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Datos insuficientes ese año (cobertura < 90 %): no se evalúan'"
+                  "Value": "'Fuera de la evaluación ese año'"
                 }
               }
             },
@@ -160,7 +175,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Estaciones con datos ese año, pero en menos del 90 % de las horas.'"
+                  "Value": "'Se muestran, pero no entran en los recuentos anuales: menos del 90 % de las horas o «Sin corregir».'"
                 }
               }
             },
@@ -232,7 +247,7 @@
                 "Entity": "_Medidas"
               }
             },
-            "Property": "Cobertura %"
+            "Property": "Estación evaluable"
           }
         },
         "type": "Advanced",
@@ -249,7 +264,7 @@
             {
               "Condition": {
                 "Comparison": {
-                  "ComparisonKind": 1,
+                  "ComparisonKind": 0,
                   "Left": {
                     "Measure": {
                       "Expression": {
@@ -257,34 +272,12 @@
                           "Source": "t"
                         }
                       },
-                      "Property": "Cobertura %"
+                      "Property": "Estación evaluable"
                     }
                   },
                   "Right": {
                     "Literal": {
-                      "Value": "0.0D"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "Condition": {
-                "Comparison": {
-                  "ComparisonKind": 3,
-                  "Left": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Source": "t"
-                        }
-                      },
-                      "Property": "Cobertura %"
-                    }
-                  },
-                  "Right": {
-                    "Literal": {
-                      "Value": "0.9D"
+                      "Value": "0L"
                     }
                   }
                 }

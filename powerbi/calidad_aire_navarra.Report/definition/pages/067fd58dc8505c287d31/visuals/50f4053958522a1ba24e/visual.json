@@ -1,0 +1,71 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "50f4053958522a1ba24e",
+  "position": {
+    "x": 20,
+    "y": 90,
+    "z": 3000,
+    "height": 192,
+    "width": 1560,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Respuesta corta (texto fijo: no depende de los segmentadores)",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#1A1A1A",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Con la ley vigente (RD 102/2011) no se observa ningún incumplimiento de valores límite en los datos evaluables. El ozono sí superó el valor objetivo en Funes (trienios 2013–2014), Olite (2013–2016) y Tudela - Canraso (2013–2015); desde el que termina en 2017, en ninguna estación. Funes y Tudela coinciden con la evaluación oficial; Olite no figura en ella esos años.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "En 2025, último año completo: con la UE 2030 solo se supera un límite, el anual de NO2 en Pamplona - Milagrosa (1 de 11 estaciones evaluables), sin incumplimientos diarios ni horarios, sin superar el valor objetivo de ozono (trienio 2023–2025) y sin días de CO sobre sus límites. Con las guías de la OMS superan la guía anual 5 de 11 estaciones en NO2, 3 de 11 en PM10 y las 2 evaluables en PM2,5, y 8 de las 10 que miden ozono tienen días sobre 100 µg/m³.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "La tendencia mejora en el conjunto fijo de estaciones con al menos el 90 % de las horas y datos comparables los 15 años: de 2011 a 2025, el NO2 baja de 16,4 a 9,6 µg/m³ (5 estaciones) y los días de ozono sobre 120 µg/m³, de 95 a 30 (4); el PM10 baja menos y de forma irregular, de 18,2 a 14,6 µg/m³ (4), sin descenso desde 2018. Ninguna estación tiene la serie completa de PM2,5. No se controla el efecto del tiempo meteorológico.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

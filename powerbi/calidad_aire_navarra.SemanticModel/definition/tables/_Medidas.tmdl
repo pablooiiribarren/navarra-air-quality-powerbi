@@ -1069,7 +1069,7 @@ table _Medidas
 			RETURN
 			    IF (
 			        HASONEVALUE ( Umbrales[Norma] ) && NOT FijaObjetivo,
-			        "La OMS no fija un valor objetivo trienal para el ozono: ver abajo los días sobre 100 µg/m³."
+			        "La OMS no fija un valor objetivo trienal para el ozono: ver los días sobre 100 µg/m³ en la tabla de días por año."
 			    )
 		isHidden
 		displayFolder: 3. Cumplimiento

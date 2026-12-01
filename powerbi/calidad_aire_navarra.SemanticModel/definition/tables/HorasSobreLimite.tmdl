@@ -3,17 +3,20 @@ table HorasSobreLimite
 	lineageTag: 83b1eb3b-b8c2-4f53-b59a-09f2182a7eed
 
 	column Estación
+		lineageTag: ef66f27d-018a-4082-bf96-0b43fe51a06a
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Estación]
 
 	column Contaminante
+		lineageTag: b3d1f698-9ecb-4961-8711-e633cb7ac215
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Contaminante]
 
 	/// Inicio del intervalo de una hora, en UTC.
 	column 'Fecha y hora (UTC)'
+		lineageTag: 90a04e82-fc5c-4b63-83f7-58ec96cc6446
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Fecha y hora (UTC)]
@@ -21,6 +24,7 @@ table HorasSobreLimite
 
 	/// Inicio del intervalo de una hora, en hora oficial (Europa/Madrid).
 	column 'Hora oficial'
+		lineageTag: c0197dd2-8d8a-4cb4-8372-46aa85e45ec0
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Hora oficial]
@@ -28,6 +32,7 @@ table HorasSobreLimite
 	/// Horas transcurridas desde el 01/01/2011 00:00 UTC; solo para ordenar.
 	column Orden
 		isHidden
+		lineageTag: 5771b994-af1d-4bdb-81c5-966937f5573f
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Orden]
@@ -35,6 +40,7 @@ table HorasSobreLimite
 	/// Valor horario en µg/m³; mostrar mediante la medida.
 	column Valor
 		isHidden
+		lineageTag: d51b5fc0-f254-4960-b87d-3cd9072a76b2
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Valor]

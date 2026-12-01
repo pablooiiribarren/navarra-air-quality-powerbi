@@ -241,7 +241,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Invierno: diciembre–febrero del mismo año natural.'"
+                  "Value": "'Invierno: diciembre–febrero del mismo año natural. Días en UTC. En partículas incluye los valores «Sin corregir».'"
                 }
               }
             },

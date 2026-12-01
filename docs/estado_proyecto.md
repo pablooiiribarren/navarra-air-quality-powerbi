@@ -1,6 +1,6 @@
 # Estado del proyecto — Power BI · Datos abiertos de Navarra
 
-Última actualización: 2026-12-01. **Informe y README pendientes de actualizar: leer la sección 18 antes de seguir.**
+Última actualización: 2026-12-01 (informe de cuatro páginas, sección 19).
 
 **Proyecto terminado en su alcance actual** (modelo, informe y README). Ver la sección 13 (informe) y la sección 11 (pendientes opcionales). README en inglés en la raíz; capturas en `docs/img/` (vista por defecto: RD 102/2011, NO2). Las cifras del README se recalcularon con consultas directas sobre `FactMedicion` (30/11).
 
@@ -141,7 +141,7 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - `download_data.py` — descarga desde la API CKAN, `data/raw/manifest.csv` con sha256.
 - `profile_raw.py` — perfilado de solo lectura → `data/profile/`. Resultado (20/11): 152 ficheros; 0 sin mapear; 1 con conflictos (Funes 2012); 1 con filas fuera del año (Arguedas 2012); 24 negativos.
 - `estaciones_shp_a_csv.py` — shapefile de estaciones → `data/ref/estaciones.csv` (prueba UTF-8, cp1252, latin-1; pyshp). Ejecutado el 24/11: cp1252, 11 registros.
-- `verify.py` + `q_tsv.ps1` (01/12) — verifican por dos vías las cifras y avisos del informe; uso en la cabecera de cada uno. Solo lectura. Las cifras de los textos (SO2, O3, cobertura) están escritas en `verify.py`: actualizarlas si cambian los datos.
+- `verify.py` + `q_tsv.ps1` (01/12) — verifican por dos vías las cifras y avisos del informe; uso en la cabecera de cada uno. Solo lectura. Las cifras de los textos fijos se recalculan y se buscan en el informe: si cambian los datos, las comprobaciones fallan hasta actualizar los textos.
 
 ## 9. Power Query — consultas
 | Consulta | Carga | Contenido |
@@ -601,8 +601,37 @@ Frente a la propuesta A2 solo cambian los días de PM2.5 (103 → 87 y 747 → 6
 
 Se añade «esos años»: Olite sí figura en la evaluación oficial desde 2017.
 
-### Pendiente
-Informe (cuatro páginas), README y capturas, `verify.py`, revisión por subagente. `docs/wip/` (sin versionar) guarda la copia intermedia del modelo y puede borrarse.
+El informe se describe en la sección 19. `docs/wip/` (sin versionar) guarda una copia intermedia del modelo y puede borrarse.
+
+## 19. Informe de cuatro páginas (01/12)
+
+Sustituye a la descripción de la sección 13 en páginas, avisos y validaciones.
+
+### Contenido
+| Página | Alto | Contenido |
+|---|---|---|
+| 1. Evolución | 1472 | Respuesta corta (texto fijo); tarjetas sobre umbral / insuficientes / «Sin corregir»; líneas con marcas de ambos motivos; columnas por año; enero–septiembre 2025 frente a 2026; lista de años excluidos con motivo |
+| 2. Dónde | 1338 | Ranking, tabla, por tipo y por área solo con estaciones evaluables; lista de excluidos con motivo; incumplimientos diarios; matriz PM2.5 (gris / salmón) |
+| 3. Cuándo | 1272 | Perfil en hora oficial; temporada y días en UTC; 2020; días sobre umbral diario; tabla de las 4 horas sobre un límite horario (UTC y hora oficial) y su explicación |
+| 4. Ozono y CO | 1220 | Segmentador de norma; trienios que superan y sin año válido; CO; matriz del valor objetivo; días sobre el umbral octohorario; máxima octohoraria de CO; reglas y contraste oficial |
+
+- Segmentador de contaminante: NO2, PM10, O3 (sin PM10R).
+- Pie común: Navarra e IDENA (CC BY 4.0), MAPA, AEMA (CC BY 4.0), Ministerio, cambios sobre los datos, UTC y redondeo; sin respaldo oficial.
+- Desaparecen los avisos de «no se evalúan el valor objetivo de O3 ni la máxima octohoraria de CO».
+- Todas las páginas salvo la 1 filtran `AñoCompleto`; en la página 1 el 2026 solo aparece en la comparación enero–septiembre. Los recuentos diarios y horarios del modelo incluyen 2026 en los contaminantes comparables, pero el informe muestra años completos (salvo la tabla de horas extremas, que cubre toda la serie).
+- Los trienios y la tabla de días de la página 4 usan la regla de año válido de la norma elegida.
+
+### Cómo se generó
+El PBIR se regenera con el generador de la sesión (fuera del repositorio), que reproducía exactamente el informe anterior; las propiedades nuevas se consultaron en la CLI `@microsoft/powerbi-report-authoring-cli` 0.5.0. Los ficheros de referencia de la skill no se leyeron (fuera del directorio de trabajo).
+
+### Validaciones
+- Validador: 0 errores (aviso conocido del esquema `report/3.4.0`).
+- `verify.py` (ampliado): **29 visuales, 23.529 comparaciones, 0 diferencias; 19 de 19 comprobaciones de textos y filtros**; `DimFecha`, 5.844 días, 0 diferencias. La segunda vía recalcula los indicadores de 8 h desde los valores horarios de O3 y CO y no usa medidas ni tablas calculadas.
+- Con seis errores introducidos a propósito (dos cifras en textos, una celda de la matriz de ozono, una hora oficial, ocho valores horarios de O3 y un filtro del ranking), los detecta todos.
+- Evaluación oficial de O3 (hojas de `data/miteco/`, RD): 104 pares comparables, mismo veredicto en 104; media idéntica en 83, a ±1 en 94. Otros 2 pares que el Ministerio publica sin ningún año no se comparan.
+- Capturas revisadas: las cuatro páginas con RD/NO2; páginas 1, 2 y 4 con OMS/PM10; páginas 2, 3 y 4 con UE 2030/PM10 (año 2013 en la 2).
+- Para capturar, la ventana de Desktop debe estar visible (minimizada, la captura sale en mosaico) y hay que esperar a que se dibujen las matrices (30–40 s).
+- **No verificado:** clics en segmentadores y visuales; combinaciones no capturadas.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)

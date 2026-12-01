@@ -3,11 +3,11 @@
   "name": "a187d7d0e59aa5ade71b",
   "position": {
     "x": 595,
-    "y": 102,
-    "z": 4000,
-    "height": 118,
+    "y": 292,
+    "z": 5000,
+    "height": 130,
     "width": 985,
-    "tabOrder": 4000
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cómo leerlo: el recuento «sobre umbral anual» solo usa años completos con al menos el 90 % de las horas. Los años con menos datos se marcan con un rombo gris en las líneas y no se evalúan.",
+                    "value": "Cómo leerlo: «sobre umbral anual» solo usa años completos evaluables. Quedan fuera, y se marcan en las líneas, los años con menos del 90 % de las horas (rombo gris) y las partículas «Sin corregir» (cuadrado naranja): ninguna versión publicada reproduce la cifra oficial.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"
@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "PM10 (hasta 2024) y PM10R (desde 2025) son series distintas: no se comparan entre sí. O3 no tiene umbral anual.",
+                    "value": "PM10 y PM2,5: una sola serie por estación y año, con la versión que reproduce la cifra oficial. Su 2026 es «No contrastado»: se muestra, pero no se evalúa.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"
@@ -41,11 +41,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cumplimiento: No se evalúan el valor objetivo de O3 (ni la guía octohoraria de la OMS) ni la máxima octohoraria de CO.",
+                    "value": "La media se redondea una vez, antes de comparar, a los decimales del valor legislado. El ozono no tiene umbral anual: ver la página 4.",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#1A1A1A",
-                      "fontWeight": "bold"
+                      "color": "#1A1A1A"
                     }
                   }
                 ]

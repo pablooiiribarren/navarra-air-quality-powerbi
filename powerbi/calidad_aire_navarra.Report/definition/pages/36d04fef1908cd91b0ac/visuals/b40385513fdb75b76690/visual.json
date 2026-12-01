@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "b40385513fdb75b76690",
+  "position": {
+    "x": 20,
+    "y": 8,
+    "z": 0,
+    "height": 78,
+    "width": 740,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "¿Qué pasa con el ozono y el CO?",
+                    "textStyle": {
+                      "fontSize": "20pt",
+                      "color": "#1A1A1A",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Máxima diaria de las medias móviles de 8 h, en Hora de Europa Central (UTC+1). Estación por estación, años completos.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#595959"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

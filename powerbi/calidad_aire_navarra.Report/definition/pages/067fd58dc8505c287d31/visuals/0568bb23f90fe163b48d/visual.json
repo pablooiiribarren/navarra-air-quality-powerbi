@@ -3,11 +3,11 @@
   "name": "0568bb23f90fe163b48d",
   "position": {
     "x": 20,
-    "y": 1168,
-    "z": 10000,
-    "height": 74,
+    "y": 1368,
+    "z": 11000,
+    "height": 100,
     "width": 1560,
-    "tabOrder": 10000
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "textbox",
@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cambios sobre los datos originales: hora de fin de intervalo pasada a hora de inicio, duplicados y registros en conflicto eliminados, PM10R de 2011 eliminado y agregaciones propias. Análisis independiente, sin respaldo oficial. Umbrales: RD 102/2011, Directiva (UE) 2024/2881 (2030) y guías OMS 2021.",
+                    "value": "PM10 y PM2,5: en parte, Agencia Europea de Medio Ambiente (AEMA), Air Quality Download Service (series verificadas y AirBase), CC BY 4.0. Contraste: Ministerio para la Transición Ecológica y el Reto Demográfico, evaluación de la calidad del aire en España. Datos transformados por el autor; sin respaldo de estas instituciones.",
                     "textStyle": {
                       "fontSize": "8pt",
                       "color": "#595959"
@@ -41,11 +41,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cumplimiento: No se evalúan el valor objetivo de O3 (ni la guía octohoraria de la OMS) ni la máxima octohoraria de CO. Ninguna conclusión de este informe cubre esos indicadores.",
+                    "value": "Cambios sobre los datos originales: hora de fin de intervalo pasada a hora de inicio; duplicados y registros en conflicto eliminados; en PM10 y PM2,5, por estación y año, la versión que reproduce la cifra oficial (sin factores estimados ni descuento por fuentes naturales); agregaciones propias. Medias diarias y tipo de día en UTC; redondeo único antes de comparar (Decisión 2011/850/UE, anexo I.A.2). Umbrales: RD 102/2011, Directiva (UE) 2024/2881 (2030) y guías OMS 2021. Análisis independiente, sin respaldo oficial.",
                     "textStyle": {
                       "fontSize": "8pt",
-                      "color": "#1A1A1A",
-                      "fontWeight": "bold"
+                      "color": "#595959"
                     }
                   }
                 ]

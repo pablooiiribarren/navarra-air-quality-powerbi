@@ -3,9 +3,9 @@
   "name": "ba68fe49549fef46ce4f",
   "position": {
     "x": 795,
-    "y": 940,
+    "y": 1032,
     "z": 11000,
-    "height": 176,
+    "height": 134,
     "width": 785,
     "tabOrder": 11000
   },
@@ -19,19 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "El valor extremo de SO2",
-                    "textStyle": {
-                      "fontSize": "12pt",
-                      "color": "#1A1A1A",
-                      "fontWeight": "bold"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "464 µg/m³ en Pamplona - Plaza de la Cruz el 05/02/2011, de 22:00 a 23:00. Es la única hora de toda la serie por encima de un valor límite horario de RD 102/2011 o UE 2030 (NO2: 200; SO2: 350 µg/m³). Es un dato validado en origen y se mantiene.",
+                    "value": "En toda la serie (2011 – 30/09/2026) hay 4 horas sobre un valor límite horario, las cuatro en Pamplona - Plaza de la Cruz: tres de NO2 en abril de 2017 y una de SO2, el valor extremo de 464 µg/m³ del 05/02/2011. Son datos validados en origen y se mantienen.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"
@@ -42,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Con una sola superación no hay incumplimiento observado: para SO2, el RD 102/2011 permite 24 horas al año y la norma UE 2030, 3. Esa estación tiene en 2011 el 94 % de las horas.",
+                    "value": "Ninguna supone incumplimiento: al año se permiten, para el NO2, 18 horas (RD 102/2011) o 3 (UE 2030); para el SO2, 24 o 3.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"
@@ -53,7 +41,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Aparte, 3 horas de O3 en Tudela - Canraso (11/07/2013) superan el umbral de información (180 µg/m³), que es un aviso y no se evalúa. No se evalúan el valor objetivo de O3 (ni la guía octohoraria de la OMS) ni la máxima octohoraria de CO.",
+                    "value": "Aparte, 3 horas de ozono en Tudela - Canraso (11/07/2013, 14:00–17:00 UTC) superan el umbral de información (180 µg/m³), que es un aviso y no se evalúa; ninguna supera el de alerta (240).",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"

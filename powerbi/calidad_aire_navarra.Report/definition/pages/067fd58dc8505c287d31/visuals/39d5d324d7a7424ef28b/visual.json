@@ -3,11 +3,11 @@
   "name": "39d5d324d7a7424ef28b",
   "position": {
     "x": 1075,
-    "y": 226,
-    "z": 6000,
+    "y": 426,
+    "z": 7000,
     "height": 236,
     "width": 505,
-    "tabOrder": 6000
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -64,6 +64,21 @@
               "queryRef": "_Medidas.Estaciones-año con datos insuficientes",
               "nativeQueryRef": "Estaciones-año con datos insuficientes",
               "displayName": "Datos insuficientes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estaciones-año sin corregir"
+                }
+              },
+              "queryRef": "_Medidas.Estaciones-año sin corregir",
+              "nativeQueryRef": "Estaciones-año sin corregir",
+              "displayName": "Sin corregir"
             }
           ]
         }
@@ -180,6 +195,24 @@
           "selector": {
             "metadata": "_Medidas.Estaciones-año con datos insuficientes"
           }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D55E00'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Estaciones-año sin corregir"
+          }
         }
       ]
     },
@@ -197,7 +230,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Estaciones por año: sobre el umbral y sin datos suficientes'"
+                  "Value": "'Estaciones por año: sobre el umbral y fuera del recuento'"
                 }
               }
             },
@@ -238,7 +271,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Rojo: sobre el umbral anual. Gris: datos insuficientes. No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO.'"
+                  "Value": "'Rojo: sobre el umbral anual. Gris: datos insuficientes. Naranja: sin corregir.'"
                 }
               }
             },

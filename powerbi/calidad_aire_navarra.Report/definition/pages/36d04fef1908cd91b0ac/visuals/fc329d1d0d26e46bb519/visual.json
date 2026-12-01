@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "fc329d1d0d26e46bb519",
+  "position": {
+    "x": 20,
+    "y": 1116,
+    "z": 9000,
+    "height": 100,
+    "width": 1560,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Fuente: Comunidad Foral de Navarra, «Calidad del aire: datos de las estaciones distribuidas por Navarra» (2011 – 30/09/2026, datos.gob.es) y «Red de control de la calidad del aire» (IDENA), licencia CC BY 4.0. Estaciones históricas: MAPA, Anuario de Estadística 2009.",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#595959"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "PM10 y PM2,5: en parte, Agencia Europea de Medio Ambiente (AEMA), Air Quality Download Service (series verificadas y AirBase), CC BY 4.0. Contraste: Ministerio para la Transición Ecológica y el Reto Demográfico, evaluación de la calidad del aire en España. Datos transformados por el autor; sin respaldo de estas instituciones.",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#595959"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Cambios sobre los datos originales: hora de fin de intervalo pasada a hora de inicio; duplicados y registros en conflicto eliminados; en PM10 y PM2,5, por estación y año, la versión que reproduce la cifra oficial (sin factores estimados ni descuento por fuentes naturales); agregaciones propias. Medias diarias y tipo de día en UTC; redondeo único antes de comparar (Decisión 2011/850/UE, anexo I.A.2). Umbrales: RD 102/2011, Directiva (UE) 2024/2881 (2030) y guías OMS 2021. Análisis independiente, sin respaldo oficial.",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#595959"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -212,7 +212,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Todas pesan igual; incluye todas las que tienen dato ese año.'"
+                  "Value": "'Solo estaciones evaluables; pesan igual. Cambian según el año: no comparar entre años.'"
                 }
               }
             },

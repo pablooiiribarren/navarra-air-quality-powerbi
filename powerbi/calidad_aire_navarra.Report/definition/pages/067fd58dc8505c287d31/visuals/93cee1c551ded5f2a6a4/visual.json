@@ -3,11 +3,11 @@
   "name": "93cee1c551ded5f2a6a4",
   "position": {
     "x": 1075,
-    "y": 468,
-    "z": 8000,
+    "y": 668,
+    "z": 9000,
     "height": 416,
     "width": 505,
-    "tabOrder": 8000
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -205,7 +205,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Media (µg/m³) y horas con dato del periodo. No es una media anual ni se evalúa frente a un umbral.'"
+                  "Value": "'Media (µg/m³) y horas con dato del periodo. No es una media anual ni se evalúa. En PM10, 2026 no está contrastado con cifras oficiales.'"
                 }
               }
             },

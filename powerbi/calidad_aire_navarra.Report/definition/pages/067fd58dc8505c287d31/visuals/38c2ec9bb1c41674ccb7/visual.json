@@ -3,11 +3,11 @@
   "name": "38c2ec9bb1c41674ccb7",
   "position": {
     "x": 20,
-    "y": 226,
-    "z": 5000,
+    "y": 426,
+    "z": 6000,
     "height": 936,
     "width": 1040,
-    "tabOrder": 5000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "lineChart",
@@ -64,6 +64,21 @@
               "queryRef": "_Medidas.Media anual (datos insuficientes)",
               "nativeQueryRef": "Media anual (datos insuficientes)",
               "displayName": "Menos del 90 % de las horas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Media anual (sin corregir)"
+                }
+              },
+              "queryRef": "_Medidas.Media anual (sin corregir)",
+              "nativeQueryRef": "Media anual (sin corregir)",
+              "displayName": "Sin corregir"
             },
             {
               "field": {
@@ -263,6 +278,24 @@
                 "color": {
                   "expr": {
                     "Literal": {
+                      "Value": "'#D55E00'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Media anual (sin corregir)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
                       "Value": "'#C00000'"
                     }
                   }
@@ -367,6 +400,52 @@
           "selector": {
             "metadata": "_Medidas.Media anual (datos insuficientes)"
           }
+        },
+        {
+          "properties": {
+            "strokeShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "showMarker": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "markerShape": {
+              "expr": {
+                "Literal": {
+                  "Value": "'square'"
+                }
+              }
+            },
+            "markerSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "7.0D"
+                }
+              }
+            },
+            "markerColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D55E00'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Media anual (sin corregir)"
+          }
         }
       ]
     },
@@ -425,7 +504,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Azul: media anual. Rombo gris: año con menos del 90 % de las horas (no se evalúa). Rojo discontinuo: umbral anual, si la norma lo fija. No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO.'"
+                  "Value": "'Azul: media anual. Rombo gris: menos del 90 % de las horas. Cuadrado naranja: «Sin corregir». Los marcados no se evalúan. Rojo discontinuo: umbral anual, si la norma lo fija.'"
                 }
               }
             },

@@ -212,7 +212,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Solo estaciones con al menos el 90 % de las horas ese año.'"
+                  "Value": "'Solo estaciones evaluables ese año: al menos el 90 % de las horas y datos comparables.'"
                 }
               }
             },
@@ -258,7 +258,7 @@
                 "Entity": "_Medidas"
               }
             },
-            "Property": "Cobertura %"
+            "Property": "Estación evaluable"
           }
         },
         "type": "Advanced",
@@ -275,7 +275,7 @@
             {
               "Condition": {
                 "Comparison": {
-                  "ComparisonKind": 2,
+                  "ComparisonKind": 0,
                   "Left": {
                     "Measure": {
                       "Expression": {
@@ -283,12 +283,12 @@
                           "Source": "t"
                         }
                       },
-                      "Property": "Cobertura %"
+                      "Property": "Estación evaluable"
                     }
                   },
                   "Right": {
                     "Literal": {
-                      "Value": "0.9D"
+                      "Value": "1L"
                     }
                   }
                 }

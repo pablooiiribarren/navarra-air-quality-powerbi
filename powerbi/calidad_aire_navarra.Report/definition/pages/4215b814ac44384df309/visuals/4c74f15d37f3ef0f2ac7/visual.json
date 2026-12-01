@@ -242,7 +242,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'«08:00» es el intervalo de 08:00 a 09:00. Todos los años completos.'"
+                  "Value": "'Hora oficial: «08:00» es el intervalo de 08:00 a 09:00. El tipo de día se corta en UTC. Todos los años completos; en partículas incluye los valores «Sin corregir».'"
                 }
               }
             },

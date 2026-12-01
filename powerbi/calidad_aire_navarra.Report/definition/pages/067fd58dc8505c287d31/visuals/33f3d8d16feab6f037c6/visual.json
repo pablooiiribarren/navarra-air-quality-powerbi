@@ -3,11 +3,11 @@
   "name": "33f3d8d16feab6f037c6",
   "position": {
     "x": 20,
-    "y": 86,
-    "z": 3000,
+    "y": 286,
+    "z": 4000,
     "height": 136,
     "width": 560,
-    "tabOrder": 3000
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -43,7 +43,22 @@
               },
               "queryRef": "_Medidas.Estaciones-año con datos insuficientes",
               "nativeQueryRef": "Estaciones-año con datos insuficientes",
-              "displayName": "Con datos insuficientes"
+              "displayName": "Datos insuficientes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estaciones-año sin corregir"
+                }
+              },
+              "queryRef": "_Medidas.Estaciones-año sin corregir",
+              "nativeQueryRef": "Estaciones-año sin corregir",
+              "displayName": "Sin corregir"
             }
           ]
         }
@@ -104,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO.'"
+                  "Value": "'Cada par excluido tiene un solo motivo; «Sin corregir» tiene prioridad.'"
                 }
               }
             },

@@ -205,7 +205,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Solo incumplimientos observados; no depende del año ni del contaminante elegidos. No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO. Los años con pocos datos no acreditan cumplimiento y la OMS no fija días permitidos.'"
+                  "Value": "'Solo incumplimientos observados en años completos (en 2026 no se observa ninguno); no depende del año ni del contaminante elegidos. Días en UTC. Los años con pocos datos no acreditan cumplimiento, los valores «Sin corregir» no cuentan y la OMS no fija días permitidos.'"
                 }
               }
             },

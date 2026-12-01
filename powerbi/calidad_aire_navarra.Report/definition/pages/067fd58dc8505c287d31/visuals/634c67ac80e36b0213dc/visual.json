@@ -3,11 +3,11 @@
   "name": "634c67ac80e36b0213dc",
   "position": {
     "x": 1075,
-    "y": 890,
-    "z": 9000,
+    "y": 1090,
+    "z": 10000,
     "height": 272,
     "width": 505,
-    "tabOrder": 9000
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "tableEx",
@@ -44,6 +44,21 @@
               "queryRef": "DimFecha.Año",
               "nativeQueryRef": "Año",
               "displayName": "Año"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Motivo de exclusión"
+                }
+              },
+              "queryRef": "_Medidas.Motivo de exclusión",
+              "nativeQueryRef": "Motivo de exclusión",
+              "displayName": "Motivo"
             },
             {
               "field": {
@@ -136,7 +151,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Años con datos insuficientes (< 90 % de las horas)'"
+                  "Value": "'Años fuera del recuento y su motivo'"
                 }
               }
             },
@@ -231,7 +246,7 @@
                 "Entity": "_Medidas"
               }
             },
-            "Property": "Cobertura %"
+            "Property": "Estación evaluable"
           }
         },
         "type": "Advanced",
@@ -248,7 +263,7 @@
             {
               "Condition": {
                 "Comparison": {
-                  "ComparisonKind": 1,
+                  "ComparisonKind": 0,
                   "Left": {
                     "Measure": {
                       "Expression": {
@@ -256,34 +271,12 @@
                           "Source": "t"
                         }
                       },
-                      "Property": "Cobertura %"
+                      "Property": "Estación evaluable"
                     }
                   },
                   "Right": {
                     "Literal": {
-                      "Value": "0.0D"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "Condition": {
-                "Comparison": {
-                  "ComparisonKind": 3,
-                  "Left": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Source": "t"
-                        }
-                      },
-                      "Property": "Cobertura %"
-                    }
-                  },
-                  "Right": {
-                    "Literal": {
-                      "Value": "0.9D"
+                      "Value": "0L"
                     }
                   }
                 }
