@@ -23,11 +23,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Texto vacío - datos insuficientes"
+                  "Property": "Texto vacío - estaciones excluidas"
                 }
               },
-              "queryRef": "_Medidas.Texto vacío - datos insuficientes",
-              "nativeQueryRef": "Texto vacío - datos insuficientes"
+              "queryRef": "_Medidas.Texto vacío - estaciones excluidas",
+              "nativeQueryRef": "Texto vacío - estaciones excluidas"
             }
           ]
         }

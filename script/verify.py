@@ -430,7 +430,7 @@ def expected(v):
                 val = None
                 if m == "Concentración media":
                     val = b["s"] / b["n"] if cont and b["n"] else None
-                elif m == "Concentración media (estaciones)":
+                elif m == "Concentración media (estaciones evaluables)":
                     val = sum(t / n for n, t in b["st"].values()) / len(b["st"]) if cont and b["st"] else None
                 elif m == "Cobertura %":
                     val = b["n"] / possible if cont and single_station and possible and b["n"] else None

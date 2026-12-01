@@ -43,11 +43,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Concentración media (estaciones)"
+                  "Property": "Concentración media (estaciones evaluables)"
                 }
               },
-              "queryRef": "_Medidas.Concentración media (estaciones)",
-              "nativeQueryRef": "Concentración media (estaciones)",
+              "queryRef": "_Medidas.Concentración media (estaciones evaluables)",
+              "nativeQueryRef": "Concentración media (estaciones evaluables)",
               "displayName": "Media de estaciones"
             }
           ]
@@ -63,7 +63,7 @@
                     "Entity": "_Medidas"
                   }
                 },
-                "Property": "Concentración media (estaciones)"
+                "Property": "Concentración media (estaciones evaluables)"
               }
             },
             "direction": "Descending"

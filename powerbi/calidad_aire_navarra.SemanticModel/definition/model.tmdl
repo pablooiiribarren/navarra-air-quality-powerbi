@@ -21,6 +21,7 @@ ref table DimContaminante
 ref table DimEstacion
 ref table _Medidas
 ref table FactMaximo8h
+ref table HorasSobreLimite
 
 ref cultureInfo es-ES
 

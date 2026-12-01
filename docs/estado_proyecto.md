@@ -1,6 +1,6 @@
 # Estado del proyecto — Power BI · Datos abiertos de Navarra
 
-Última actualización: 2026-12-01 (correcciones tras la revisión del informe; scripts de verificación en `script/`)
+Última actualización: 2026-12-01. **Informe y README pendientes de actualizar: leer la sección 18 antes de seguir.**
 
 **Proyecto terminado en su alcance actual** (modelo, informe y README). Ver la sección 13 (informe) y la sección 11 (pendientes opcionales). README en inglés en la raíz; capturas en `docs/img/` (vista por defecto: RD 102/2011, NO2). Las cifras del README se recalcularon con consultas directas sobre `FactMedicion` (30/11).
 
@@ -87,7 +87,8 @@ Relaciones: todas \*:1, filtro cruzado **único**, activas. Integridad validada 
 | **DimContaminante** | 12 | Contaminante, Nombre, Unidad, Grupo, Orden, ConUmbralSalud | Sin PM10R desde el 01/12. Contaminante y Nombre ordenados por Orden (oculta). ConUmbralSalud calculada desde Umbrales |
 | **DimEstacion** | 14 | Estacion, Nombre, Municipio, Tipo, Area, CodigoEoI, Activa, Fuente | Activas leídas de `data\ref\estaciones.csv` (mapa código canónico → CEIONET); 3 históricas escritas con fuente; CodigoEoI vacío en las históricas (21 %, esperado) |
 | **Umbrales** | 37 | Contaminante, Norma, TipoValor, Indicador, Valor, SuperacionesMax, AñoDesde, AñoHasta, Notas | Relacionada con DimContaminante (\*:1). Sin filas de PM10R desde el 01/12; CO octohorario con 0 superaciones |
-| **_Medidas** | 0 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). Ver la sección 12 |
+| **HorasSobreLimite** | 4 | Estación, Contaminante, Fecha y hora (UTC), Hora oficial, Orden, Valor | Tabla calculada DAX sin relaciones (sección 18); `Orden` y `Valor` ocultas |
+| **_Medidas** | 0 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). 41 medidas; ver la sección 12 |
 
 ### Umbrales — estructura (consultada el 25/11)
 - Norma: `OMS 2021` (11 filas), `RD 102/2011` (16), `UE 2030` (16).
@@ -553,13 +554,63 @@ Frente a la propuesta A2 solo cambian los días de PM2.5 (103 → 87 y 747 → 6
 - Los tres scripts de descarga llaman a `truststore.inject_into_ssl()` antes de importar `requests`: verifican con el almacén del sistema. Ya no hace falta `REQUESTS_CA_BUNDLE`. No se desactiva la verificación.
 - Probado en un entorno virtual limpio, sin variables de certificados: con pip 24.0 la instalación falla por certificado y funciona con `--use-feature=truststore`; las descargas completas a carpetas temporales (11 CSV de 2026, 38 parquet, 15 hojas) son idénticas por sha256; `elegir_particulas.py`, `profile_raw.py`, `estaciones_shp_a_csv.py` y `verify.py gen` funcionan y las tablas de referencia no cambian; certificados caducado, autofirmado, de otro dominio y de raíz no confiable, rechazados.
 
+## 18. Modelo para el informe de cuatro páginas (01/12)
+
+### Decisiones del usuario
+1. Ozono y CO en una **cuarta página** propia.
+2. Horas extremas con dos columnas: fecha y hora UTC, y hora oficial.
+3. «Por tipo» y «Por área» usan la misma medida de «estación evaluable» que el ranking (excluye datos insuficientes y «Sin corregir»).
+4. Respuesta principal: la aprobada más una o dos frases sobre la UE 2030 y la OMS en 2025 y sobre la tendencia con un conjunto fijo de estaciones; cifras verificadas por dos vías.
+5. Orden: modelo (Ctrl+S y commit), informe y README (validación, recarga, capturas y `verify.py`), commits por bloques. Al final, revisión por un subagente que no haya participado; sus hallazgos se entregan sin filtrar, con respuesta a cada uno.
+6. Si una operación pasa más de 10 minutos sin respuesta: parar, explicar qué se hacía y no reintentar a ciegas.
+
+### Cambios en el modelo
+- 7 medidas nuevas ocultas, carpeta `3. Cumplimiento` (sección 12). Total: 41.
+- Renombrada `Texto vacío - datos insuficientes` → `Texto vacío - estaciones excluidas`.
+- Renombrada `Concentración media (estaciones)` → `Concentración media (estaciones evaluables)`, que ahora promedia solo las estaciones evaluables.
+- Modificadas: los avisos de estaciones evaluables, excluidas e incumplimientos diarios (ya sin la exclusión de O3 y CO).
+- Tabla calculada `HorasSobreLimite`: horas de NO2 y SO2 sobre el valor límite horario leído de `Umbrales`, sin relaciones; fechas como texto (UTC y hora oficial) ordenadas por `Orden`, para no generar tablas de fecha automáticas. Segunda excepción a «toda la transformación en Power Query».
+
+### Supuestos (decididos por Claude)
+- **Conjunto fijo para la tendencia:** estaciones evaluables (≥ 90 % de las horas y datos comparables) los 15 años 2011–2025, por contaminante. NO2: Funes, Iturrama, Olite, Rochapea, Tudela - Canraso. PM10: Funes, Rochapea, Sangüesa, Tudela - Canraso. O3: Funes, Iturrama, Olite, Tudela - Canraso. PM2.5: ninguna. SO2: solo Tudela - Canraso.
+- **Fondo de «año no válido» con la OMS:** la OMS no fija regla de validez; se usa la del RD 102/2011.
+
+### Validaciones del modelo (esperado escrito antes en Python, desde consultas directas y CSV; repetidas al reconstruir los objetos)
+| Comprobación | Esperado = obtenido |
+|---|---|
+| `Estación evaluable` / `Motivo de exclusión` | 993 / 100 pares, 0 diferencias |
+| Media por tipo / por área (solo evaluables) | 353 / 376 celdas, 0 diferencias |
+| Avisos de vacío (evaluables y excluidas) | 180 combinaciones, 0 diferencias |
+| Matriz de ozono (texto y fondo) | 242 pares, 0 diferencias (superan: RD 9, UE 20) |
+| Fondo de año octohorario no válido | 99 celdas, 0 diferencias |
+| Horas sobre límite horario | 4 filas, 0 diferencias |
+| Casos límite | `Estación evaluable` BLANK en 2026 y sin año; ignora el filtro de mes; aviso de valor objetivo solo con la OMS |
+| 41 medidas | todas válidas y con descripción; 16 ocultas; sin tablas de fecha automáticas |
+
+- `verify.py` antes del cambio: 22.125 comparaciones, 14 diferencias (informe sin actualizar), 8 de 9 textos. Después, los visuales que no debían cambiar devuelven lo mismo (diferencias ≤ 1,4·10⁻¹⁴ por coma flotante).
+
+### Cifras de la respuesta principal (medidas = cálculo en Python)
+- **2025, media anual sobre el umbral / estaciones evaluables.** UE 2030: NO2 1 de 11 (Milagrosa, 27,3); PM10 0 de 11; PM2.5 0 de 2; SO2 0 de 6; benceno 0 de 1. OMS: NO2 5 de 11; PM10 3 de 11 (Funes, Rochapea, Tudela - Centro); PM2.5 2 de 2.
+- **2025, resto.** Sin incumplimientos diarios (UE 2030), horas sobre límites, trienios de O3 que superen ni días de CO. Días de O3 > 100 µg/m³ en 8 de 10 estaciones (279 días).
+- **Conjunto fijo, 2011 → 2025.** NO2 16,4 → 9,6 µg/m³; PM10 18,2 → 14,6 (2018: 13,3); días de O3 > 120: 95 → 30; > 100: 393 → 153.
+- Contraste con trienios (2011–2013 → 2023–2025): NO2 15,4 → 9,9; PM10 17,4 → 14,5; días de O3 > 120 por estación y año 27,0 → 4,4.
+- **2026:** sin incumplimientos diarios ni horas sobre límites; sí hay días (NO2 UE 7, OMS 232; O3 > 120: 89; > 100: 439).
+
+### Texto aprobado como base
+> Con la ley vigente (RD 102/2011) no se observa ningún incumplimiento de valores límite en los datos evaluables. El ozono sí superó el valor objetivo en Funes (trienios 2013–2014), Olite (2013–2016) y Tudela - Canraso (2013–2015); desde el que termina en 2017, en ninguna estación. Funes y Tudela coinciden con la evaluación oficial; Olite no figura en ella esos años.
+
+Se añade «esos años»: Olite sí figura en la evaluación oficial desde 2017.
+
+### Pendiente
+Informe (cuatro páginas), README y capturas, `verify.py`, revisión por subagente. `docs/wip/` (sin versionar) guarda la copia intermedia del modelo y puede borrarse.
+
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
 | Medida | Fórmula (resumen) | Formato | Notas |
 |---|---|---|---|
 | `Mediciones` | `COUNTROWS(FactMedicion)` | Entero, separador de miles | Con un contaminante = horas con dato |
 | `Concentración media` | `IF(HASONEVALUE(DimContaminante[Contaminante]), AVERAGE(FactMedicion[Valor]))` | Decimal, 1 | Media horaria; pondera por número de horas |
-| `Concentración media (estaciones)` | `AVERAGEX(VALUES(DimEstacion[Estacion]), [Concentración media])` dentro del mismo `IF` | Decimal, 1 | Mismo peso por estación (transición de contexto); no corrige el efecto composición |
+| `Concentración media (estaciones evaluables)` | `AVERAGEX(FILTER(VALUES(DimEstacion[Estacion]), [Estación evaluable] = 1), [Concentración media])` dentro del mismo `IF` | Decimal, 1 | Mismo peso por estación evaluable; un solo año completo; no corrige el efecto composición |
 | `Horas posibles` | `UltimaFecha = CALCULATE(MAX(FactMedicion[Fecha]), REMOVEFILTERS())`; `COUNTROWS(FILTER(DimFecha, DimFecha[Fecha] <= UltimaFecha)) * COUNTROWS(DimHora)` | Entero | Auxiliar → **oculta**. `FILTER` y no filtro booleano: DimFecha es tabla de fechas y filtrar `Fecha` en CALCULATE quitaría el filtro de Año. No depende de la estación (devuelve valor también para estaciones sin datos) |
 | `Cobertura %` | `IF(HASONEVALUE(contaminante) && HASONEVALUE(estación), DIVIDE([Mediciones], [Horas posibles]))` | Porcentaje, 1 | Solo con una estación y un contaminante. Años de alta/baja cuentan como año completo |
 
@@ -582,20 +633,33 @@ Lógica común (solo cambian el texto del indicador y la columna devuelta):
 - El editor marca en rojo `DimFecha[Año]` en `Umbral horario`, pero la medida funciona (aviso falso del corrector; sin triángulo de advertencia).
 
 ### Carpeta `3. Cumplimiento` (validadas el 25/11; `TieneSentido` corregido y revalidado el 30/11)
-Las 23 medidas tienen descripción en el modelo (16 del 30/11 y 7 auxiliares del 01/12).
+Todas las medidas tienen descripción en el modelo.
 
 **Auxiliares del informe (01/12), ocultas, en esta carpeta:**
 | Medida | Devuelve |
 |---|---|
 | `Media anual (datos insuficientes)` | Media del año natural solo en pares estación × año completo con cobertura < 90 % (marca en las líneas) |
-| `Fondo datos insuficientes` | `"#D9D9D9"` en esos mismos pares (fondo de la matriz PM2.5) |
+| `Fondo datos insuficientes` | `"#D9D9D9"` en esos mismos pares y `"#FCE4D6"` en los «Sin corregir» (fondo de la matriz PM2.5) |
 | `Texto vacío - mismo periodo` | Aviso si no hay datos en enero–septiembre de 2025 ni 2026 |
-| `Texto vacío - estaciones evaluables` | Aviso si ninguna estación del contexto llega al 90 % |
-| `Texto vacío - datos insuficientes` | "Sin datos…" o "Ninguna estación con datos insuficientes…" |
-| `Texto vacío - incumplimientos diarios` | Según la norma: "no fija días permitidos" (OMS) o "Ninguno observado…", con las exclusiones de O3 y CO; BLANK si hay casos |
+| `Texto vacío - estaciones evaluables` | Aviso si ninguna estación del contexto es evaluable |
+| `Texto vacío - estaciones excluidas` | "Sin datos…" o "Ninguna estación excluida ese año." |
+| `Texto vacío - incumplimientos diarios` | Según la norma: "no fija días permitidos" (OMS) o "Ninguno observado…"; BLANK si hay casos |
 | `Texto vacío - marzo-junio` | Aviso si el conjunto fijo no tiene datos en marzo–junio de 2019 ni 2020 |
 
 El conjunto fijo de 9 estaciones está repetido en `Texto vacío - marzo-junio` y en el filtro del visual: si cambia, cambiar ambos.
+
+**Añadidas el 01/12 para el informe de cuatro páginas (ocultas, `3. Cumplimiento`):**
+| Medida | Devuelve |
+|---|---|
+| `Estación evaluable` | 1 / 0 por estación × contaminante × año completo: cobertura ≥ 90 % y valores comparables. Filtra ranking, tablas y medias por tipo y área |
+| `Motivo de exclusión` | «Sin corregir» (prioridad) o «Datos insuficientes» |
+| `O3 trienio (texto)` | Media trienal redondeada y años válidos, «30 (3)»; «s/d» sin año válido |
+| `Fondo O3 trienio` | Rojo claro si supera; gris sin año válido |
+| `Fondo año 8 h no válido` | Gris si el año no es válido (regla UE con UE 2030; RD en el resto) |
+| `Texto vacío - valor objetivo O3` | Aviso con la OMS, que no fija valor objetivo trienal |
+| `Concentración horaria sobre el límite` | Valor de la tabla `HorasSobreLimite` |
+
+`Concentración media (estaciones evaluables)` promedia desde el 01/12 solo las estaciones evaluables y exige un único año completo.
 
 ### Validación de las auxiliares (01/12)
 Esperado calculado antes con consultas directas sobre `FactMedicion`; obtenido = esperado.

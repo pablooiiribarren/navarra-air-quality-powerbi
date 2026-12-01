@@ -4,6 +4,7 @@ table FactMaximo8h
 
 	column Estacion
 		isHidden
+		lineageTag: 27397a9b-5390-4bbe-b1e3-b174fb5a7188
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Estacion]
@@ -11,54 +12,63 @@ table FactMaximo8h
 	column Fecha
 		isHidden
 		formatString: dd/MM/yyyy
+		lineageTag: 59e38bb4-817b-428d-8a86-098dcc7e72e3
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Fecha]
 
 	column Contaminante
 		isHidden
+		lineageTag: 25c26a78-5a05-4a3b-aab8-f6cc3998a95d
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Contaminante]
 
 	column Max8h
 		isHidden
+		lineageTag: a51951b5-80cc-45a4-ac73-d48912da959f
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Max8h]
 
 	column Medias
 		isHidden
+		lineageTag: 24204d17-3517-4c68-af3f-b2e8daa99f1d
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Medias]
 
 	column Valido
 		isHidden
+		lineageTag: 92c98f0b-5141-4983-9e0f-a1a5c179e999
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Valido]
 
 	column Horas
 		isHidden
+		lineageTag: 577b2cb5-1bd8-4613-b08e-7c1bf467f34e
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Horas]
 
 	column Horas8a20
 		isHidden
+		lineageTag: 750b8cf0-24bb-42fd-a78c-dca31a118856
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Horas8a20]
 
 	column AnioValidoRD
 		isHidden
+		lineageTag: 3c46d759-ec76-46f8-8b6d-8ff59b9a3694
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [AnioValidoRD]
 
 	column AnioValidoUE
 		isHidden
+		lineageTag: 33c58fab-6f48-4e44-b44e-17f12e3410b3
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [AnioValidoUE]

@@ -1,0 +1,69 @@
+/// Horas de NO2 y SO2 cuyo valor, redondeado a entero, supera el valor límite horario (leído de Umbrales; el mismo en el RD 102/2011 y la UE 2030). Toda la serie, sin relaciones: no la filtra ningún segmentador. Inicio del intervalo en UTC y en hora oficial (Europa/Madrid). Tabla calculada.
+table HorasSobreLimite
+	lineageTag: 83b1eb3b-b8c2-4f53-b59a-09f2182a7eed
+
+	column Estación
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estación]
+
+	column Contaminante
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Contaminante]
+
+	/// Inicio del intervalo de una hora, en UTC.
+	column 'Fecha y hora (UTC)'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fecha y hora (UTC)]
+		sortByColumn: Orden
+
+	/// Inicio del intervalo de una hora, en hora oficial (Europa/Madrid).
+	column 'Hora oficial'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Hora oficial]
+
+	/// Horas transcurridas desde el 01/01/2011 00:00 UTC; solo para ordenar.
+	column Orden
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+	/// Valor horario en µg/m³; mostrar mediante la medida.
+	column Valor
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Valor]
+
+	partition HorasSobreLimite = calculated
+		mode: import
+		source =
+				// Toda la serie; los límites horarios salen de Umbrales
+				VAR LimiteNO2 =
+				    CALCULATE ( MIN ( Umbrales[Valor] ), Umbrales[Contaminante] = "NO2", Umbrales[Indicador] = "Media horaria", Umbrales[TipoValor] = "Valor límite" )
+				VAR LimiteSO2 =
+				    CALCULATE ( MIN ( Umbrales[Valor] ), Umbrales[Contaminante] = "SO2", Umbrales[Indicador] = "Media horaria", Umbrales[TipoValor] = "Valor límite" )
+				VAR Sobre =
+				    FILTER (
+				        CALCULATETABLE ( FactMedicion, FactMedicion[Contaminante] IN { "NO2", "SO2" }, FactMedicion[Comparable] = TRUE () ),
+				        ROUND ( ROUND ( FactMedicion[Valor], 9 ), 0 )
+				            > IF ( FactMedicion[Contaminante] = "NO2", LimiteNO2, LimiteSO2 )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        Sobre,
+				        "Estación", RELATED ( DimEstacion[Nombre] ) & "",
+				        "Contaminante", FactMedicion[Contaminante] & "",
+				        "Fecha y hora (UTC)", FORMAT ( FactMedicion[Fecha], "dd/MM/yyyy" ) & " " & FORMAT ( FactMedicion[Hora], "00" ) & ":00",
+				        "Hora oficial",
+				            VAR Horas = FactMedicion[Hora] + MOD ( FactMedicion[HoraOficial] - FactMedicion[Hora], 24 )
+				            RETURN
+				                FORMAT ( FactMedicion[Fecha] + QUOTIENT ( Horas, 24 ), "dd/MM/yyyy" ) & " " & FORMAT ( MOD ( Horas, 24 ), "00" ) & ":00",
+				        "Orden", INT ( FactMedicion[Fecha] - DATE ( 2011, 1, 1 ) ) * 24 + FactMedicion[Hora],
+				        "Valor", FactMedicion[Valor] + 0
+				    )
+

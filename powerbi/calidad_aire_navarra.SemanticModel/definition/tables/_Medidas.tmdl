@@ -20,13 +20,12 @@ table _Medidas
 		displayFolder: 1. Base
 		lineageTag: 48041f49-e9ae-4be2-b0b1-d1b526f438eb
 
-	/// Media de las medias de cada estación (todas pesan igual); no corrige el efecto composición. BLANK si no hay exactamente un contaminante o ninguna estación tiene datos.
-	measure 'Concentración media (estaciones)' =
-			
+	/// Media de las medias anuales de las estaciones evaluables ese año (cobertura ≥ 90 % y valores comparables, las mismas del ranking: medida 'Estación evaluable'); todas pesan igual. No es un conjunto fijo: no corrige el efecto composición. Requiere un solo contaminante y un solo año completo; BLANK en caso contrario o sin estaciones evaluables.
+	measure 'Concentración media (estaciones evaluables)' =
 			IF (
 			    HASONEVALUE ( DimContaminante[Contaminante] ),
 			    AVERAGEX (
-			        VALUES ( DimEstacion[Estacion] ),
+			        FILTER ( VALUES ( DimEstacion[Estacion] ), [Estación evaluable] = 1 ),
 			        [Concentración media]
 			    )
 			)
@@ -543,47 +542,32 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 11fff0cb-3f3d-4029-aa68-0dfabc82d439
 
-	/// Auxiliar del informe: aviso cuando ninguna estación del contexto es comparable y tiene cobertura ≥ 90 %. BLANK si hay alguna.
+	/// Auxiliar del informe: aviso cuando ninguna estación del contexto es evaluable (cobertura ≥ 90 % y valores comparables). BLANK si hay alguna.
 	measure 'Texto vacío - estaciones evaluables' =
-			
 			VAR Evaluables =
-			    COUNTROWS (
-			        FILTER (
-			            VALUES ( DimEstacion[Estacion] ),
-			            [Cobertura %] >= 0.9
-			                && ISEMPTY ( CALCULATETABLE ( FactMedicion, FactMedicion[Comparable] = FALSE () ) )
-			        )
-			    )
+			    FILTER ( VALUES ( DimEstacion[Estacion] ), [Estación evaluable] = 1 )
 			RETURN
 			    IF (
-			        ISBLANK ( Evaluables ),
-			        "Ninguna estación evaluable (cobertura ≥ 90 %) para este contaminante y año."
+			        ISEMPTY ( Evaluables ),
+			        "Ninguna estación evaluable (cobertura ≥ 90 % y datos comparables) para este contaminante y año."
 			    )
 		isHidden
 		displayFolder: 3. Cumplimiento
 		lineageTag: 2c3dac77-185c-475c-bf2b-06133952c6c7
 
-	/// Auxiliar del informe: distingue entre no tener datos y no tener estaciones comparables con cobertura < 90 %. BLANK si hay alguna estación insuficiente.
-	measure 'Texto vacío - datos insuficientes' =
-			
-			VAR Coberturas =
+	/// Auxiliar del informe: distingue entre no tener datos y no tener ninguna estación excluida del cumplimiento ese año. BLANK si hay alguna excluida.
+	measure 'Texto vacío - estaciones excluidas' =
+			VAR ConDato =
 			    FILTER (
-			        ADDCOLUMNS ( VALUES ( DimEstacion[Estacion] ), "@Cobertura", [Cobertura %] ),
-			        NOT ISBLANK ( [@Cobertura] )
+			        ADDCOLUMNS ( VALUES ( DimEstacion[Estacion] ), "@Evaluable", [Estación evaluable] ),
+			        NOT ISBLANK ( [@Evaluable] )
 			    )
-			VAR Insuficientes =
-			    COUNTROWS (
-			        FILTER (
-			            Coberturas,
-			            [@Cobertura] < 0.9
-			                && ISEMPTY ( CALCULATETABLE ( FactMedicion, FactMedicion[Comparable] = FALSE () ) )
-			        )
-			    )
+			VAR Excluidas = FILTER ( ConDato, [@Evaluable] = 0 )
 			RETURN
 			    SWITCH (
 			        TRUE (),
-			        ISEMPTY ( Coberturas ), "Sin datos de este contaminante ese año.",
-			        ISBLANK ( Insuficientes ), "Ninguna estación con datos insuficientes ese año."
+			        ISEMPTY ( ConDato ), "Sin datos de este contaminante ese año.",
+			        ISEMPTY ( Excluidas ), "Ninguna estación excluida ese año."
 			    )
 		isHidden
 		displayFolder: 3. Cumplimiento
@@ -591,7 +575,6 @@ table _Medidas
 
 	/// Auxiliar del informe: aviso para la lista de incumplimientos diarios, según la norma. BLANK si hay algún incumplimiento o no hay una sola norma.
 	measure 'Texto vacío - incumplimientos diarios' =
-			
 			VAR FijaPermitidos =
 			    NOT ISEMPTY (
 			        FILTER (
@@ -612,9 +595,9 @@ table _Medidas
 			        SWITCH (
 			            TRUE (),
 			            NOT FijaPermitidos,
-			                "Esta norma no fija días permitidos: el incumplimiento diario no se evalúa. Tampoco se evalúan el valor objetivo de O3 ni la máxima octohoraria de CO.",
+			                "Esta norma no fija días permitidos: el incumplimiento diario no se evalúa.",
 			            Casos + 0 = 0,
-			                "Ninguno observado con esta norma. No se evalúan el valor objetivo de O3 ni la máxima octohoraria de CO, y los años con pocos datos no acreditan cumplimiento."
+			                "Ninguno observado con esta norma. Los años con pocos datos no acreditan cumplimiento y los valores «Sin corregir» no se cuentan."
 			        )
 			    )
 		isHidden
@@ -972,6 +955,132 @@ table _Medidas
 		isHidden
 		displayFolder: 3. Cumplimiento
 		lineageTag: c16c53ab-7216-493d-9ac2-5dcee6f82579
+
+	/// Auxiliar del informe: 1 si el par estación × año completo puede entrar en el cumplimiento (cobertura ≥ 90 % y valores comparables), 0 si queda fuera (datos insuficientes o 'Sin corregir'). Ignora filtros de mes, día y hora. BLANK sin una sola estación, contaminante y año completo, o sin datos.
+	measure 'Estación evaluable' =
+			VAR Completo =
+			    CALCULATE ( SELECTEDVALUE ( DimFecha[AñoCompleto] ), ALLEXCEPT ( DimFecha, DimFecha[Año] ) )
+			VAR Cobertura =
+			    CALCULATE ( [Cobertura %], ALLEXCEPT ( DimFecha, DimFecha[Año] ), REMOVEFILTERS ( DimHora ) )
+			VAR NoComparable =
+			    NOT ISEMPTY (
+			        CALCULATETABLE (
+			            FactMedicion,
+			            ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			            REMOVEFILTERS ( DimHora ),
+			            FactMedicion[Comparable] = FALSE ()
+			        )
+			    )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimEstacion[Estacion] )
+			            && HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( DimFecha[Año] )
+			            && Completo = TRUE ()
+			            && NOT ISBLANK ( Cobertura ),
+			        IF ( Cobertura >= 0.9 && NOT NoComparable, 1, 0 )
+			    )
+		formatString: 0
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: 95d03a43-9091-4a90-87e3-13d08f670d06
+
+	/// Auxiliar del informe: motivo por el que un par estación × año completo queda fuera del cumplimiento; 'Sin corregir' tiene prioridad sobre 'Datos insuficientes'. BLANK si el par es evaluable o no hay un par concreto.
+	measure 'Motivo de exclusión' =
+			VAR Evaluable = [Estación evaluable]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Evaluable ) && Evaluable = 0,
+			        IF ( NOT ISBLANK ( [Media anual (sin corregir)] ), "Sin corregir", "Datos insuficientes" )
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: 915c5803-97d0-4925-a3f3-341dc1806c0f
+
+	/// Auxiliar del informe: media trienal de superaciones de O3 redondeada a entero (como se compara) y, entre paréntesis, los años válidos que entran; 's/d' sin ningún año válido. BLANK cuando el valor objetivo no se evalúa.
+	measure 'O3 trienio (texto)' =
+			VAR Validos = [Años válidos en el trienio (O3)]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Validos ),
+			        IF (
+			            Validos = 0,
+			            "s/d",
+			            FORMAT ( ROUND ( ROUND ( [Superaciones O3, media trienal], 9 ), 0 ), "0" ) & " (" & Validos & ")"
+			        )
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: e4c8a2a3-2f68-4b61-8bad-47b02004bee7
+
+	/// Auxiliar del informe: color de fondo de la matriz del valor objetivo de O3: rojo claro si el par estación × trienio lo supera, gris sin ningún año válido. BLANK en el resto.
+	measure 'Fondo O3 trienio' =
+			VAR Validos = [Años válidos en el trienio (O3)]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Validos ), BLANK (),
+			        Validos = 0, "#D9D9D9",
+			        [Estaciones-trienio que superan el valor objetivo (O3)] = 1, "#F4B6B6"
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: eb084aeb-788a-4ec6-93d4-be606952eee7
+
+	/// Auxiliar del informe: gris si el año de la estación no es válido para el indicador octohorario según la UE 2030 (con esa norma) o el RD 102/2011 (resto, incluida la OMS, que no fija regla). BLANK en años válidos, sin datos o sin una sola estación, contaminante y año.
+	measure 'Fondo año 8 h no válido' =
+			VAR EsUE = SELECTEDVALUE ( Umbrales[Norma] ) = "UE 2030"
+			VAR HayDatos = NOT ISEMPTY ( FactMaximo8h )
+			VAR AnioValido =
+			    NOT ISEMPTY (
+			        CALCULATETABLE (
+			            FactMaximo8h,
+			            FILTER (
+			                ALL ( FactMaximo8h[AnioValidoRD], FactMaximo8h[AnioValidoUE] ),
+			                IF ( EsUE, FactMaximo8h[AnioValidoUE], FactMaximo8h[AnioValidoRD] )
+			            )
+			        )
+			    )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimEstacion[Estacion] )
+			            && HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( DimFecha[Año] )
+			            && HayDatos
+			            && NOT AnioValido,
+			        "#D9D9D9"
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: e371e06c-bdeb-4109-8e30-b00692867836
+
+	/// Auxiliar del informe: aviso cuando la norma elegida no fija un valor objetivo trienal de ozono. BLANK si lo fija o si no hay una sola norma.
+	measure 'Texto vacío - valor objetivo O3' =
+			VAR FijaObjetivo =
+			    NOT ISEMPTY (
+			        CALCULATETABLE (
+			            Umbrales,
+			            REMOVEFILTERS ( DimContaminante ),
+			            Umbrales[Contaminante] = "O3",
+			            Umbrales[Indicador] = "Máx. diario media móvil 8 h",
+			            NOT ISBLANK ( Umbrales[SuperacionesMax] )
+			        )
+			    )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Umbrales[Norma] ) && NOT FijaObjetivo,
+			        "La OMS no fija un valor objetivo trienal para el ozono: ver abajo los días sobre 100 µg/m³."
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: 2be5f3b9-c20a-4503-8d77-6b2557ba849b
+
+	/// Auxiliar del informe: valor horario (µg/m³) de la tabla de horas sobre un límite horario; con varias horas en el contexto, el máximo.
+	measure 'Concentración horaria sobre el límite' = MAX ( HorasSobreLimite[Valor] )
+		formatString: 0
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: ee39415e-6a46-49bb-8836-854067dca12c
 
 	column Columna1
 		dataType: string
