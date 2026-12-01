@@ -4,10 +4,10 @@
   "position": {
     "x": 20,
     "y": 750,
-    "z": 8000,
-    "height": 360,
+    "z": 6000,
+    "height": 410,
     "width": 775,
-    "tabOrder": 8000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -220,7 +220,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Límite: 10 mg/m³ (RD 102/2011 y UE 2030). Gris: año con menos del 90 % de las horas.'"
+                  "Value": "'Límite y guía OMS de 8 h: 10 mg/m³. Gris: año con menos del 90 % de las horas.'"
                 }
               }
             },
@@ -257,6 +257,59 @@
   },
   "filterConfig": {
     "filters": [
+      {
+        "name": "8de4b1d005b1209149d3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimFecha"
+              }
+            },
+            "Property": "AñoCompleto"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "DimFecha",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "AñoCompleto"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
       {
         "name": "5a791109dfab09791afa",
         "field": {

@@ -6,7 +6,7 @@
     "y": 94,
     "z": 2000,
     "height": 150,
-    "width": 560,
+    "width": 640,
     "tabOrder": 2000
   },
   "visual": {
@@ -28,7 +28,7 @@
               },
               "queryRef": "_Medidas.Estaciones-trienio sobre el valor objetivo para la salud (O3)",
               "nativeQueryRef": "Estaciones-trienio sobre el valor objetivo para la salud (O3)",
-              "displayName": "Superan el valor objetivo"
+              "displayName": "Trienios sobre el objetivo para la salud"
             },
             {
               "field": {
@@ -43,7 +43,22 @@
               },
               "queryRef": "_Medidas.Estaciones-trienio sin año válido (O3)",
               "nativeQueryRef": "Estaciones-trienio sin año válido (O3)",
-              "displayName": "Sin año válido"
+              "displayName": "Trienios sin año válido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estaciones-año sobre la guía OMS (percentil 99)"
+                }
+              },
+              "queryRef": "_Medidas.Estaciones-año sobre la guía OMS (percentil 99)",
+              "nativeQueryRef": "Estaciones-año sobre la guía OMS (percentil 99)",
+              "displayName": "Años sobre la guía OMS (P99)"
             }
           ]
         }
@@ -111,7 +126,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ozono: pares estación × trienio, 2013–2025'"
+                  "Value": "'Ozono, protección de la salud: 2011–2025'"
                 }
               }
             },
@@ -138,12 +153,110 @@
             }
           }
         }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'«—»: la norma elegida no evalúa ese indicador.'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9.0D"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#595959'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [
+      {
+        "name": "637f47e9a4294d499cb2",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimFecha"
+              }
+            },
+            "Property": "AñoCompleto"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "DimFecha",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "AñoCompleto"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
       {
         "name": "05e7d425af99971ab98b",
         "field": {

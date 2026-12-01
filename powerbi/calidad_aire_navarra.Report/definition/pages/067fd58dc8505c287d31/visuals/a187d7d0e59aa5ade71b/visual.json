@@ -3,9 +3,9 @@
   "name": "a187d7d0e59aa5ade71b",
   "position": {
     "x": 595,
-    "y": 292,
+    "y": 368,
     "z": 5000,
-    "height": 130,
+    "height": 140,
     "width": 985,
     "tabOrder": 5000
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cómo leerlo: «sobre umbral anual» solo usa años completos evaluables. Quedan fuera, y se marcan en las líneas, los años con menos del 90 % de las horas (rombo gris) y las partículas «Sin corregir» (cuadrado naranja): ninguna versión publicada reproduce la cifra oficial, o no hay cifra oficial con la que comparar.",
+                    "value": "Cómo leerlo: «sobre umbral anual» solo usa años completos evaluables. Quedan fuera, y se marcan en las líneas, los años con datos insuficientes (rombo gris: menos del 90 % de las horas; en ozono, año no válido según el RD) y las partículas «Sin corregir» (cuadrado naranja): ninguna versión publicada reproduce la cifra oficial, o no hay cifra oficial con la que comparar.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"

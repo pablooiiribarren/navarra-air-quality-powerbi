@@ -67,11 +67,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Concentración media"
+                  "Property": "Media anual"
                 }
               },
-              "queryRef": "_Medidas.Concentración media",
-              "nativeQueryRef": "Concentración media",
+              "queryRef": "_Medidas.Media anual",
+              "nativeQueryRef": "Media anual",
               "displayName": "Media anual"
             },
             {
@@ -141,12 +141,27 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Cobertura %"
+                  "Property": "Cobertura anual"
                 }
               },
-              "queryRef": "_Medidas.Cobertura %",
-              "nativeQueryRef": "Cobertura %",
+              "queryRef": "_Medidas.Cobertura anual",
+              "nativeQueryRef": "Cobertura anual",
               "displayName": "Cobertura"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tipo de medición"
+                }
+              },
+              "queryRef": "_Medidas.Tipo de medición",
+              "nativeQueryRef": "Tipo de medición",
+              "displayName": "Medición"
             }
           ]
         }
@@ -161,7 +176,7 @@
                     "Entity": "_Medidas"
                   }
                 },
-                "Property": "Concentración media"
+                "Property": "Media anual"
               }
             },
             "direction": "Descending"
@@ -265,7 +280,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'% del umbral sin redondear; para contar, la media se redondea antes a los decimales del umbral. Columnas vacías si la norma no lo fija. Días en UTC.'"
+                  "Value": "'% del umbral sin redondear; para contar, la media se redondea antes a los decimales del umbral. Columnas vacías si la norma no lo fija. Días en UTC. Con mediciones aleatorias, la cobertura son días muestreados.'"
                 }
               }
             },

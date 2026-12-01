@@ -67,11 +67,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Días sobre umbral diario"
+                  "Property": "Días sobre el umbral de corto plazo"
                 }
               },
-              "queryRef": "_Medidas.Días sobre umbral diario",
-              "nativeQueryRef": "Días sobre umbral diario"
+              "queryRef": "_Medidas.Días sobre el umbral de corto plazo",
+              "nativeQueryRef": "Días sobre el umbral de corto plazo",
+              "displayName": "Días sobre el umbral"
             },
             {
               "field": {
@@ -87,6 +88,36 @@
               "queryRef": "_Medidas.Superaciones permitidas diarias",
               "nativeQueryRef": "Superaciones permitidas diarias",
               "displayName": "Días permitidos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Percentil 99 (OMS)"
+                }
+              },
+              "queryRef": "_Medidas.Percentil 99 (OMS)",
+              "nativeQueryRef": "Percentil 99 (OMS)",
+              "displayName": "Percentil 99"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Umbral de corto plazo"
+                }
+              },
+              "queryRef": "_Medidas.Umbral de corto plazo",
+              "nativeQueryRef": "Umbral de corto plazo",
+              "displayName": "Umbral o guía"
             }
           ]
         }
@@ -164,7 +195,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Incumplimientos diarios observados, todos los años completos'"
+                  "Value": "'Superaciones de corto plazo, todos los años completos'"
                 }
               }
             },
@@ -205,7 +236,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Solo incumplimientos observados en años completos (en 2026 no se observa ninguno); no depende del año ni del contaminante elegidos. Días en UTC. Los años con pocos datos no acreditan cumplimiento, los valores «Sin corregir» no cuentan y la OMS no fija días permitidos.'"
+                  "Value": "'RD y UE 2030: más días sobre el umbral diario que los permitidos (en 2026 no se observa ninguno). OMS: percentil 99 del año sobre la guía (ozono: máxima de 8 h; solo años válidos). No depende del año ni del contaminante elegidos. Las mediciones aleatorias no cuentan días.'"
                 }
               }
             },
@@ -277,7 +308,7 @@
                 "Entity": "_Medidas"
               }
             },
-            "Property": "Estaciones-año que incumplen (diario)"
+            "Property": "Superación de corto plazo (par)"
           }
         },
         "type": "Advanced",
@@ -302,7 +333,7 @@
                           "Source": "t"
                         }
                       },
-                      "Property": "Estaciones-año que incumplen (diario)"
+                      "Property": "Superación de corto plazo (par)"
                     }
                   },
                   "Right": {

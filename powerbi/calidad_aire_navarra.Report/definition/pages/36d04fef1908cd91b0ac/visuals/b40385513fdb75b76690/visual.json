@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Máxima diaria de las medias móviles de 8 h, en Hora de Europa Central (UTC+1). Estación por estación, años completos.",
+                    "value": "Máxima diaria de las medias móviles de 8 h, en Hora de Europa Central (UTC+1). Estación por estación.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#595959"

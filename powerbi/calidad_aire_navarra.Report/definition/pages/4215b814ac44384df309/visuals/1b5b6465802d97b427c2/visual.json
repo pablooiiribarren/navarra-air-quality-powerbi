@@ -5,7 +5,7 @@
     "x": 20,
     "y": 808,
     "z": 9000,
-    "height": 358,
+    "height": 374,
     "width": 760,
     "tabOrder": 9000
   },
@@ -174,7 +174,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Estación elegida, años completos, días en UTC. Sin exigir cobertura anual: un 0 no acredita cumplimiento. Los valores «Sin corregir» no cuentan. Solo contaminantes con umbral diario en la norma.'"
+                  "Value": "'Estación elegida, años completos, días en UTC. Sin exigir cobertura anual: un 0 no acredita cumplimiento. Los valores «Sin corregir» no cuentan. Solo contaminantes con umbral diario en la norma. Las mediciones aleatorias de PM2,5 no cuentan días.'"
                 }
               }
             },
@@ -267,7 +267,21 @@
                     [
                       {
                         "Literal": {
+                          "Value": "'PM2.5'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
                           "Value": "'SO2'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'CO'"
                         }
                       }
                     ]

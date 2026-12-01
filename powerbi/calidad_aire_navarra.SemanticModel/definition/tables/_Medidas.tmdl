@@ -1227,6 +1227,19 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 4ea1fc9e-5045-4dd4-b78a-505cfe98e29f
 
+	/// Auxiliar del informe: aviso cuando ninguna estación-año evaluable supera un umbral anual con la norma elegida. BLANK si hay alguna o no hay una sola norma.
+	measure 'Texto vacío - superaciones anuales' =
+			IF (
+			    HASONEVALUE ( Umbrales[Norma] ),
+			    IF (
+			        SUMX ( VALUES ( DimContaminante[Contaminante] ), [Estaciones-año sobre umbral anual] ) + 0 = 0,
+			        "Ninguna estación-año evaluable supera un umbral anual con esta norma."
+			    )
+			)
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: 2ff73c43-da14-4ee5-9c58-10cb8ac5fdeb
+
 	column Columna1
 		dataType: string
 		isHidden

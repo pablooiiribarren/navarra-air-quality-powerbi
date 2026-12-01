@@ -3,65 +3,8 @@
   "name": "36d04fef1908cd91b0ac",
   "displayName": "4. Ozono y CO",
   "displayOption": "FitToPage",
-  "height": 1220,
+  "height": 1500,
   "width": 1600,
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "618cff9b03992e2e37c0",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimFecha"
-              }
-            },
-            "Property": "AñoCompleto"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "DimFecha",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "AñoCompleto"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "true"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
   "visualInteractions": [
     {
       "source": "2f485b5a44fce377aead",
@@ -84,6 +27,11 @@
       "type": "NoFilter"
     },
     {
+      "source": "2f485b5a44fce377aead",
+      "target": "27b7f031b3bf16cd3b36",
+      "type": "NoFilter"
+    },
+    {
       "source": "761603cddea06a3bc8a9",
       "target": "2f485b5a44fce377aead",
       "type": "NoFilter"
@@ -101,6 +49,11 @@
     {
       "source": "761603cddea06a3bc8a9",
       "target": "6fd7219a2f5e07d23c78",
+      "type": "NoFilter"
+    },
+    {
+      "source": "761603cddea06a3bc8a9",
+      "target": "27b7f031b3bf16cd3b36",
       "type": "NoFilter"
     },
     {
@@ -124,6 +77,11 @@
       "type": "NoFilter"
     },
     {
+      "source": "82af79d17c127a4f9a4f",
+      "target": "27b7f031b3bf16cd3b36",
+      "type": "NoFilter"
+    },
+    {
       "source": "6c7c0aaccaae6023a58a",
       "target": "2f485b5a44fce377aead",
       "type": "NoFilter"
@@ -144,6 +102,11 @@
       "type": "NoFilter"
     },
     {
+      "source": "6c7c0aaccaae6023a58a",
+      "target": "27b7f031b3bf16cd3b36",
+      "type": "NoFilter"
+    },
+    {
       "source": "6fd7219a2f5e07d23c78",
       "target": "2f485b5a44fce377aead",
       "type": "NoFilter"
@@ -161,6 +124,36 @@
     {
       "source": "6fd7219a2f5e07d23c78",
       "target": "6c7c0aaccaae6023a58a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6fd7219a2f5e07d23c78",
+      "target": "27b7f031b3bf16cd3b36",
+      "type": "NoFilter"
+    },
+    {
+      "source": "27b7f031b3bf16cd3b36",
+      "target": "2f485b5a44fce377aead",
+      "type": "NoFilter"
+    },
+    {
+      "source": "27b7f031b3bf16cd3b36",
+      "target": "761603cddea06a3bc8a9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "27b7f031b3bf16cd3b36",
+      "target": "82af79d17c127a4f9a4f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "27b7f031b3bf16cd3b36",
+      "target": "6c7c0aaccaae6023a58a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "27b7f031b3bf16cd3b36",
+      "target": "6fd7219a2f5e07d23c78",
       "type": "NoFilter"
     }
   ]

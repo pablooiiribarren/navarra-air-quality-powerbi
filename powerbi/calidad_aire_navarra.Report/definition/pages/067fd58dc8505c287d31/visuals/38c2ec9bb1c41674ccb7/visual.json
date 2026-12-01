@@ -3,7 +3,7 @@
   "name": "38c2ec9bb1c41674ccb7",
   "position": {
     "x": 20,
-    "y": 426,
+    "y": 512,
     "z": 6000,
     "height": 936,
     "width": 1040,
@@ -43,11 +43,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Concentración media"
+                  "Property": "Media anual"
                 }
               },
-              "queryRef": "_Medidas.Concentración media",
-              "nativeQueryRef": "Concentración media",
+              "queryRef": "_Medidas.Media anual",
+              "nativeQueryRef": "Media anual",
               "displayName": "Media anual"
             },
             {
@@ -63,7 +63,7 @@
               },
               "queryRef": "_Medidas.Media anual (datos insuficientes)",
               "nativeQueryRef": "Media anual (datos insuficientes)",
-              "displayName": "Menos del 90 % de las horas"
+              "displayName": "Datos insuficientes"
             },
             {
               "field": {
@@ -250,7 +250,7 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.Concentración media"
+            "metadata": "_Medidas.Media anual"
           }
         },
         {
@@ -504,7 +504,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Azul: media anual. Rombo gris: menos del 90 % de las horas. Cuadrado naranja: «Sin corregir». Los marcados no se evalúan. Rojo discontinuo: umbral anual, si la norma lo fija.'"
+                  "Value": "'Azul: media anual. Rombo gris: datos insuficientes. Cuadrado naranja: «Sin corregir». Los marcados no se evalúan. Rojo discontinuo: umbral anual, si la norma lo fija.'"
                 }
               }
             },

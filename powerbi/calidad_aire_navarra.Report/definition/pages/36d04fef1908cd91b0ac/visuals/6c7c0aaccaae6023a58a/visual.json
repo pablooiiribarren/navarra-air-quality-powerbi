@@ -4,10 +4,10 @@
   "position": {
     "x": 805,
     "y": 252,
-    "z": 7000,
+    "z": 5000,
     "height": 490,
     "width": 775,
-    "tabOrder": 7000
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -220,7 +220,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'120 µg/m³ (RD 102/2011 y UE 2030) o 100 (guía OMS, sin evaluar incumplimiento). Gris: año no válido (regla de la UE con UE 2030; la del RD en el resto): un recuento bajo no acredita nada.'"
+                  "Value": "'120 µg/m³ (RD 102/2011 y UE 2030) o 100 (guía OMS). Gris: año no válido (regla de la UE con UE 2030; la del RD en el resto): un recuento bajo no acredita nada.'"
                 }
               }
             },
@@ -257,6 +257,59 @@
   },
   "filterConfig": {
     "filters": [
+      {
+        "name": "73d228d5f94d9b1944a3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimFecha"
+              }
+            },
+            "Property": "AñoCompleto"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "DimFecha",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "AñoCompleto"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
       {
         "name": "da2848c230e33bfdf528",
         "field": {

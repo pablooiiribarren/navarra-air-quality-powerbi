@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "5dd79864a25b6f39d383",
   "position": {
-    "x": 805,
-    "y": 750,
-    "z": 4000,
-    "height": 360,
-    "width": 775,
-    "tabOrder": 4000
+    "x": 20,
+    "y": 1168,
+    "z": 8000,
+    "height": 170,
+    "width": 1560,
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Valor objetivo de ozono: media, en 3 años, de los días con la máxima octohoraria sobre 120 µg/m³; se permiten 25 (RD 102/2011) o 18 (UE 2030, aplicada aquí a años pasados como referencia). La media se redondea antes de comparar. Entran los años válidos del trienio y basta uno; los trienios empiezan en el que termina en 2013 por el inicio de los datos.",
+                    "value": "Valor objetivo de ozono para la salud: media, en 3 años, de los días con la máxima octohoraria sobre 120 µg/m³; se permiten 25 (RD 102/2011) o 18 (UE 2030, aplicada aquí a años pasados como referencia). La media se redondea antes de comparar. Entran los años válidos del trienio y basta uno; los trienios empiezan en el que termina en 2013 por el inicio de los datos. Año válido, RD: 5 de los 6 meses de abril a septiembre con 27 máximas diarias y el 90 % de las horas de 8:00 a 20:00. UE 2030: 85 % de las horas en el año, en abril–septiembre y en octubre–marzo. CO: 90 % de las horas.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"
@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Año válido, RD: 5 de los 6 meses de abril a septiembre con 27 máximas diarias y el 90 % de las horas de 8:00 a 20:00. UE 2030: 85 % de las horas en el año, en abril–septiembre y en octubre–marzo. CO: 90 % de las horas; ninguna superación permitida.",
+                    "value": "El valor objetivo de ozono para la vegetación (AOT40) no se evalúa: el Ministerio lo da por superado en la zona Ribera de 2014 a 2017 y en 2019 (Evaluación 2024, p. 213). Contraste del objetivo para la salud (RD): el veredicto coincide con la evaluación oficial en los 104 pares comparables (2013–2025); Olite no figura en ella hasta 2017 y el informe de 2024 no recoge superaciones después de 2015.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"
@@ -41,7 +41,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Contraste: con el RD, el veredicto coincide con la evaluación oficial del Ministerio en los 104 pares comparables (2013–2025). Olite no figura en ella hasta 2017.",
+                    "value": "OMS: la guía de 8 h del ozono (100 µg/m³) se compara con el percentil 99 anual de las máximas diarias; la de CO de 8 h (10 mg/m³), de ediciones anteriores, sigue vigente. Hora: el proyecto usa la Hora de Europa Central que fija el RD; el Ministerio calcula en UTC y así la UE 2030 daría 18 trienios en lugar de 20.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"

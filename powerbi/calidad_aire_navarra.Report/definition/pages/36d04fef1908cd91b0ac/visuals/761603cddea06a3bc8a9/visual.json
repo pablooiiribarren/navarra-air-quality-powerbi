@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "761603cddea06a3bc8a9",
   "position": {
-    "x": 595,
+    "x": 675,
     "y": 94,
     "z": 3000,
     "height": 150,
-    "width": 985,
+    "width": 905,
     "tabOrder": 3000
   },
   "visual": {
@@ -28,7 +28,7 @@
               },
               "queryRef": "_Medidas.Estaciones-año sobre límite 8 h (CO)",
               "nativeQueryRef": "Estaciones-año sobre límite 8 h (CO)",
-              "displayName": "Estaciones-año sobre el límite de 8 h"
+              "displayName": "Años sobre el límite de 8 h"
             },
             {
               "field": {
@@ -59,6 +59,21 @@
               "queryRef": "_Medidas.Días sobre umbral diario",
               "nativeQueryRef": "Días sobre umbral diario",
               "displayName": "Días sobre el umbral diario"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estaciones-año sobre la guía OMS (percentil 99)"
+                }
+              },
+              "queryRef": "_Medidas.Estaciones-año sobre la guía OMS (percentil 99)",
+              "nativeQueryRef": "Estaciones-año sobre la guía OMS (percentil 99)",
+              "displayName": "Años sobre la guía OMS diaria (P99)"
             }
           ]
         }
@@ -167,7 +182,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'«—»: la norma elegida no fija ese umbral (RD: sin umbral diario; OMS: sin umbral de 8 h).'"
+                  "Value": "'«—»: la norma elegida no evalúa ese indicador.'"
                 }
               }
             },
@@ -204,6 +219,59 @@
   },
   "filterConfig": {
     "filters": [
+      {
+        "name": "381b7be267cd23a04f57",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimFecha"
+              }
+            },
+            "Property": "AñoCompleto"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "DimFecha",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "AñoCompleto"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
       {
         "name": "c8092a0d8c2c7c7838c2",
         "field": {

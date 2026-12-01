@@ -43,11 +43,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Concentración media"
+                  "Property": "Media anual"
                 }
               },
-              "queryRef": "_Medidas.Concentración media",
-              "nativeQueryRef": "Concentración media",
+              "queryRef": "_Medidas.Media anual",
+              "nativeQueryRef": "Media anual",
               "displayName": "Media anual"
             }
           ]
@@ -63,7 +63,7 @@
                     "Entity": "_Medidas"
                   }
                 },
-                "Property": "Concentración media"
+                "Property": "Media anual"
               }
             },
             "direction": "Descending"
@@ -212,7 +212,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Solo estaciones evaluables ese año: al menos el 90 % de las horas y datos comparables.'"
+                  "Value": "'Solo estaciones evaluables ese año: ≥ 90 % de las horas y datos comparables; en ozono, año válido según el RD; en PM2,5 valen también las mediciones aleatorias.'"
                 }
               }
             },

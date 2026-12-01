@@ -5,7 +5,7 @@
     "x": 795,
     "y": 1032,
     "z": 11000,
-    "height": 134,
+    "height": 150,
     "width": 785,
     "tabOrder": 11000
   },
@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Ninguna supone incumplimiento: al año se permiten, para el NO2, 18 horas (RD 102/2011) o 3 (UE 2030); para el SO2, 24 o 3.",
+                    "value": "Ninguna supone incumplimiento de RD 102/2011 ni UE 2030: al año se permiten, para el NO2, 18 horas (RD 102/2011) o 3 (UE 2030); para el SO2, 24 o 3. La guía de la OMS de NO2 de 1 hora (200 µg/m³), de ediciones anteriores, sigue vigente y esas 3 horas la superan.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"

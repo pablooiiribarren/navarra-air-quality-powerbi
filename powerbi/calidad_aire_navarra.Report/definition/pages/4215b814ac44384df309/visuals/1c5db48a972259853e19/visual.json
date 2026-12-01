@@ -205,7 +205,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Nueve estaciones activas en ambos años (con O3 son ocho: Rochapea no lo medía). No sigue el selector de estación.'"
+                  "Value": "'Nueve estaciones con NO2 en ambos años (con O3 son ocho: Rochapea no lo medía). En PM10 también tiene datos Plaza de la Cruz (2020, de la AEMA), que no se incluye para mantener el mismo conjunto. No sigue el selector de estación.'"
                 }
               }
             },

@@ -3,9 +3,9 @@
   "name": "0568bb23f90fe163b48d",
   "position": {
     "x": 20,
-    "y": 1368,
+    "y": 1456,
     "z": 11000,
-    "height": 100,
+    "height": 150,
     "width": 1560,
     "tabOrder": 11000
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fuente: Comunidad Foral de Navarra, «Calidad del aire: datos de las estaciones distribuidas por Navarra» (2011 – 30/09/2026, datos.gob.es) y «Red de control de la calidad del aire» (IDENA), licencia CC BY 4.0. Estaciones históricas: MAPA, Anuario de Estadística 2009.",
+                    "value": "Fuente: Comunidad Foral de Navarra, «Calidad del aire: datos de las estaciones distribuidas por Navarra» (2011 – 30/09/2026, datos.gob.es; descargados el 20/11 y el 01/12/2026) y «Red de control de la calidad del aire» (IDENA), CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Estaciones históricas: MAPA, Anuario de Estadística 2009.",
                     "textStyle": {
                       "fontSize": "8pt",
                       "color": "#595959"
@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "PM10 y PM2,5: en parte, Agencia Europea de Medio Ambiente (AEMA), Air Quality Download Service (series verificadas y AirBase), CC BY 4.0. Contraste: Ministerio para la Transición Ecológica y el Reto Demográfico, evaluación de la calidad del aire en España. Datos transformados por el autor; sin respaldo de estas instituciones.",
+                    "value": "PM10 y PM2,5: en parte, Agencia Europea de Medio Ambiente (AEMA), Air Quality Download Service (descargado el 01/12/2026), CC BY 4.0. Selección y contraste: Ministerio para la Transición Ecológica y el Reto Demográfico, evaluaciones anuales 2011–2025 (descargadas el 01/12/2026). Datos transformados por el autor; sin respaldo de estas instituciones.",
                     "textStyle": {
                       "fontSize": "8pt",
                       "color": "#595959"
@@ -41,7 +41,18 @@
               {
                 "textRuns": [
                   {
-                    "value": "Cambios sobre los datos originales: hora de fin de intervalo pasada a hora de inicio; duplicados y registros en conflicto eliminados; en PM10 y PM2,5, por estación y año, la versión que reproduce la cifra oficial (sin factores estimados ni descuento por fuentes naturales); agregaciones propias. Medias diarias y tipo de día en UTC; redondeo único antes de comparar (Decisión 2011/850/UE, anexo I.A.2). Umbrales: RD 102/2011, Directiva (UE) 2024/2881 (2030) y guías OMS 2021. Análisis independiente, sin respaldo oficial.",
+                    "value": "Cambios sobre los datos originales: hora de fin de intervalo pasada a hora de inicio; duplicados y registros en conflicto eliminados; en PM10 y PM2,5, por estación y año, la versión que reproduce la cifra del Ministerio (en 2011–2012 sin ella, la enviada a la AEMA; en PM2,5 con mediciones aleatorias, la serie diaria, solo para la media anual); lo que no se puede reproducir y el año 2026 se muestran con los datos de Navarra y no se evalúan. Sin factores estimados ni descuento por fuentes naturales.",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#595959"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Medias diarias y tipo de día en UTC; medias de 8 h en Hora de Europa Central (el Ministerio calcula en UTC). Redondeo único antes de comparar (Decisión 2011/850/UE, anexo I.A.2). Umbrales: RD 102/2011, Directiva (UE) 2024/2881 (2030) y guías OMS 2021. Análisis independiente, sin respaldo oficial.",
                     "textStyle": {
                       "fontSize": "8pt",
                       "color": "#595959"

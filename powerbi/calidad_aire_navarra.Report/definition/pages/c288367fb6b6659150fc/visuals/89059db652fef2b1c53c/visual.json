@@ -53,11 +53,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Concentración media"
+                  "Property": "Media anual"
                 }
               },
-              "queryRef": "_Medidas.Concentración media",
-              "nativeQueryRef": "Concentración media",
+              "queryRef": "_Medidas.Media anual",
+              "nativeQueryRef": "Media anual",
               "displayName": "Media del periodo con datos"
             },
             {
@@ -68,11 +68,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Cobertura %"
+                  "Property": "Cobertura anual"
                 }
               },
-              "queryRef": "_Medidas.Cobertura %",
-              "nativeQueryRef": "Cobertura %",
+              "queryRef": "_Medidas.Cobertura anual",
+              "nativeQueryRef": "Cobertura anual",
               "displayName": "Cobertura"
             }
           ]
@@ -175,7 +175,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Se muestran, pero no entran en los recuentos anuales: menos del 90 % de las horas o «Sin corregir».'"
+                  "Value": "'Se muestran, pero no entran en los recuentos anuales: datos insuficientes o «Sin corregir».'"
                 }
               }
             },

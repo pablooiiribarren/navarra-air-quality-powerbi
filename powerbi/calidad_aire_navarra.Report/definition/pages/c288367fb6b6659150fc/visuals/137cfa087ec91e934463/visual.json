@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "137cfa087ec91e934463",
   "position": {
-    "x": 795,
-    "y": 776,
+    "x": 20,
+    "y": 1236,
     "z": 13000,
-    "height": 452,
-    "width": 785,
+    "height": 560,
+    "width": 1560,
     "tabOrder": 13000
   },
   "visual": {
@@ -63,11 +63,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Concentración media"
+                  "Property": "Media anual"
                 }
               },
-              "queryRef": "_Medidas.Concentración media",
-              "nativeQueryRef": "Concentración media",
+              "queryRef": "_Medidas.Media anual",
+              "nativeQueryRef": "Media anual",
               "displayName": "Media"
             },
             {
@@ -78,11 +78,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Cobertura %"
+                  "Property": "Cobertura anual"
                 }
               },
-              "queryRef": "_Medidas.Cobertura %",
-              "nativeQueryRef": "Cobertura %",
+              "queryRef": "_Medidas.Cobertura anual",
+              "nativeQueryRef": "Cobertura anual",
               "displayName": "Cob."
             }
           ]
@@ -156,7 +156,7 @@
                 }
               }
             ],
-            "metadata": "_Medidas.Concentración media"
+            "metadata": "_Medidas.Media anual"
           }
         },
         {
@@ -186,7 +186,7 @@
                 }
               }
             ],
-            "metadata": "_Medidas.Cobertura %"
+            "metadata": "_Medidas.Cobertura anual"
           }
         }
       ],
@@ -272,7 +272,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Media anual (µg/m³) y cobertura. Fondo gris: menos del 90 % de las horas. Fondo salmón: «Sin corregir». En ambos casos la media no se evalúa.'"
+                  "Value": "'Media anual (µg/m³) y cobertura. Azul: mediciones aleatorias (media anual evaluada; cobertura en días). Gris: datos insuficientes. Salmón: «Sin corregir». Gris y salmón no se evalúan.'"
                 }
               }
             },
