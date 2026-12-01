@@ -91,7 +91,7 @@ Relaciones: todas \*:1, filtro cruzado **único**, activas. Integridad validada 
 | **FactMuestreo** | 1.389 | Estacion, Fecha, Contaminante, Valor | Series diarias de PM2.5 de mediciones aleatorias (sección 20); columnas ocultas |
 | **Umbrales** | 38 | Contaminante, Norma, TipoValor, Indicador, Valor, SuperacionesMax, AñoDesde, AñoHasta, Notas | Relacionada con DimContaminante (\*:1). Sin filas de PM10R desde el 01/12; CO octohorario con 0 superaciones |
 | **HorasSobreLimite** | 4 | Estación, Contaminante, Fecha y hora (UTC), Hora oficial, Orden, Valor | Tabla calculada DAX sin relaciones (sección 18); `Orden` y `Valor` ocultas |
-| **_Medidas** | 0 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). 54 medidas; ver las secciones 12, 18 y 20 |
+| **_Medidas** | 0 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). 56 medidas; ver las secciones 12, 18 y 20 |
 
 ### Umbrales — estructura (consultada el 25/11)
 - Norma: `OMS 2021` (11 filas), `RD 102/2011` (16), `UE 2030` (16).
@@ -247,7 +247,6 @@ Cifras esperadas calculadas **antes** de cambiar el modelo, con una consulta dir
 **Pendiente (a 01/12, tras la segunda ronda):**
 - Probar a mano los clics en segmentadores y visuales.
 - Opcional: `Estaciones-año que incumplen (horario)` (hoy sería 0 en todo); mapa de estaciones.
-- Borrar `docs/wip/` (copia intermedia antigua, sin versionar).
 
 ## 13. Informe (PBIR) — 30/11
 > **[SUSTITUIDO]** Informe de tres páginas. El vigente tiene cuatro: secciones 19 y 20. Las trampas de PBIR y las herramientas siguen valiendo.
@@ -608,7 +607,7 @@ Frente a la propuesta A2 solo cambian los días de PM2.5 (103 → 87 y 747 → 6
 
 Se añade «esos años»: Olite sí figura en la evaluación oficial desde 2017.
 
-El informe se describe en la sección 19. `docs/wip/` (sin versionar) guarda una copia intermedia del modelo y puede borrarse.
+El informe se describe en la sección 19. (`docs/wip/`, una copia intermedia sin versionar, se borró el 01/12.)
 
 ## 19. Informe de cuatro páginas (01/12)
 
@@ -744,7 +743,7 @@ En 2025, entre los seis métodos: NO2 5 y PM2.5 2 estables; PM10 entre 1 y 5; O3
 - Capturas revisadas: las cuatro páginas con RD/NO2; páginas 2 y 4 con OMS. No probado: clics a mano.
 - No comprobado automáticamente: las frases tomadas del informe en PDF del Ministerio (vegetación 2014–2017 y 2019; «desde 2015 no se ha superado») y la incertidumbre del 25 % del muestreo.
 
-### Segunda revisión independiente (01/12): hallazgos **pendientes de decisión** (nada aplicado)
+### Segunda revisión independiente (01/12): hallazgos (**resueltos**: ver «Tercera ronda»)
 Revisor sin participación previa, solo la respuesta principal y las frases que concluyen; solo lectura. Reconstruyó las series desde los ficheros (0 diferencias de recuento y suma con el modelo) y no refutó ninguna cifra principal. Hallazgos:
 
 | N.º | Gravedad | Hallazgo | Comprobado después por Claude |
@@ -761,6 +760,37 @@ Revisor sin participación previa, solo la respuesta principal y las frases que 
 | 10 | Baja | Salvedades: PM10 24 h entre 1 y 5; partículas 2026 no evaluadas; del contraste oficial solo 5 de 9 pares en superación; la respuesta no contesta «cuándo» | Sí |
 
 No verificado por el revisor: p. 213 del informe de 2024, incertidumbre del muestreo, hojas `.xls` 2011–2012, textos legales, base horaria publicada, dibujo del informe.
+
+### Tercera ronda: propuestas aplicadas (01/12)
+
+**Decisiones del usuario:** aplicar las propuestas a los diez hallazgos; en el 9, no comparar 2011 con 2025 y sí 2016 → 2025 con el mismo muestreo; Arguedas, opción b) (quitar para todas las estaciones la condición de datos en el año final, porque el Ministerio publica trienios así, listar los añadidos y decir que el de Arguedas se basa en un solo año válido de una estación cerrada); añadir una frase sobre el «cuándo»; borrar `docs/wip/`; la línea de «Excepciones y complementos» de `CLAUDE.md` se queda.
+
+**Modelo** (commit `7bc43aa`): `Años válidos en el trienio (O3)` exige datos en alguno de los tres años, no en el final; descripción de `Estaciones-trienio sin año válido (O3)`; medidas ocultas nuevas `Muestras aleatorias` y `Muestras sobre umbral diario` (no evalúan el cumplimiento diario; sirven para la cifra «9 de 113»). 56 medidas, 24 ocultas.
+
+**Trienios añadidos** (media redondeada de días > 120 y años válidos que entran):
+
+| Estación | Trienio | RD 102/2011 | UE 2030 |
+|---|---|---|---|
+| Arguedas | 2014 | 27 (2012): **supera** | 27 (2012): **supera** |
+| Arguedas | 2015 | sin año válido | sin año válido |
+| Lesaka | 2016 | 15 (2014, 2015) | 16 (2014) |
+| Lesaka | 2017 | 14 (2015) | sin año válido |
+| Pamplona - Plaza de la Cruz | 2020 | 0 (2018, 2019) | 0 (2018, 2019) |
+| Pamplona - Plaza de la Cruz | 2021 | 0 (2019) | 0 (2019) |
+| Pamplona - Rochapea | 2018 | 3 (2016, 2017) | 3 (2016, 2017) |
+| Pamplona - Rochapea | 2019 | 2 (2017) | 2 (2017) |
+
+Sobre el valor objetivo para la salud: RD 9 → 10, UE 2030 20 → 21. Sin año válido: RD 4 → 5, UE 3 → 5. En UTC: RD 10, UE 19. Contraste oficial: Rochapea 2018 y Plaza de la Cruz 2020 pasan a ser comparables (3 y 0, iguales a lo publicado): 106 pares, mismo veredicto en 106, media idéntica en 85, a ±1 en 96. De los 10 trienios sobre el objetivo solo 5 se pueden contrastar: no hay ninguna fila de Arguedas en las hojas 2013–2025 (las filas sin nombre de 2013–2015 son estimaciones por modelo de la zona Montaña) y Olite figura desde 2017.
+
+**Objetivo a largo plazo para la salud** (RD, anexo I, apartado H.I, fila 3, leído en el texto consolidado descargado): «Máxima diaria de las medias móviles octohorarias en un año civil. 120 µg/m3. No definida.» En 2025 tienen algún día sobre 120 en 7 de 10 estaciones.
+
+**Textos** (informe y README): límite diario de PM2,5 no evaluado en Iturrama (9 de 113 muestras > 25 en 2025; sin extrapolar); PM10 sin mejora clara desde 2013 (15,0 en 2013–2015, 14,5 en 2023–2025) y bajada anterior coincidente con el cambio de referencia (AEMA 2011–2012, Ministerio desde 2013); objetivo a largo plazo; guía de temporada alta no evaluada; UE 2030 todavía no exigible y OMS no vinculante; vegetación también en 2013; 89 es la cifra más alta de enero–septiembre desde 2015; PM2,5 de Iturrama 7,4 (2016) → 13,1 (2025) con el mismo muestreo; PM10 de 24 h entre 1 y 5 según el método; partículas de 2026 no evaluadas; contraste oficial «5 de 10».
+
+**«Cuándo»** (frase nueva; medidas y consulta directa coinciden): 2011–2025, NO2 más alto en laborables que en fin de semana y en invierno que en verano en las 14 estaciones que lo midieron; ozono > 120 de abril a septiembre en 1.102 de 1.156 días-estación, julio el mes con más (364).
+
+**Supuestos (decididos por Claude):** «datos en alguno de los tres años» como condición para que exista un trienio (por eso aparecen los «sin año válido» de estaciones cerradas); «cuándo» resumido en tipo de día, estación del año y mes, por estación en el NO2 (media de toda su serie, incluidos años con datos insuficientes) y en días-estación observados en el ozono.
+
+**Verificación:** esperado del modelo escrito antes (matriz 258 celdas, recuentos, 39 filas de muestras, casos límite: 0 diferencias). `verify.py`: 31 visuales, **26.687 comparaciones, 0 diferencias**; **69 de 69** textos (informe y README), con consultas de medidas para las cifras que no salen en ningún visual; `DimFecha` 0 diferencias; control y 12 de 12 errores introducidos a propósito detectados. Validador PBIR: 0 errores (aviso conocido). Capturas revisadas de las páginas 1, 2 y 4; la página 3 no cambia y conserva la anterior (con la ventana de Desktop minimizada la captura salía en mosaico). No probado: clics a mano. No comprobado automáticamente: la p. 213 del informe de 2024 y la incertidumbre del muestreo.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)

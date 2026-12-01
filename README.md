@@ -16,10 +16,11 @@ Three references are compared, one at a time, with a single-select slicer:
 
 ## Short answer
 
-- **Spanish law (RD 102/2011):** no breach of a limit value is observed in the data that can be assessed. In ozone, the project's data show the **target value for the protection of health** exceeded at Funes (three-year periods ending 2013–2014), Olite (2013–2016) and Tudela – Canraso (2013–2015), and at no station from the period ending 2017 onwards. The official assessment agrees on Funes and Tudela, does not include Olite before 2017 and records no exceedance after 2015. The ozone target value for the protection of vegetation is **not assessed here**; the Ministry reports it as exceeded in the Ribera zone from 2014 to 2017 and in 2019.
-- **2025, the last complete year, against EU 2030:** two annual limits are exceeded: NO2 at Pamplona – Milagrosa (1 of 11 assessable stations) and PM2.5 at Pamplona – Iturrama (13 µg/m³, random measurements; 1 of 3). No daily or hourly non-compliance is observed, the ozone target value for health (2023–2025) is not exceeded and no day is above a CO limit.
-- **2025 against the WHO guidelines:** the annual guideline is exceeded by 5 of 11 stations for NO2, 3 of 11 for PM10 and all 3 assessable stations for PM2.5. Taking the 99th percentile of each station, the 24-hour guideline is exceeded by 5 of 11 stations for NO2, 2 of 11 for PM10 and both stations with continuous PM2.5 measurements, and by none for SO2 or CO; the 8-hour ozone guideline by 7 of 10.
-- **Is it improving?** On fixed sets of assessable stations, NO2 falls from 15.4 µg/m³ (mean of 2011–2013) to 9.9 (2023–2025), 5 stations. PM10 falls from 17.4 to 14.5 (4 stations), but most of the fall happens between 2011 and 2013 (18.2 in 2011, 15.4 in 2013, 14.6 in 2025): there is no clear improvement since. Ozone days above 120 µg/m³, three-year average of the period ending 2013 against the one ending 2025: Altsasu from 5 to 1, Funes from 31 to 9, Pamplona – Iturrama from 8 to 1, Tudela – Canraso from 43 to 8. However, January–September 2026 had more ozone days above 120 µg/m³ than the same months of 2025 (89 against 46 station-days). None of these fixed sets includes a traffic station, no station has 15 assessable years of PM2.5, and the effect of the weather is not controlled for.
+- **Spanish law (RD 102/2011):** no breach of a limit value is observed in the data that can be assessed. In ozone, the project's data show the **target value for the protection of health** exceeded at Funes (three-year periods ending 2013–2014), Olite (2013–2016), Tudela – Canraso (2013–2015) and Arguedas (the period ending 2014, resting on a single valid year, 2012, at a station closed in 2013), and at no station from the period ending 2017 onwards. The official assessment allows only 5 of those 10 station × period pairs to be checked (Funes and Tudela – Canraso), and agrees; it does not include Arguedas, or Olite before 2017, and records no exceedance after 2015. The **long-term objective for health** (no day above 120 µg/m³ in a calendar year, no date set) is not met: in 2025, 7 of 10 stations had at least one such day. The ozone target value for the protection of vegetation is **not assessed here**; the Ministry reports it as exceeded in the Ribera zone in 2013 (annual spreadsheet), from 2014 to 2017 and in 2019.
+- **2025, the last complete year, against EU 2030 (not yet enforceable):** two annual limits would be exceeded: NO2 at Pamplona – Milagrosa (1 of 11 assessable stations) and PM2.5 at Pamplona – Iturrama (13 µg/m³, random measurements; 1 of 3). At the stations with continuous measurements no daily or hourly non-compliance is observed; the daily PM2.5 limit is not assessed at Pamplona – Iturrama (random measurements; 9 of its 113 samples are above 25 µg/m³). The ozone target value for health (2023–2025) would not be exceeded and no day is above a CO limit.
+- **2025 against the WHO guidelines (not binding):** the annual guideline is exceeded by 5 of 11 stations for NO2, 3 of 11 for PM10 and all 3 assessable stations for PM2.5. Taking the 99th percentile of each station, the 24-hour guideline is exceeded by 5 of 11 stations for NO2, 2 of 11 for PM10 (between 1 and 5 depending on the calculation method) and both stations with continuous PM2.5 measurements, and by none for SO2 or CO; the 8-hour ozone guideline by 7 of 10. The peak-season ozone guideline is not assessed.
+- **Is it improving?** On fixed sets of assessable stations, NO2 falls from 15.4 µg/m³ (mean of 2011–2013) to 9.9 (2023–2025), 5 stations. PM10 (4 stations) shows no clear improvement since 2013: 15.0 on average in 2013–2015 and 14.5 in 2023–2025, with some stations going down and others up. The earlier fall coincides with a change of reference (EEA in 2011–2012, Ministry from 2013) and cannot be attributed to an improvement. Ozone days above 120 µg/m³, three-year average of the period ending 2013 against the one ending 2025: Altsasu from 5 to 1, Funes from 31 to 9, Pamplona – Iturrama from 8 to 1, Tudela – Canraso from 43 to 8. However, January–September 2026 had more ozone days above 120 µg/m³ than the same months of 2025 (89 against 46 station-days), the highest figure for those months since 2015. None of these fixed sets includes a traffic station and no station has 15 assessable years of PM2.5; at Pamplona – Iturrama, with the same sampling method, the mean goes from 7.4 µg/m³ (2016) to 13.1 (2025). The effect of the weather is not controlled for.
+- **When?** In 2011–2025, NO2 is higher on weekdays than at weekends, and in winter than in summer, at all 14 stations that measured it. Ozone above 120 µg/m³ is concentrated from April to September (1,102 of 1,156 station-days), with July as the highest month (364).
 
 ### Annual means
 
@@ -40,7 +41,7 @@ Station-years above the annual threshold, among those that can be assessed in th
 Complete years 2011–2025 unless stated.
 
 - **RD 102/2011, daily limits (PM10, SO2):** no station-year with more exceedances than allowed. There are 296 station-days of PM10 above 50 µg/m³ and none of SO2 above 125 µg/m³.
-- **EU 2030, daily limits:** 12 station-years with more exceedances than allowed (NO2 10, PM10 1, PM2.5 1). CO has no day above 4 mg/m³. None observed in 2026 up to 30/09.
+- **EU 2030, daily limits:** 12 station-years with more exceedances than allowed (NO2 10, PM10 1, PM2.5 1). CO has no day above 4 mg/m³. None observed in 2026 up to 30/09 (particles of 2026 are not assessed). Station-years with random PM2.5 measurements are not assessed against daily limits: at Pamplona – Iturrama in 2025, 9 of 113 samples are above 25 µg/m³.
 - **WHO 2021, short-term guidelines** (99th percentile of each station-year above the guideline; 24-hour unless stated): NO2 74 of 141 station-years, PM10 44 of 125, PM2.5 10 of 10, SO2 2 of 100, CO 0 of 77; 8-hour ozone, 109 of 119. Random PM2.5 measurements are not used for percentiles or day counts.
 - **Hourly limit values (NO2 200, SO2 350 µg/m³):** four hours in the whole series are above them, none of them a breach (see [Hours above an hourly limit value](#hours-above-an-hourly-limit-value)).
 
@@ -52,17 +53,17 @@ Indicator: daily maximum of the 8-hour moving means. Ozone refers to the protect
 
 | | RD 102/2011 | EU 2030 | WHO 2021 |
 |---|---:|---:|---:|
-| O3 station × three-year pairs above the health target value (2013–2025) | 9 | 20 | no target value |
-| O3 pairs without any valid year | 4 | 3 | – |
+| O3 station × three-year pairs above the health target value (2013–2025) | 10 | 21 | no target value |
+| O3 pairs without any valid year | 5 | 5 | – |
 | O3 station-days above the threshold, 2011–2025 (120 / 120 / 100 µg/m³) | 1,156 | 1,156 | 6,259 |
 | The same, January–September 2025 | 46 | 46 | 279 |
 | The same, January–September 2026 | 89 | 89 | 439 |
 | O3 station-years above the 8-hour guideline (99th percentile), 2011–2025 | – | – | 109 of 119 |
 | CO station-days above 10 mg/m³ (8-hour), 2011–2025 | 0 | 0 | 0 |
 
-Under EU 2030 the exceeding stations are Arguedas (period ending 2013), Funes (2013–2017), Lesaka (2014–2015), Olite (2013–2016), Sangüesa (2013) and Tudela – Canraso (2013–2019). The highest CO value is 2.2 mg/m³.
+Under EU 2030 the exceeding stations are Arguedas (2013–2014), Funes (2013–2017), Lesaka (2014–2015), Olite (2013–2016), Sangüesa (2013) and Tudela – Canraso (2013–2019). The highest CO value is 2.2 mg/m³.
 
-**Official contrast.** With RD 102/2011, the verdict on the health target value matches the annual assessments of the Spanish Ministry in all 104 station × period pairs that both assess (mean identical in 83, within ±1 day in 94). Olite does not appear in them before 2017, so its exceedances in the periods ending 2013–2016 rest on this project's data only. The Ministry's 2024 report (p. 213) states that the only health target exceedances of 2014–2024 happened in 2014 and 2015, in the Ribera zone.
+**Official contrast.** With RD 102/2011, the verdict on the health target value matches the annual assessments of the Spanish Ministry in all 106 station × period pairs that both assess (mean identical in 85, within ±1 day in 96). Of the 10 pairs above the target, only 5 can be checked: those assessments have no row for Arguedas and do not include Olite before 2017, so the exceedances of those two stations in the periods concerned rest on this project's data only. The Ministry's 2024 report (p. 213) states that the only health target exceedances of 2014–2024 happened in 2014 and 2015, in the Ribera zone.
 
 ### NO2 station by station
 
@@ -150,7 +151,7 @@ erDiagram
 | `DimEstacion` | 14 | Name, municipality, type, area |
 | `DimContaminante` | 12 | Name, unit, group (µg/m³ except CO in mg/m³) |
 | `Umbrales` | 38 | Thresholds by pollutant, reference, indicator and years of validity |
-| `_Medidas` | 0 | Holds the 54 DAX measures (22 of them hidden helpers for the report) |
+| `_Medidas` | 0 | Holds the 56 DAX measures (24 of them hidden helpers for the report) |
 
 The data are transformed in Power Query; the two calculated tables are the exceptions. Concentrations are only exposed through measures.
 
@@ -182,8 +183,8 @@ The Ministry's annual spreadsheets (2013–2025) state that all statistics use U
 
 | Ozone figure | Central European Time (used) | UTC (Ministry) |
 |---|---:|---:|
-| Three-year pairs above the health target value, RD 102/2011 | 9 | 9 |
-| The same, EU 2030 | 20 | 18 |
+| Three-year pairs above the health target value, RD 102/2011 | 10 | 10 |
+| The same, EU 2030 | 21 | 19 |
 | Station-days above 120 µg/m³, 2011–2025 | 1,156 | 1,130 |
 | Station-days above 100 µg/m³, 2025 | 279 | 271 |
 | Station-years above the WHO 8-hour guideline (99th percentile) | 109 | 108 |
@@ -222,7 +223,7 @@ Short-term guidelines of earlier editions that the 2021 document keeps as valid 
 
 - An 8-hour mean needs 6 hours and is assigned to the day on which it ends; a daily maximum needs 18 means.
 - Ozone year valid under RD 102/2011: at least 5 of the 6 months from April to September, each with 27 valid daily maxima and 90 % of the hours from 8:00 to 20:00. Under EU 2030: 85 % of the hours in the year, in April–September and in October–March.
-- The ozone target value for health averages the exceedance days of the valid years in a three-year period (at least one), starting with the period that ends in 2013 because the data start in 2011. Allowed: 25 days (RD 102/2011), 18 (EU 2030).
+- The ozone target value for health averages the exceedance days of the valid years in a three-year period (at least one), whether or not the station has data in the final year (the Ministry publishes such periods too), starting with the period that ends in 2013 because the data start in 2011. Allowed: 25 days (RD 102/2011), 18 (EU 2030).
 - CO: year valid with 90 % of the hours; no exceedance allowed.
 
 ### Composition effect
@@ -251,7 +252,7 @@ None is a breach of RD 102/2011 or EU 2030: the hours allowed per year are 18 fo
 
 ## Limitations
 
-- **Not assessed:** the ozone target value and long-term objective for vegetation (AOT40), the EU long-term ozone objective for health, the WHO peak-season ozone guideline, critical levels of SO2 and NOx for vegetation, alert and information thresholds, and metals and benzo(a)pyrene (not in the data). The Ministry's annual sheets also mark the vegetation target as exceeded in 2013 at Funes and Tudela; two rows of 2022 (Funes and Altsasu) are labelled as exceeded with values below the target, against the zone sheet of the same file, and are not cited.
+- **Not assessed:** the ozone target value and long-term objective for vegetation (AOT40), compliance with the RD 102/2011 long-term objective for health (only the days above 120 µg/m³ are counted), the EU long-term ozone objective for health, the WHO peak-season ozone guideline, critical levels of SO2 and NOx for vegetation, alert and information thresholds, and metals and benzo(a)pyrene (not in the data). The Ministry's annual sheets also mark the vegetation target as exceeded in 2013 at Funes and Tudela; two rows of 2022 (Funes and Altsasu) are labelled as exceeded with values below the target, against the zone sheet of the same file, and are not cited.
 - **Station classification.** The Ministry's sheets classify Funes and Tudela – Canraso as rural industrial; this project keeps the IDENA classification (rural background). Lesaka has no official classification. The official assignment of stations to air quality zones is not used.
 - **Natural contributions** (such as Saharan dust) are not discounted, although the legislation allows it in official assessments.
 - Particle values are matched on aggregates (annual mean and days above 50), which does not guarantee that they are identical hour by hour. Station-years without a reference are not assessed.

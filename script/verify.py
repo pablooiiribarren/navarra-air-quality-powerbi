@@ -178,6 +178,12 @@ DIRECT = {
     "d_estaciones": "EVALUATE DimEstacion",
     "d_muestreo": 'EVALUATE SELECTCOLUMNS ( FactMuestreo, "C", FactMuestreo[Contaminante], "E", FactMuestreo[Estacion], "F", FactMuestreo[Fecha], "V", FactMuestreo[Valor] )',
     "d_modelo": 'EVALUATE ROW ( "Medidas", COUNTROWS ( INFO.VIEW.MEASURES () ), "Ocultas", COUNTROWS ( FILTER ( INFO.VIEW.MEASURES (), [IsHidden] ) ), "Hechos", COUNTROWS ( FactMedicion ), "Maximos", COUNTROWS ( FactMaximo8h ), "Muestreo", COUNTROWS ( FactMuestreo ) )',
+    "m_muestras": 'EVALUATE ROW ( "n", CALCULATE ( [Muestras aleatorias], DimEstacion[Estacion] = "iturrama", DimContaminante[Contaminante] = "PM2.5", DimFecha[Año] = 2025 ), "sobre", CALCULATE ( [Muestras sobre umbral diario], DimEstacion[Estacion] = "iturrama", DimContaminante[Contaminante] = "PM2.5", DimFecha[Año] = 2025, Umbrales[Norma] = "UE 2030" ) )',
+    "m_series": 'EVALUATE SUMMARIZECOLUMNS ( DimContaminante[Contaminante], DimEstacion[Estacion], DimFecha[Año], TREATAS ( { "PM10", "PM2.5" }, DimContaminante[Contaminante] ), TREATAS ( { TRUE }, DimFecha[AñoCompleto] ), "Media", [Media anual] )',
+    "m_cuando_no2": 'EVALUATE CALCULATETABLE ( ADDCOLUMNS ( VALUES ( DimEstacion[Estacion] ), "lab", CALCULATE ( [Concentración media], DimFecha[TipoDia] = "Laborable" ), "fds", CALCULATE ( [Concentración media], DimFecha[TipoDia] = "Fin de semana" ), "inv", CALCULATE ( [Concentración media], DimFecha[Temporada] = "Invierno" ), "ver", CALCULATE ( [Concentración media], DimFecha[Temporada] = "Verano" ) ), DimContaminante[Contaminante] = "NO2", DimFecha[AñoCompleto] = TRUE () )',
+    "m_o3_mes": 'EVALUATE SUMMARIZECOLUMNS ( DimFecha[Año], DimFecha[Mes], TREATAS ( { "O3" }, DimContaminante[Contaminante] ), TREATAS ( { "RD 102/2011" }, Umbrales[Norma] ), "Dias", [Días sobre umbral 8 h] )',
+    "m_olp": 'EVALUATE SUMMARIZECOLUMNS ( DimEstacion[Estacion], TREATAS ( { "O3" }, DimContaminante[Contaminante] ), TREATAS ( { "RD 102/2011" }, Umbrales[Norma] ), TREATAS ( { 2025 }, DimFecha[Año] ), "Dias", [Días sobre umbral 8 h] )',
+    "m_p99_pm10": 'EVALUATE CALCULATETABLE ( ADDCOLUMNS ( FILTER ( VALUES ( DimEstacion[Estacion] ), [Estación evaluable] = 1 ), "base", [Percentil 99 diario], "arriba", VAR D = CALCULATETABLE ( FILTER ( ADDCOLUMNS ( SUMMARIZE ( FactMedicion, DimFecha[Fecha] ), "@h", [Mediciones], "@m", [Concentración media] ), [@h] >= 18 ) ) VAR N = COUNTROWS ( D ) VAR K = CEILING ( 99 * N / 100, 1 ) RETURN MINX ( TOPN ( N - K + 1, D, [@m], DESC ), [@m] ), "inc", VAR D = CALCULATETABLE ( FILTER ( ADDCOLUMNS ( SUMMARIZE ( FactMedicion, DimFecha[Fecha] ), "@h", [Mediciones], "@m", [Concentración media] ), [@h] >= 18 ) ) RETURN PERCENTILEX.INC ( D, [@m], 0.99 ), "exc", VAR D = CALCULATETABLE ( FILTER ( ADDCOLUMNS ( SUMMARIZE ( FactMedicion, DimFecha[Fecha] ), "@h", [Mediciones], "@m", [Concentración media] ), [@h] >= 18 ) ) RETURN PERCENTILEX.EXC ( D, [@m], 0.99 ), "dias", VAR D = CALCULATETABLE ( FILTER ( ADDCOLUMNS ( SUMMARIZE ( FactMedicion, DimFecha[Fecha] ), "@h", [Mediciones], "@m", [Concentración media] ), [@h] >= 18 ) ) RETURN COUNTROWS ( FILTER ( D, ROUND ( ROUND ( [@m], 9 ), 0 ) > 45 ) ) + 0 ), DimContaminante[Contaminante] = "PM10", DimFecha[Año] = 2025 )',
     "d_fechas": "EVALUATE SELECTCOLUMNS ( DimFecha, \"Fecha\", DimFecha[Fecha], \"Año\", DimFecha[Año], \"Mes\", DimFecha[Mes], \"NombreMes\", DimFecha[NombreMes], \"DiaSemana\", DimFecha[DiaSemana], \"TipoDia\", DimFecha[TipoDia], \"Temporada\", DimFecha[Temporada], \"AñoCompleto\", DimFecha[AñoCompleto] )",
 }
 
@@ -334,7 +340,7 @@ def days_over8(c, s, y, norm):
 def triad(s, end, norm):
     """(años válidos, media de superaciones, supera) del trienio de O3 que termina en `end`, o None."""
     allowed = threshold("O3", norm, EIGHT, end, end, "SuperacionesMax")
-    if allowed is None or end < 2013 or end > 2025 or not days_over8("O3", s, end, norm)[1]:
+    if allowed is None or end < 2013 or end > 2025 or not any(days_over8("O3", s, y, norm)[1] for y in range(end - 2, end + 1)):
         return None
     used = [y for y in range(end - 2, end + 1) if valid8("O3", s, y, norm)]
     if not used:
@@ -496,7 +502,7 @@ def expected_8h(v):
         if len(keys) > 1:
             for s in stations:
                 for y in complete:
-                    if (c, s, y) not in day8:
+                    if (c, s, y) not in day8 and not ("Ozono salud (texto)" in v["measures"] and triad(s, y, norm) is not None):
                         continue
                     vals = {}
                     for m in v["measures"]:
@@ -976,6 +982,10 @@ def page_text():
     return out
 
 
+def thousands_es(n):
+    return f"{n:,}".replace(",", ".")
+
+
 def es(x, places=1):
     return f"{round_half_up(x, places):.{places}f}".replace(".", ",")
 
@@ -1048,7 +1058,7 @@ BY_NAME = {"LEITZA": "leitza", "ALSASUA": "alsasua", "SANGUESA": "sanguesa", "CT
 def official_o3():
     """(estación, año final del trienio) -> media oficial; sin años en el comentario, la hoja no evaluó el par."""
     import openpyxl
-    found = {}
+    found, names, vegetation = {}, set(), []
     books = sorted(Path("data/miteco").glob("evaluacion_*.xlsx"))
     for f in books:
         year = int(f.stem.split("_")[1])
@@ -1059,6 +1069,11 @@ def official_o3():
             x = dict(zip(head_, r))
             if "NAVARRA" not in str(x.get("CCAA", "")).upper():
                 continue
+            names.add(str(x.get("ESTACION") or "").strip().upper())
+            if year == 2013 and str(x.get("MAGNITUD")) == "O3" and str(x.get("VALOR_LEGISLADO")) == "VOV" and str(x.get("SITUACION")).strip() == ">VOV":
+                vegetation.append((EOI.get(str(x.get("EOI_STATION_CODE") or x.get("COD_EUROPEO") or "").strip())
+                                   or BY_NAME.get(str(x.get("ESTACION") or "").strip().upper()),
+                                   float(str(x.get("VALOR")).replace(",", ".")), str(x.get("CODIGO_ZONA"))))
             if tuple(str(x.get(k) or "").strip() for k in ("MAGNITUD", "VALOR_LEGISLADO", "ESTADISTICO")) != ("O3", "VOS", "sup120_3annos"):
                 continue
             station = EOI.get(str(x.get("EOI_STATION_CODE") or x.get("COD_EUROPEO") or "").strip()) or BY_NAME.get(str(x.get("ESTACION") or "").strip().upper())
@@ -1070,10 +1085,10 @@ def official_o3():
             used = comment[comment.find("(") + 1:comment.find(")")] if "(" in comment else ""
             if station and used.strip():
                 found[(station, year)] = value
-    return found, len(books)
+    return found, len(books), names, vegetation
 
 
-ministry, books = official_o3()
+ministry, books, ministry_names, vegetation_2013 = official_o3()
 mine_o3 = {(s, y): int(round_half_up(t[1])) for s in stations for y in range(2013, 2026) if (t := triad(s, y, rd)) and t[0]}
 both = sorted(set(ministry) & set(mine_o3))
 same = sum((ministry[k] > 25) == (mine_o3[k] > 25) for k in both)
@@ -1094,14 +1109,27 @@ rd_co = [(s, y) for s in stations for y in range(2011, 2027) if (days_over8("CO"
 claim("1", "RD sin incumplimientos de valores límite", not (rd_annual or rd_daily or hourly_breaches(rd) or rd_co),
       "no se observa ningún incumplimiento de valores límite en los datos evaluables")
 spans = {s: (min(v), max(v), len(v) == max(v) - min(v) + 1) for s, v in rd_o3.items()}
-spans_ok = spans == {"funes": (2013, 2014, True), "olite": (2013, 2016, True), "tudela": (2013, 2015, True)}
+arguedas_used = [y for y in (2012, 2013, 2014) if valid8("O3", "arguedas", y, rd)]
+spans_ok = (spans == {"arguedas": (2014, 2014, True), "funes": (2013, 2014, True), "olite": (2013, 2016, True), "tudela": (2013, 2015, True)}
+            and arguedas_used == [2012] and max(f for _, s, f, _, _ in daily if s == "arguedas").year == 2013)
 claim("1", "ozono sobre el valor objetivo para la salud (RD)", spans_ok,
-      "superó el valor objetivo para la salud en Funes (trienios 2013–2014), Olite (2013–2016) y Tudela - Canraso (2013–2015), y en ninguna estación desde el trienio que termina en 2017")
+      "superó el valor objetivo para la salud en Funes (trienios 2013–2014), Olite (2013–2016), Tudela - Canraso (2013–2015) y Arguedas (trienio 2014, basado en un solo año válido, 2012, de una estación cerrada en 2013), y en ninguna estación desde el trienio que termina en 2017")
 olite_years = sorted(y for s, y in ministry if s == "olite")
-claim("1", "evaluación oficial: Funes y Tudela, sin Olite antes de 2017 ni superaciones después de 2015",
-      books == 13 and both and same == len(both) and {s for s, _ in official_over} == {"funes", "tudela"}
-      and max(y for _, y in official_over) <= 2015 and min(olite_years) == 2017,
-      "La evaluación oficial coincide en Funes y Tudela; no incluye a Olite antes de 2017 y no recoge superaciones después de 2015")
+mine_over = sorted((s, y) for s, v in rd_o3.items() for y in v)
+checked = [k for k in mine_over if k in ministry]
+official_ok = (books == 13 and both and same == len(both) and {s for s, _ in checked} == {"funes", "tudela"} and checked == official_over
+               and max(y for _, y in official_over) <= 2015 and min(olite_years) == 2017 and not any("ARGUEDAS" in n for n in ministry_names))
+claim("1", "contraste oficial de los trienios sobre el objetivo", official_ok,
+      f"La evaluación oficial solo permite contrastar {len(checked)} de esos {len(mine_over)} trienios (Funes y Tudela - Canraso), y coincide; no incluye a Arguedas, ni a Olite antes de 2017, y no recoge superaciones después de 2015")
+o3_2025 = {s: n for s in stations if (n := days_over8("O3", s, 2025, rd))[1]}
+olp = (sum(n > 0 for n, _ in o3_2025.values()), len(o3_2025))
+claim("1", "objetivo a largo plazo para la salud en 2025", threshold("O3", rd, EIGHT, 2025, 2025) == 120,
+      f"(ningún día sobre 120 µg/m³ en el año, sin fecha de cumplimiento) no se alcanza: en 2025 tuvieron algún día {olp[0]} de {olp[1]} estaciones")
+by_measure_olp = {r["Estacion"]: int(r["Dias"]) for r in table("m_olp")}
+claim("1", "objetivo a largo plazo: medida = segunda vía", by_measure_olp == {s: n for s, (n, _) in o3_2025.items()})
+claim("1", "vegetación 2013 según la hoja anual",
+      sorted(s for s, _, _ in vegetation_2013) == ["funes", "tudela"] and all(v > 18000 and z == "ES1503" for _, v, z in vegetation_2013),
+      "el Ministerio lo da por superado en la Ribera en 2013 (hoja anual), de 2014 a 2017 y en 2019")
 
 ue_annual = {c: annual_over(c, ue, 2025) for c in CONTAMINANTS}
 only = sorted((c, s) for c, (o, _) in ue_annual.items() for s in o)
@@ -1109,24 +1137,72 @@ ev_no2, ev_pm25 = len(ue_annual["NO2"][1]), len(ue_annual["PM2.5"][1])
 pm25_iturrama = mean_of("PM2.5", "iturrama", 2025)
 two = only == [("NO2", "felisa-munarriz"), ("PM2.5", "iturrama")] and ("PM2.5", "iturrama", 2025) in sampled
 claim("1", "2025 UE: dos límites anuales superados", two,
+      "Comparado con los límites de la UE para 2030 (todavía no exigibles)", "se superarían dos límites anuales",
       f"el de NO2 en {name_of['felisa-munarriz']} (1 de {ev_no2} estaciones evaluables) y el de PM2,5 en "
       f"{name_of['iturrama']} ({es(pm25_iturrama, 0)} µg/m³, mediciones aleatorias; 1 de {ev_pm25})")
 ue_o3_2025 = [s for s in stations if (t := triad(s, 2025, ue)) and t[2]]
 co_2025 = sum(days_over8("CO", s, 2025, ue)[0] or 0 for s in stations) + sum(daily_over("CO", ue, 2025).values())
 none_2025 = not (daily_breaches(ue, 2025) or [k for k in hours_per_year if k[2] == 2025] or ue_o3_2025 or co_2025)
 claim("1", "2025 UE: sin incumplimientos diarios, horarios, de O3 para la salud ni de CO", none_2025,
-      "No hay incumplimientos diarios ni horarios, no se supera el valor objetivo de ozono para la salud (trienio 2023–2025) y ningún día de CO está sobre sus límites")
+      "En las estaciones con medición continua no se observan incumplimientos diarios ni horarios",
+      "No se superaría el valor objetivo de ozono para la salud (trienio 2023–2025) y ningún día de CO está sobre sus límites")
+sample_values = [float(r["V"]) for r in table("d_muestreo") if r["E"] == "iturrama" and r["F"][:4] == "2025"]
+daily_limit = threshold("PM2.5", ue, "Media diaria", 2025, 2025)
+n_samples, n_over = len(sample_values), sum(above(v, daily_limit) for v in sample_values)
+got = table("m_muestras")[0]
+claim("1", "muestras de Iturrama sobre el límite diario: medida = segunda vía",
+      (int(got["n"]), int(got["sobre"])) == (n_samples, n_over) and ("PM2.5", "iturrama", 2025) not in annual)
+claim("1", "límite diario de PM2,5 no evaluado en Iturrama", daily_limit == 25,
+      f"el límite diario de PM2,5 no se evalúa en {name_of['iturrama']} (mediciones aleatorias; {n_over} de sus {n_samples} muestras superan 25 µg/m³)")
 
 who_year = {c: annual_over(c, oms, 2025) for c in ("NO2", "PM10", "PM2.5")}
 w = {c: (len(o), len(e)) for c, (o, e) in who_year.items()}
 claim("1", "2025 OMS anual", w["PM2.5"][0] == w["PM2.5"][1],
+      "Con las guías de la OMS (no vinculantes)", "La guía de ozono de temporada alta no se evalúa",
       f"superan la anual {w['NO2'][0]} de {w['NO2'][1]} estaciones en NO2, {w['PM10'][0]} de {w['PM10'][1]} en PM10 y las {w['PM2.5'][0]} evaluables en PM2,5")
 q = {}
 for c in ("NO2", "PM10", "PM2.5", "SO2", "CO", "O3"):
     flags = [f for s in stations if (f := who_flag(c, s, 2025)) is not None]
     q[c] = (sum(flags), len(flags))
+# sensibilidad del veredicto OMS al método del percentil
+def rank_up(v):
+    return v[-(-99 * len(v) // 100) - 1]
+
+
+def inclusive(v):
+    h = (len(v) - 1) * 0.99
+    lo = int(h)
+    return v[lo] + (h - lo) * (v[min(lo + 1, len(v) - 1)] - v[lo])
+
+
+def exclusive(v):
+    h = (len(v) + 1) * 0.99 - 1
+    lo = int(h)
+    return v[-1] if lo >= len(v) - 1 else v[lo] + (h - lo) * (v[lo + 1] - v[lo])
+
+
+base = {(c, s, y): f for c in ("NO2", "PM10", "PM2.5", "SO2", "CO", "O3") for s in stations for y in YEARS if (f := who_flag(c, s, y)) is not None}
+methods = [("Position 0.99 N rounded up", lambda v, g: above(rank_up(v), g)),
+           ("Linear interpolation, inclusive (Excel, DAX `PERCENTILE.INC`)", lambda v, g: above(inclusive(v), g)),
+           ("Linear interpolation, exclusive (`PERCENTILE.EXC`)", lambda v, g: above(exclusive(v), g)),
+           ("More than 3 days above the guideline", lambda v, g: sum(above(x, g) for x in v) > 3),
+           ("More than 4 days above the guideline", lambda v, g: sum(above(x, g) for x in v) > 4)]
+lines = [f"| Position 0.99 N rounded (used here) | {sum(base.values())} | – |"]
+ranges = {c: [q[c][0]] for c in ("NO2", "PM10", "PM2.5", "O3")}
+for label, method in methods:
+    flags = {k: int(method(sorted(short_values(*k)), short_limit(k[0], oms, k[2]))) for k in base}
+    lines.append(f"| {label} | {sum(flags.values())} | {sum(flags[k] != base[k] for k in base)} |")
+    for c in ranges:
+        ranges[c].append(sum(v for k, v in flags.items() if k[0] == c and k[2] == 2025))
+spread = {c: (min(v), max(v)) for c, v in ranges.items()}
+print("percentil, 2025 (mínimo y máximo entre métodos):", spread, "| válidas:", len(base))
+pm10_rows = table("m_p99_pm10")
+counts_by_measure = [sum(above(float(r[k]), 45) for r in pm10_rows) for k in ("base", "arriba", "inc", "exc")]
+counts_by_measure += [sum(int(r["dias"]) > k for r in pm10_rows) for k in (3, 4)]
+claim("1", "rango del PM10 según el método: medidas = segunda vía",
+      (min(counts_by_measure), max(counts_by_measure)) == spread["PM10"] and counts_by_measure == [c for c in ranges["PM10"]])
 claim("1", "2025 OMS percentil 99", q["PM2.5"][0] == q["PM2.5"][1] and q["SO2"][0] == 0 == q["CO"][0] and q["SO2"][1] and q["CO"][1],
-      f"superan la guía de 24 horas {q['NO2'][0]} de {q['NO2'][1]} en NO2, {q['PM10'][0]} de {q['PM10'][1]} en PM10 y las "
+      f"superan la guía de 24 horas {q['NO2'][0]} de {q['NO2'][1]} en NO2, {q['PM10'][0]} de {q['PM10'][1]} en PM10 (entre {spread['PM10'][0]} y {spread['PM10'][1]} según el método de cálculo) y las "
       f"{q['PM2.5'][0]} con medición continua en PM2,5, y ninguna en SO2 ni CO; superan la de 8 horas de ozono {q['O3'][0]} de {q['O3'][1]}")
 
 fixed_sets = {c: sorted(s for s in stations if all(evaluable(c, s, y) == 1 for y in YEARS)) for c in ("NO2", "PM10", "PM2.5")}
@@ -1146,13 +1222,25 @@ for c, values in fixed_series.items():
 claim("1", "tendencia NO2", fixed_sets["NO2"] == ["funes", "iturrama", "olite", "rotxapea", "tudela"] and triennium("NO2", 2023) < triennium("NO2", 2011),
       f"el NO2 baja de {es(triennium('NO2', 2011))} µg/m³ de media en 2011–2013 a {es(triennium('NO2', 2023))} en 2023–2025 ({len(fixed_sets['NO2'])} estaciones")
 pm = fixed_series["PM10"]
-fall_total, fall_early = pm[2011] - pm[2025], pm[2011] - pm[2013]
-since = [pm[y] for y in range(2014, 2026)]
-claim("1", "tendencia PM10: la mayor parte de la bajada es anterior a 2013 y después sube y baja",
-      fixed_sets["PM10"] == ["funes", "rotxapea", "sanguesa", "tudela"] and triennium("PM10", 2023) < triennium("PM10", 2011)
-      and fall_early > 0.7 * fall_total and min(since) < pm[2025] < max(since) and abs(pm[2025] - pm[2013]) < 0.3 * fall_early,
-      f"El PM10 baja de {es(triennium('PM10', 2011))} a {es(triennium('PM10', 2023))} ({len(fixed_sets['PM10'])}), pero la mayor parte de la bajada es de 2011 a 2013 "
-      f"({es(pm[2011])} en 2011, {es(pm[2013])} en 2013, {es(pm[2025])} en 2025): desde entonces no hay una mejora clara")
+early, late_pm = triennium("PM10", 2013), triennium("PM10", 2023)
+change = {s: sum(mean_of("PM10", s, y) for y in (2023, 2024, 2025)) / 3 - sum(mean_of("PM10", s, y) for y in (2013, 2014, 2015)) / 3
+          for s in fixed_sets["PM10"]}
+with Path("data/ref/particulas_version.csv").open(encoding="utf-8-sig", newline="") as f:
+    reference = {(r["Estacion"], int(r["Anio"])): r["Referencia"] for r in csv.DictReader(f, delimiter=";") if r["Contaminante"] == "PM10"}
+reference_change = all(reference[(s, y)] == "AEMA" for s in fixed_sets["PM10"] for y in (2011, 2012)) and all(
+    reference[(s, 2013)] == "Ministerio" for s in fixed_sets["PM10"])
+pm10_ok = (fixed_sets["PM10"] == ["funes", "rotxapea", "sanguesa", "tudela"] and reference_change and abs(late_pm - early) < 1
+           and min(change.values()) < 0 < max(change.values()) and (pm[2011] + pm[2012]) / 2 > early)
+claim("1", "tendencia PM10 desde 2013 y cambio de referencia", pm10_ok,
+      f"En PM10 ({len(fixed_sets['PM10'])}) no hay una mejora clara desde 2013: {es(early)} de media en 2013–2015 y {es(late_pm)} en 2023–2025, con unas estaciones que bajan y otras que suben",
+      "La bajada anterior coincide con un cambio de referencia (AEMA en 2011–2012, Ministerio desde 2013) y no se puede atribuir a una mejora")
+series_by_measure = {(r["Contaminante"], r["Estacion"], int(r["Año"])): float(r["Media"]) for r in table("m_series") if r["Media"] != ""}
+wanted_series = [("PM10", s, y) for s in fixed_sets["PM10"] for y in (2013, 2014, 2015, 2023, 2024, 2025)] + [
+    ("PM2.5", "iturrama", 2016), ("PM2.5", "iturrama", 2025)]
+claim("1", "medias de PM10 y PM2,5 citadas: medida = segunda vía",
+      all(equal(series_by_measure.get(k), mean_of(*k)) for k in wanted_series))
+claim("1", "PM2,5 de Iturrama con el mismo muestreo", all(("PM2.5", "iturrama", y) in sampled for y in (2016, 2025)),
+      f"en {name_of['iturrama']}, con el mismo método de muestreo, la media pasa de {es(mean_of('PM2.5', 'iturrama', 2016))} µg/m³ (2016) a {es(mean_of('PM2.5', 'iturrama', 2025))} (2025)")
 o3_set = sorted((s for s in stations if all((t := triad(s, y, rd)) and t[0] == 3 for y in (2013, 2025))), key=lambda s: name_of[s])
 o3_pairs = {s: (round_half_up(triad(s, 2013, rd)[1]), round_half_up(triad(s, 2025, rd)[1])) for s in o3_set}
 parts = [f"{name_of[s]} (de {o3_pairs[s][0]:.0f} a {o3_pairs[s][1]:.0f})" for s in o3_set]
@@ -1163,6 +1251,37 @@ period = {y: {s: n for s in stations if (n := same_period_days(s, y, rd)) is not
 t25, t26 = sum(period[2025].values()), sum(period[2026].values())
 claim("1", "enero–septiembre: más días de ozono en 2026", set(period[2025]) == set(period[2026]) and t26 > t25,
       f"de enero a septiembre de 2026 hubo más días de ozono sobre 120 que en el mismo periodo de 2025 ({t26} frente a {t25} días-estación)")
+jan_sep = {y: sum(n for s in stations if (n := same_period_days(s, y, rd)) is not None) for y in range(2011, 2027)}
+claim("1", "enero–septiembre de 2026: la cifra más alta desde 2015", all(jan_sep[y] < t26 for y in range(2016, 2026)) and jan_sep[2015] >= t26,
+      "la cifra más alta para ese periodo desde 2015")
+by_month = {(int(r["Año"]), int(r["Mes"])): int(r["Dias"]) for r in table("m_o3_mes") if r["Dias"] != ""}
+claim("1", "días de ozono de enero–septiembre: medida = segunda vía",
+      all(sum(n for (y, m), n in by_month.items() if y == year and m <= 9) == jan_sep[year] for year in jan_sep))
+
+# ---------- cuándo ----------
+split = defaultdict(lambda: [0, 0.0])
+for c, s, f, n, t in daily:
+    if c == "NO2" and f.year <= 2025:
+        for key_ in (cal[f]["TipoDia"], cal[f]["Temporada"]):
+            split[(s, key_)][0] += n
+            split[(s, key_)][1] += t
+no2_stations = sorted({s for s, _ in split})
+group = {k: t / n for k, (n, t) in split.items()}
+higher = (all(group[(s, "Laborable")] > group[(s, "Fin de semana")] for s in no2_stations)
+          and all(group[(s, "Invierno")] > group[(s, "Verano")] for s in no2_stations))
+by_measure_no2 = {r["Estacion"]: r for r in table("m_cuando_no2") if r["lab"] != ""}
+claim("1", "cuándo, NO2: medida = segunda vía",
+      sorted(by_measure_no2) == no2_stations and all(equal(float(by_measure_no2[s][k]), group[(s, g)]) for s in no2_stations
+          for k, g in (("lab", "Laborable"), ("fds", "Fin de semana"), ("inv", "Invierno"), ("ver", "Verano"))))
+claim("1", "cuándo, NO2 por estación", higher,
+      f"En 2011–2025, el NO2 es más alto en días laborables que en fin de semana, y en invierno que en verano, en las {len(no2_stations)} estaciones que lo midieron")
+months = {m: sum(round_half_up(x) > 120 for (c, s, y), d in day8.items() if c == "O3" and y <= 2025
+                 for date, x in d.items() if x is not None and date.month == m) for m in range(1, 13)}
+season_total, all_total = sum(months[m] for m in range(4, 10)), sum(months.values())
+claim("1", "cuándo, ozono: medida = segunda vía",
+      all(sum(n for (y, m), n in by_month.items() if y <= 2025 and m == month) == months[month] for month in months))
+claim("1", "cuándo, ozono", season_total > 0.9 * all_total and max(months, key=months.get) == 7,
+      f"El ozono sobre 120 µg/m³ se concentra de abril a septiembre ({thousands_es(season_total)} de {thousands_es(all_total)} días-estación), con julio como el mes con más ({months[7]})")
 used = set(o3_set) | set(fixed_sets["NO2"]) | set(fixed_sets["PM10"])
 claim("1", "conjuntos fijos sin estaciones de tráfico y sin PM2,5", not any(stations[s]["Tipo"] == "Tráfico" for s in used) and not fixed_sets["PM2.5"],
       "no incluyen ninguna de tráfico", "Ninguna estación tiene los 15 años evaluables de PM2,5")
@@ -1179,7 +1298,7 @@ claim("1", "fechas de descarga en el pie",
 claim("1", "última fecha con datos", max(f for _, _, f, _, _ in daily) == dt.date(2026, 9, 30), "hasta el 30/09")
 
 # ---------- páginas 2 a 4 ----------
-claim("2", "sin incumplimientos diarios en 2026", not (daily_breaches(rd, 2026) or daily_breaches(ue, 2026)), "en 2026 no se observa ninguno")
+claim("2", "sin incumplimientos diarios en 2026", not (daily_breaches(rd, 2026) or daily_breaches(ue, 2026)), "en 2026 no se observa ninguno; las partículas de 2026 no se evalúan")
 by_pollutant = defaultdict(list)
 for row in extreme:
     by_pollutant[row[0]].append(row)
@@ -1210,8 +1329,11 @@ claim("3", "conjunto fijo de marzo a junio",
 claim("4", "superaciones permitidas del valor objetivo para la salud",
       (threshold("O3", rd, EIGHT, 2025, 2025, "SuperacionesMax"), threshold("O3", ue, EIGHT, 2025, 2025, "SuperacionesMax")) == (25, 18),
       "se permiten 25 (RD 102/2011) o 18 (UE 2030")
-claim("4", "contraste oficial", same == len(both) and min(olite_years) == 2017,
-      f"el veredicto coincide con la evaluación oficial en los {len(both)} pares comparables (2013–2025)", "Olite no figura en ella hasta 2017")
+claim("4", "contraste oficial", official_ok,
+      f"el veredicto coincide con la evaluación oficial en los {len(both)} pares comparables (2013–2025)",
+      f"de los {len(mine_over)} trienios sobre el objetivo solo {len(checked)} se pueden contrastar: Arguedas no figura en ella y Olite no figura hasta 2017")
+claim("4", "trienios sin datos en el año final", spans_ok, "supera el trienio 2014 con un solo año válido, 2012")
+claim("4", "vegetación 2013", sorted(s for s, _, _ in vegetation_2013) == ["funes", "tudela"], "en la zona Ribera en 2013, según la hoja anual")
 claim("4", "guía de CO de 8 h", all(threshold("CO", n, EIGHT, 2025, 2025) == 10 for n in (rd, ue, oms)), "de CO de 8 h (10 mg/m³)")
 
 # ---------- lo que cambiaría calculando el ozono en UTC (la validez del año, en HEC) ----------
@@ -1240,7 +1362,7 @@ def utc_triads(norm, maximum):
     for s in stations:
         for end in range(2013, 2026):
             valid = [y for y in range(end - 2, end + 1) if valid8("O3", s, y, norm)]
-            if utc_day.get((s, end)) and valid:
+            if valid:
                 total += round_half_up(sum(utc_days(s, y, 120) for y in valid) / len(valid)) > maximum
     return total
 
@@ -1257,21 +1379,30 @@ utc_rows = [
 claim("4", "UTC frente a Hora de Europa Central", True, f"así la UE 2030 daría {utc_rows[1][2]} trienios en lugar de {utc_rows[1][1]}")
 
 # ---------- README ----------
-claim("R", "respuesta corta, RD y ozono", spans_ok and max(y for _, y in official_over) <= 2015 and min(olite_years) == 2017,
-      "Funes (three-year periods ending 2013–2014), Olite (2013–2016) and Tudela – Canraso (2013–2015)", "at no station from the period ending 2017 onwards",
-      "does not include Olite before 2017", "records no exceedance after 2015")
+claim("R", "respuesta corta, RD y ozono", spans_ok and official_ok,
+      "Funes (three-year periods ending 2013–2014), Olite (2013–2016), Tudela – Canraso (2013–2015) and Arguedas (the period ending 2014, resting on a single valid year, 2012, at a station closed in 2013)",
+      "at no station from the period ending 2017 onwards",
+      f"allows only {len(checked)} of those {len(mine_over)} station × period pairs to be checked", "does not include Arguedas, or Olite before 2017",
+      "records no exceedance after 2015", f"in 2025, {olp[0]} of {olp[1]} stations had at least one such day",
+      "in 2013 (annual spreadsheet), from 2014 to 2017 and in 2019")
 claim("R", "2025 UE", two and none_2025,
       f"NO2 at {readme_name('felisa-munarriz')} (1 of {ev_no2} assessable stations) and PM2.5 at {readme_name('iturrama')} "
-      f"({en(pm25_iturrama, 0)} µg/m³, random measurements; 1 of {ev_pm25})")
+      f"({en(pm25_iturrama, 0)} µg/m³, random measurements; 1 of {ev_pm25})", "(not yet enforceable)",
+      f"{n_over} of its {n_samples} samples are above 25 µg/m³")
 claim("R", "2025 OMS", w["PM2.5"][0] == w["PM2.5"][1] and q["PM2.5"][0] == q["PM2.5"][1] and q["SO2"][0] == 0 == q["CO"][0],
       f"{w['NO2'][0]} of {w['NO2'][1]} stations for NO2, {w['PM10'][0]} of {w['PM10'][1]} for PM10 and all {w['PM2.5'][0]} assessable stations for PM2.5",
-      f"{q['NO2'][0]} of {q['NO2'][1]} stations for NO2, {q['PM10'][0]} of {q['PM10'][1]} for PM10 and both stations with continuous PM2.5 measurements",
+      f"{q['NO2'][0]} of {q['NO2'][1]} stations for NO2, {q['PM10'][0]} of {q['PM10'][1]} for PM10 (between {spread['PM10'][0]} and {spread['PM10'][1]} depending on the calculation method) and both stations with continuous PM2.5 measurements",
+      "(not binding)", "The peak-season ozone guideline is not assessed",
       f"the 8-hour ozone guideline by {q['O3'][0]} of {q['O3'][1]}")
 o3_en = ", ".join(f"{readme_name(s)} from {o3_pairs[s][0]:.0f} to {o3_pairs[s][1]:.0f}" for s in o3_set)
-claim("R", "tendencia", True,
+claim("R", "tendencia", pm10_ok,
       f"NO2 falls from {en(triennium('NO2', 2011))} µg/m³ (mean of 2011–2013) to {en(triennium('NO2', 2023))} (2023–2025)",
-      f"PM10 falls from {en(triennium('PM10', 2011))} to {en(triennium('PM10', 2023))} ({len(fixed_sets['PM10'])} stations)",
-      f"({en(pm[2011])} in 2011, {en(pm[2013])} in 2013, {en(pm[2025])} in 2025)", o3_en, f"({t26} against {t25} station-days)")
+      f"shows no clear improvement since 2013: {en(early)} on average in 2013–2015 and {en(late_pm)} in 2023–2025",
+      "coincides with a change of reference (EEA in 2011–2012, Ministry from 2013)", o3_en, f"({t26} against {t25} station-days)",
+      "the highest figure for those months since 2015",
+      f"the mean goes from {en(mean_of('PM2.5', 'iturrama', 2016))} µg/m³ (2016) to {en(mean_of('PM2.5', 'iturrama', 2025))} (2025)")
+claim("R", "cuándo", higher and season_total > 0.9 * all_total,
+      f"at all {len(no2_stations)} stations that measured it", f"from April to September ({season_total:,} of {all_total:,} station-days), with July as the highest month ({months[7]})")
 
 LABEL = {"NO2": "NO2", "PM10": "PM10", "PM2.5": "PM2.5", "SO2": "SO2", "BENCENO": "Benzene"}
 rows_ = []
@@ -1320,43 +1451,14 @@ claim("R", "tabla de ozono y CO", True,
       o3_row("The same, January–September 2025", by_year[2025]), o3_row("The same, January–September 2026", by_year[2026]),
       o3_row("O3 station-years above the 8-hour guideline (99th percentile), 2011–2025", ["–", "–", f"{every['O3'][0]} of {every['O3'][1]}"]),
       o3_row("CO station-days above 10 mg/m³ (8-hour), 2011–2025", co8))
-claim("R", "contraste oficial de ozono", same == len(both),
-      f"in all {len(both)} station × period pairs that both assess (mean identical in {exact}, within ±1 day in {within})")
+claim("R", "contraste oficial de ozono", official_ok,
+      f"in all {len(both)} station × period pairs that both assess (mean identical in {exact}, within ±1 day in {within})",
+      f"Of the {len(mine_over)} pairs above the target, only {len(checked)} can be checked")
+claim("R", "límites diarios con muestreo", True, "(particles of 2026 are not assessed)",
+      f"{n_over} of {n_samples} samples are above 25 µg/m³")
 claim("R", "tabla UTC", True, *[f"| {a} | {thousands(int(b))} | {thousands(int(c_))} |" for a, b, c_ in utc_rows])
 
 
-# sensibilidad del veredicto OMS al método del percentil
-def rank_up(v):
-    return v[-(-99 * len(v) // 100) - 1]
-
-
-def inclusive(v):
-    h = (len(v) - 1) * 0.99
-    lo = int(h)
-    return v[lo] + (h - lo) * (v[min(lo + 1, len(v) - 1)] - v[lo])
-
-
-def exclusive(v):
-    h = (len(v) + 1) * 0.99 - 1
-    lo = int(h)
-    return v[-1] if lo >= len(v) - 1 else v[lo] + (h - lo) * (v[lo + 1] - v[lo])
-
-
-base = {(c, s, y): f for c in ("NO2", "PM10", "PM2.5", "SO2", "CO", "O3") for s in stations for y in YEARS if (f := who_flag(c, s, y)) is not None}
-methods = [("Position 0.99 N rounded up", lambda v, g: above(rank_up(v), g)),
-           ("Linear interpolation, inclusive (Excel, DAX `PERCENTILE.INC`)", lambda v, g: above(inclusive(v), g)),
-           ("Linear interpolation, exclusive (`PERCENTILE.EXC`)", lambda v, g: above(exclusive(v), g)),
-           ("More than 3 days above the guideline", lambda v, g: sum(above(x, g) for x in v) > 3),
-           ("More than 4 days above the guideline", lambda v, g: sum(above(x, g) for x in v) > 4)]
-lines = [f"| Position 0.99 N rounded (used here) | {sum(base.values())} | – |"]
-ranges = {c: [q[c][0]] for c in ("NO2", "PM10", "PM2.5", "O3")}
-for label, method in methods:
-    flags = {k: int(method(sorted(short_values(*k)), short_limit(k[0], oms, k[2]))) for k in base}
-    lines.append(f"| {label} | {sum(flags.values())} | {sum(flags[k] != base[k] for k in base)} |")
-    for c in ranges:
-        ranges[c].append(sum(v for k, v in flags.items() if k[0] == c and k[2] == 2025))
-spread = {c: (min(v), max(v)) for c, v in ranges.items()}
-print("percentil, 2025 (mínimo y máximo entre métodos):", spread, "| válidas:", len(base))
 claim("R", "sensibilidad del percentil", spread["NO2"][0] == spread["NO2"][1] and spread["PM2.5"][0] == spread["PM2.5"][1],
       f"Station-years above (of {len(base)})", *lines,
       f"PM10 between {spread['PM10'][0]} and {spread['PM10'][1]} and ozone between {spread['O3'][0]} and {spread['O3'][1]}")

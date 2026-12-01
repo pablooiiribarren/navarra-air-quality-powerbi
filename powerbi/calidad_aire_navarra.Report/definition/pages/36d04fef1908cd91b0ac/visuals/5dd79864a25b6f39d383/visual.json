@@ -5,7 +5,7 @@
     "x": 20,
     "y": 1168,
     "z": 8000,
-    "height": 170,
+    "height": 190,
     "width": 1560,
     "tabOrder": 8000
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Valor objetivo de ozono para la salud: media, en 3 años, de los días con la máxima octohoraria sobre 120 µg/m³; se permiten 25 (RD 102/2011) o 18 (UE 2030, aplicada aquí a años pasados como referencia). La media se redondea antes de comparar. Entran los años válidos del trienio y basta uno; los trienios empiezan en el que termina en 2013 por el inicio de los datos. Año válido, RD: 5 de los 6 meses de abril a septiembre con 27 máximas diarias y el 90 % de las horas de 8:00 a 20:00. UE 2030: 85 % de las horas en el año, en abril–septiembre y en octubre–marzo. CO: 90 % de las horas.",
+                    "value": "Valor objetivo de ozono para la salud: media, en 3 años, de los días con la máxima octohoraria sobre 120 µg/m³; se permiten 25 (RD 102/2011) o 18 (UE 2030, aplicada aquí a años pasados como referencia). La media se redondea antes de comparar. Entran los años válidos del trienio y basta uno, aunque la estación no tenga datos en el año final (así, Arguedas, cerrada en 2013, supera el trienio 2014 con un solo año válido, 2012); los trienios empiezan en el que termina en 2013 por el inicio de los datos. Año válido, RD: 5 de los 6 meses de abril a septiembre con 27 máximas diarias y el 90 % de las horas de 8:00 a 20:00. UE 2030: 85 % de las horas en el año, en abril–septiembre y en octubre–marzo. CO: 90 % de las horas.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"
@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "El valor objetivo de ozono para la vegetación (AOT40) no se evalúa: el Ministerio lo da por superado en la zona Ribera de 2014 a 2017 y en 2019 (Evaluación 2024, p. 213). Contraste del objetivo para la salud (RD): el veredicto coincide con la evaluación oficial en los 104 pares comparables (2013–2025); Olite no figura en ella hasta 2017 y el informe de 2024 no recoge superaciones después de 2015.",
+                    "value": "Contraste del objetivo para la salud (RD): el veredicto coincide con la evaluación oficial en los 106 pares comparables (2013–2025); de los 10 trienios sobre el objetivo solo 5 se pueden contrastar: Arguedas no figura en ella y Olite no figura hasta 2017. El informe de 2024 no recoge superaciones después de 2015. El objetivo a largo plazo para la salud del RD (ningún día sobre 120 µg/m³ en el año, sin fecha) no se cuenta como incumplimiento: los días de cada año están en la tabla de días.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"
@@ -41,7 +41,18 @@
               {
                 "textRuns": [
                   {
-                    "value": "OMS: la guía de 8 h del ozono (100 µg/m³) se compara con el percentil 99 anual de las máximas diarias; la de CO de 8 h (10 mg/m³), de ediciones anteriores, sigue vigente. Hora: el proyecto usa la Hora de Europa Central que fija el RD; el Ministerio calcula en UTC y así la UE 2030 daría 18 trienios en lugar de 20.",
+                    "value": "No se evalúan el valor objetivo de ozono para la vegetación (AOT40; el Ministerio lo da por superado en la zona Ribera en 2013, según la hoja anual, de 2014 a 2017 y en 2019, según la Evaluación 2024, p. 213) ni la guía de ozono de temporada alta de la OMS.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "OMS: la guía de 8 h del ozono (100 µg/m³) se compara con el percentil 99 anual de las máximas diarias; la de CO de 8 h (10 mg/m³), de ediciones anteriores, sigue vigente. Hora: el proyecto usa la Hora de Europa Central que fija el RD; el Ministerio calcula en UTC y así la UE 2030 daría 19 trienios en lugar de 21.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#1A1A1A"

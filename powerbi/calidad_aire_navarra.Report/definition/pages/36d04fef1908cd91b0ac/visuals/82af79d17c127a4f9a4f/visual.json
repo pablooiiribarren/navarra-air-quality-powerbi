@@ -220,7 +220,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'RD y UE: media del trienio de días sobre 120 µg/m³, por año final (entre paréntesis, años válidos); rojo: supera el valor objetivo para la salud. OMS: percentil 99 anual de la máxima de 8 h; rojo: supera la guía de 100. Gris: sin año válido.'"
+                  "Value": "'RD y UE: media del trienio de días sobre 120 µg/m³, por año final (entre paréntesis, años válidos; no exige datos ese año); rojo: supera el valor objetivo para la salud. OMS: percentil 99 anual de la máxima de 8 h; rojo: supera la guía de 100. Gris: sin año válido.'"
                 }
               }
             },

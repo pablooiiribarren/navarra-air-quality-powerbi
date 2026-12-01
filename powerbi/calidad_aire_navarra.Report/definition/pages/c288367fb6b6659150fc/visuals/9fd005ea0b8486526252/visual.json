@@ -236,7 +236,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'RD y UE 2030: más días sobre el umbral diario que los permitidos (en 2026 no se observa ninguno). OMS: percentil 99 del año sobre la guía (ozono: máxima de 8 h; solo años válidos). No depende del año ni del contaminante elegidos. Las mediciones aleatorias no cuentan días.'"
+                  "Value": "'RD y UE 2030: más días sobre el umbral diario que los permitidos (en 2026 no se observa ninguno; las partículas de 2026 no se evalúan). OMS: percentil 99 del año sobre la guía (ozono: máxima de 8 h; solo años válidos). No depende del año ni del contaminante elegidos. Las mediciones aleatorias no cuentan días.'"
                 }
               }
             },

@@ -5,7 +5,7 @@
     "x": 20,
     "y": 90,
     "z": 3000,
-    "height": 270,
+    "height": 390,
     "width": 1560,
     "tabOrder": 3000
   },
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Con la ley vigente (RD 102/2011) no se observa ningún incumplimiento de valores límite en los datos evaluables. En ozono, nuestros datos muestran que se superó el valor objetivo para la salud en Funes (trienios 2013–2014), Olite (2013–2016) y Tudela - Canraso (2013–2015), y en ninguna estación desde el trienio que termina en 2017. La evaluación oficial coincide en Funes y Tudela; no incluye a Olite antes de 2017 y no recoge superaciones después de 2015. El valor objetivo de ozono para la vegetación no se evalúa aquí: el Ministerio lo da por superado en la Ribera de 2014 a 2017 y en 2019.",
+                    "value": "Con la ley vigente (RD 102/2011) no se observa ningún incumplimiento de valores límite en los datos evaluables. En ozono, nuestros datos muestran que se superó el valor objetivo para la salud en Funes (trienios 2013–2014), Olite (2013–2016), Tudela - Canraso (2013–2015) y Arguedas (trienio 2014, basado en un solo año válido, 2012, de una estación cerrada en 2013), y en ninguna estación desde el trienio que termina en 2017. La evaluación oficial solo permite contrastar 5 de esos 10 trienios (Funes y Tudela - Canraso), y coincide; no incluye a Arguedas, ni a Olite antes de 2017, y no recoge superaciones después de 2015. El objetivo a largo plazo para la salud (ningún día sobre 120 µg/m³ en el año, sin fecha de cumplimiento) no se alcanza: en 2025 tuvieron algún día 7 de 10 estaciones. El valor objetivo para la vegetación no se evalúa aquí: el Ministerio lo da por superado en la Ribera en 2013 (hoja anual), de 2014 a 2017 y en 2019.",
                     "textStyle": {
                       "fontSize": "11pt",
                       "color": "#1A1A1A"
@@ -42,7 +42,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "En 2025, último año completo, con la UE 2030 se superan dos límites anuales: el de NO2 en Pamplona - Milagrosa (1 de 11 estaciones evaluables) y el de PM2,5 en Pamplona - Iturrama (13 µg/m³, mediciones aleatorias; 1 de 3). No hay incumplimientos diarios ni horarios, no se supera el valor objetivo de ozono para la salud (trienio 2023–2025) y ningún día de CO está sobre sus límites.",
+                    "value": "Comparado con los límites de la UE para 2030 (todavía no exigibles), en 2025, último año completo, se superarían dos límites anuales: el de NO2 en Pamplona - Milagrosa (1 de 11 estaciones evaluables) y el de PM2,5 en Pamplona - Iturrama (13 µg/m³, mediciones aleatorias; 1 de 3). En las estaciones con medición continua no se observan incumplimientos diarios ni horarios; el límite diario de PM2,5 no se evalúa en Pamplona - Iturrama (mediciones aleatorias; 9 de sus 113 muestras superan 25 µg/m³). No se superaría el valor objetivo de ozono para la salud (trienio 2023–2025) y ningún día de CO está sobre sus límites.",
                     "textStyle": {
                       "fontSize": "11pt",
                       "color": "#1A1A1A"
@@ -53,7 +53,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "En 2025, con las guías de la OMS: superan la anual 5 de 11 estaciones en NO2, 3 de 11 en PM10 y las 3 evaluables en PM2,5. Por percentil 99, superan la guía de 24 horas 5 de 11 en NO2, 2 de 11 en PM10 y las 2 con medición continua en PM2,5, y ninguna en SO2 ni CO; superan la de 8 horas de ozono 7 de 10.",
+                    "value": "Con las guías de la OMS (no vinculantes), en 2025 superan la anual 5 de 11 estaciones en NO2, 3 de 11 en PM10 y las 3 evaluables en PM2,5. Por percentil 99, superan la guía de 24 horas 5 de 11 en NO2, 2 de 11 en PM10 (entre 1 y 5 según el método de cálculo) y las 2 con medición continua en PM2,5, y ninguna en SO2 ni CO; superan la de 8 horas de ozono 7 de 10. La guía de ozono de temporada alta no se evalúa.",
                     "textStyle": {
                       "fontSize": "11pt",
                       "color": "#1A1A1A"
@@ -64,7 +64,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "¿Mejora? En conjuntos fijos de estaciones evaluables, el NO2 baja de 15,4 µg/m³ de media en 2011–2013 a 9,9 en 2023–2025 (5 estaciones). El PM10 baja de 17,4 a 14,5 (4), pero la mayor parte de la bajada es de 2011 a 2013 (18,2 en 2011, 15,4 en 2013, 14,6 en 2025): desde entonces no hay una mejora clara. Los días de ozono sobre 120 µg/m³, en media del trienio, bajan del que termina en 2013 al de 2025 en Altsasu (de 5 a 1), Funes (de 31 a 9), Pamplona - Iturrama (de 8 a 1) y Tudela - Canraso (de 43 a 8). Pero de enero a septiembre de 2026 hubo más días de ozono sobre 120 que en el mismo periodo de 2025 (89 frente a 46 días-estación).",
+                    "value": "¿Mejora? En conjuntos fijos de estaciones evaluables, el NO2 baja de 15,4 µg/m³ de media en 2011–2013 a 9,9 en 2023–2025 (5 estaciones). En PM10 (4) no hay una mejora clara desde 2013: 15,0 de media en 2013–2015 y 14,5 en 2023–2025, con unas estaciones que bajan y otras que suben. La bajada anterior coincide con un cambio de referencia (AEMA en 2011–2012, Ministerio desde 2013) y no se puede atribuir a una mejora. Los días de ozono sobre 120 µg/m³, en media del trienio, bajan del que termina en 2013 al de 2025 en Altsasu (de 5 a 1), Funes (de 31 a 9), Pamplona - Iturrama (de 8 a 1) y Tudela - Canraso (de 43 a 8). Pero de enero a septiembre de 2026 hubo más días de ozono sobre 120 que en el mismo periodo de 2025 (89 frente a 46 días-estación), la cifra más alta para ese periodo desde 2015.",
                     "textStyle": {
                       "fontSize": "11pt",
                       "color": "#1A1A1A"
@@ -75,7 +75,18 @@
               {
                 "textRuns": [
                   {
-                    "value": "Esas estaciones no incluyen ninguna de tráfico. Ninguna estación tiene los 15 años evaluables de PM2,5. No se controla el efecto del tiempo meteorológico.",
+                    "value": "Esas estaciones no incluyen ninguna de tráfico. Ninguna estación tiene los 15 años evaluables de PM2,5; en Pamplona - Iturrama, con el mismo método de muestreo, la media pasa de 7,4 µg/m³ (2016) a 13,1 (2025). No se controla el efecto del tiempo meteorológico.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "¿Cuándo? En 2011–2025, el NO2 es más alto en días laborables que en fin de semana, y en invierno que en verano, en las 14 estaciones que lo midieron. El ozono sobre 120 µg/m³ se concentra de abril a septiembre (1.102 de 1.156 días-estación), con julio como el mes con más (364).",
                     "textStyle": {
                       "fontSize": "11pt",
                       "color": "#1A1A1A"
