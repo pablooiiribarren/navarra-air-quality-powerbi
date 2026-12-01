@@ -98,6 +98,19 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1152,
+            "y": 187.5
+          },
+          "nodeIndex": "FactMaximo8h",
+          "nodeLineageTag": "f1545644-82f3-4dbf-895f-6e518129e10c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "Todas las tablas",

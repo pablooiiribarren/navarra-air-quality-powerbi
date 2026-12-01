@@ -15,6 +15,8 @@
 - **Estaciones (referencia):** dataset "Red de control de la calidad del aire" (Comunidad Foral de Navarra, CC BY 4.0), shapefile https://idena.navarra.es/descargas/POLUCI_Sym_CalidadAire.zip → descomprimido en `data\ref\estaciones\` → `script/estaciones_shp_a_csv.py` → `data\ref\estaciones.csv` (`;`, UTF-8). El .dbf está en Windows-1252 (sin .cpg). 11 estaciones activas; campos: FEATURE, CESTACION, CEIONET, ESTACION, ANA* (analizadores), URL, X25830, Y25830 (ETRS89 / UTM 30N), TIPO, AREAS, ZONA (= entorno: AGRICOLA, RESIDENCIAL/COMERCIAL…, **no** la zona de calidad del aire), DIRECCION, FECHAINI, BEGINLIFE.
 
 ## 2. Inventario de estaciones (FactMedicion + DimEstacion)
+> **INCOMPLETO (descubierto el 01/12):** `download_data.py` no descargó 8 ficheros publicados porque su nombre no encaja con el patrón `<estación>_<año>.csv`: Sangüesa 2011, Olite 2012 y **Plaza de la Cruz 2014–2019**. Los «Desde/Hasta» de esas tres estaciones, el relato del traslado y todas las cifras que las incluyan están afectados. Pendiente de decisión; ni `data/raw/` ni el script se han tocado. Ver la sección 15.
+
 | Estación | Nombre oficial | Tipo / Área | Desde | Hasta | Filas | Fuente clasificación |
 |---|---|---|---|---|---|---|
 | alsasua | Altsasu (ES1749A) | Fondo / Suburbana | 01/01/2011 | 30/09/2026 | 884.249 | IDENA |
@@ -371,6 +373,71 @@ Tablas temporales creadas en el modelo abierto, refrescadas tres veces cada una 
 - **Estimación no medida** para las 14 estaciones: 25–35 s de cálculo si escala linealmente, más volver a leer los 152 CSV (del orden de 1,5–2 min). Memoria no medida.
 - Tras borrar las tablas: modelo exportado = disco; Desktop recargado, 8.159.006 filas, árbol sin cambios del modelo.
 - **Corrección (01/12):** la comprobación de las horas de O3 > 180 sobre CSV registrada antes solo había leído los ficheros de 2011–2015 (error al localizar la cabecera). Repetida sobre los 152 ficheros (142 con O3, 1.161.540 valores): las mismas 3 horas.
+
+## 15. Indicadores de 8 h implementados, redondeo y hora (01/12, segunda ronda)
+
+### Decisiones
+- **Redondeo en todas las comparaciones** (anual, diaria, horaria, máxima octohoraria y media del trienio).
+- CO en Hora de Europa Central, como O3.
+- Perfil horario en hora oficial; medias diarias y tipo de día en UTC, rotulados (rótulos pendientes: informe).
+
+### Base horaria: confirmada (UTC)
+- Gobierno de Navarra (URL en la sección 14), literal: «Horario solar — Los datos de las estaciones de control de calidad del aire se muestran en horario solar: / Una hora menos que la hora oficial en horario de invierno (desde el último domingo de octubre hasta el último de marzo). / Dos horas menos que la hora oficial en horario de verano (desde el último domingo de marzo hasta el último de octubre).»
+- AEMA, servicio de descarga (https://eeadmz1-downloads-webapp.azurewebsites.net/), literal: «For hourly and variable (var) data, all start and end dates in the Parquet files are converted to the UTC+1 timezone. On the other hand, daily values are in the timezone reported by the countries (not convertet to UTC+1).»
+- Contraste: 24 series verificadas (E1a) de O3 y NO2 de Navarra frente a los CSV: inicio AEMA = inicio CSV (etiqueta − 1 h) **+ 1 h** en todas, 98,9–100 % de horas iguales, mismo desfase en cada año con datos suficientes, 2013–2025. Luego la hora del modelo es UTC.
+
+### Redondeo — Decisión 2011/850/UE, anexo I.A.2 (literal)
+«Los datos deben facilitarse con el mismo número de dígitos que en la red de seguimiento. El redondeo debe ser el último paso de cualquier cálculo, es decir, justo antes de comparar el resultado con el objetivo medioambiental y solo debe hacerse una vez. Por defecto, el sistema realizará el redondeo de los datos facilitados, cuando proceda, con arreglo a las normas comerciales de redondeo.»
+- **Precisión aplicada (interpretación: el texto no la cifra):** los decimales del valor legislado. Entero para todos los umbrales de concentración y para la media trienal frente a 25 o 18 días; 1 decimal solo para el benceno UE 2030 (3,4). Redondeo comercial; antes se eliminan residuos de coma flotante (`ROUND(ROUND(x, 9), d)`). La máxima octohoraria se redondea al compararla con 120/100/10 y la media del trienio al compararla con los días permitidos (cada magnitud una vez).
+- No se redondea: coberturas, validez de años, `% del umbral anual` (solo se muestra).
+
+| Norma | Contaminante | Recuento (serie completa) | Antes | Después |
+|---|---|---|---|---|
+| RD | PM10 | Días sobre umbral diario | 361 | 346 |
+| RD | PM10R | Días | 20 | 18 |
+| UE 2030 | NO2 | Días | 518 | 492 |
+| UE 2030 | NO2 | Pares que incumplen (diario) | 10 | 9 |
+| UE 2030 | PM10 | Días | 597 | 573 |
+| UE 2030 | PM10 | Pares sobre umbral anual | 12 | 11 |
+| UE 2030 | PM10R | Días | 49 | 44 |
+| UE 2030 | PM2.5 | Días | 120 | 114 |
+| UE 2030 | PM2.5 | Pares sobre umbral anual | 4 | 3 |
+| UE 2030 | SO2 | Días | 8 | 7 |
+| OMS | NO2 | Pares sobre umbral anual | 62 | 60 |
+| OMS | NO2 | Días | 6.130 | 5.900 |
+| OMS | PM10 | Pares sobre umbral anual | 64 | 57 |
+| OMS | PM10 | Días | 597 | 573 |
+| OMS | PM10R | Días | 49 | 44 |
+| OMS | PM2.5 | Días | 919 | 809 |
+| OMS | SO2 | Días | 12 | 11 |
+
+Las horas sobre umbral horario no cambian. En O3, frente a no redondear: RD 10 → 9 trienios (sale Tudela 2016); UE 22 → 20 (salen Alsasua 2015 y Tudela 2020).
+
+### Modelo
+- `FactMaximo8h` (**tabla calculada DAX**, 78.214 filas, columnas ocultas) desde `FactMedicion`; 3 relaciones. Excepción a «toda la transformación en Power Query», decidida con mediciones.
+- Comparativa (mismo resultado, 0 diferencias en ambas): Power Query releyendo los CSV 191,7 y 190,2 s, procesos de Power Query +1,6 GB sobre la base; DAX 9,0 y 8,7 s como consulta y 8,1 s como cálculo de la tabla, motor +0,3 GB. El atasco anterior no era de rendimiento.
+- `FactMedicion[HoraOficial]` (Power Query, oculta) y `DimHora` relacionada ahora con ella. `Hora` sigue en UTC. Refresco de `FactMedicion`: 151 s.
+- `Umbrales`: CO octohorario RD y UE con `SuperacionesMax` = 0.
+- Medidas nuevas (9): `Umbral 8 h`, `Superaciones permitidas 8 h`, `Máximo diario 8 h`, `Días sobre umbral 8 h`, `Años válidos en el trienio (O3)`, `Superaciones O3, media trienal`, `Estaciones-trienio que superan el valor objetivo (O3)`, `Estaciones-trienio sin año válido (O3)`, `Estaciones-año sobre límite 8 h (CO)`. Modificadas (redondeo): las de anual, días y horas.
+- Operativa: tras cambiar `Umbrales`, `DimContaminante` queda sin datos hasta refrescarla; no usar `powerbi-desktop reload` antes de refrescar.
+
+### Validaciones (esperado calculado antes en Python)
+- `FactMaximo8h`: 78.214 estación-día, 547.498 valores, 0 diferencias (comparador probado con 3 errores introducidos). Casos incluidos: paso de año (días 1 de enero con horas del año anterior: 139 de O3, 82 de CO), huecos, domingos de cambio de hora, medias con 5 y 6 horas (O3: 6.083 y 16.226), días con 17 y 18 medias (O3: 352 y 624).
+- Hora oficial: 24 horas, recuento y suma de NO2 iguales a Python (zoneinfo Europe/Madrid).
+- Redondeo: antes, Python = modelo en 561 celdas; después, 561 celdas, 0 diferencias.
+- Medidas de 8 h: 230 pares estación-trienio y 600 celdas de días, 0 diferencias; contextos límite (sin O3, solo 2026, solo 2012, filtros de mes u hora) correctos.
+
+### Contraste con la evaluación oficial del Ministerio (2013–2025)
+Hojas «evaluación calidad aire España AAAA» (https://www.miteco.gob.es/en/calidad-y-evaluacion-ambiental/temas/atmosfera-y-calidad-del-aire/evaluacion-y-datos-de-calidad-del-aire/datos/historico_calidad_aire.html), hoja `C_F_Reg_eval`, `VOS` / `sup120_3annos`, RD.
+- **98 pares estación-trienio comparables: mismo veredicto en los 98.** Media redondeada idéntica en 77, a ±1 en 88.
+- Superan oficialmente: Funes 2013 (32; propio 31) y 2014 (28; 28), Tudela - Canraso 2013 (41; 43), 2014 (33; 35) y 2015 (28; 29).
+- Propios sin evaluación oficial: Olite 2013–2016 (no figura como punto de evaluación hasta 2017).
+- Los años que entran difieren en algunos pares; con los años oficiales, la hora UTC reproduce las cifras mejor que la HEC (97 de 106 exactas redondeando cada máximo, frente a 88): posible que el cálculo oficial no convierta a HEC (no confirmado).
+- Informe del Ministerio 2024, p. 213: en 2014–2024 el valor objetivo de salud solo se superó en 2014 y 2015 en la zona Ribera. Coincide, salvo Olite 2016.
+
+### Hallazgos pendientes de decisión
+1. **8 ficheros sin descargar** (ver la sección 2). Estimación fuera de `data/raw` (redondeo aplicado, sin recalcular O3): en Plaza de la Cruz 2014–2019 el NO2 anual es 23,6–28,6 → **6 pares más sobre el límite anual UE 2030**, además de incumplimiento diario de NO2 en 2017 y PM10 anual UE en 2017; ninguno sobre límites anuales del RD. Olite 2012 supera la guía anual OMS de NO2 y PM10.
+2. **PM10 de 2016–2024 difiere de la evaluación oficial:** el Ministerio aplica factores de corrección por estación (p. ej., Funes 2016: 0,836·PM10 + 2,8057) y los CSV traen PM10 sin corregir; el PM10R de 2025 sí coincide. Afecta a las cifras de PM10 frente a umbrales. El NO2 anual coincide (110 de 115 exactas).
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)

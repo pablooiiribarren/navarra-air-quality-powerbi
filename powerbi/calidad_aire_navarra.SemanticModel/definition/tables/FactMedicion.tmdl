@@ -73,6 +73,15 @@ table FactMedicion
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Hora oficial peninsular de inicio del intervalo (UTC + 1 en invierno, + 2 en verano). Solo para el perfil horario; la fecha sigue siendo la de UTC.
+	column HoraOficial
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 41667bb4-2db9-4ff0-9e33-15321240fe05
+		summarizeBy: none
+		sourceColumn: HoraOficial
+
 	partition FactMedicion = m
 		mode: import
 		source =
@@ -97,9 +106,25 @@ table FactMedicion
 				
 				    // El PM10R de 2011 duplica la medición de PM10 (con factor de corrección)
 				    #"Quitar PM10R duplicado 2011" = Table.SelectRows(Tipos,
-				        each not ([Contaminante] = "PM10R" and Date.Year([Fecha]) = 2011))
+				        each not ([Contaminante] = "PM10R" and Date.Year([Fecha]) = 2011)),
+				
+				    // Hora oficial peninsular, solo para el perfil horario. Fecha y Hora van en UTC: +1 h en invierno y
+				    // +2 h entre la 01:00 UTC del último domingo de marzo y la del último domingo de octubre
+				    CambiosHora = List.Buffer(List.Transform({2011 .. 2050}, (anio) =>
+				        let
+				            Cambio = (mes) =>
+				                Duration.Days(Date.StartOfWeek(#date(anio, mes, 31), Day.Sunday) - #date(2011, 1, 1)) * 24 + 1
+				        in
+				            [Desde = Cambio(3), Hasta = Cambio(10)])),
+				    #"Hora oficial" = Table.AddColumn(#"Quitar PM10R duplicado 2011", "HoraOficial", each
+				        let
+				            DelAnio = CambiosHora{Date.Year([Fecha]) - 2011},
+				            Indice = Duration.Days([Fecha] - #date(2011, 1, 1)) * 24 + [Hora],
+				            Desfase = if Indice >= DelAnio[Desde] and Indice < DelAnio[Hasta] then 2 else 1
+				        in
+				            Number.Mod([Hora] + Desfase, 24), Int64.Type)
 				in
-				    #"Quitar PM10R duplicado 2011"
+				    #"Hora oficial"
 
 	annotation PBI_NavigationStepName = Navegación
 

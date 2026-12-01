@@ -179,7 +179,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 7c08a349-99f4-4ad2-889b-4745636fcfb8
 
-	/// Pares estación × año completo con cobertura ≥ 90 % y media del año natural sobre el umbral anual (ignora filtros de mes, día y hora). BLANK sin un único contaminante y norma, sin umbral o sin pares evaluables.
+	/// Pares estación × año completo con cobertura ≥ 90 % y media del año natural sobre el umbral anual (ignora filtros de mes, día y hora). La media se redondea una vez, antes de comparar, a los decimales del valor legislado (Decisión 2011/850/UE, anexo I.A.2). BLANK sin un único contaminante y norma, sin umbral o sin pares evaluables.
 	measure 'Estaciones-año sobre umbral anual' =
 			
 			VAR ParesAnioCompleto =
@@ -209,10 +209,11 @@ table _Medidas
 			                REMOVEFILTERS ( DimHora )
 			            )
 			        VAR Umbral = [Umbral anual]
+			        VAR Decimales = IF ( Umbral = INT ( Umbral ), 0, 1 )
 			        RETURN
 			            NOT ISBLANK ( Media )
 			                && NOT ISBLANK ( Umbral )
-			                && Media > Umbral
+			                && ROUND ( ROUND ( Media, 9 ), Decimales ) > Umbral
 			    )
 			VAR TieneSentido =
 			    HASONEVALUE ( DimContaminante[Contaminante] )
@@ -231,7 +232,7 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 5c387c4f-f98d-4578-87c8-4421686d142e
 
-	/// Horas-estación con valor sobre el umbral horario, incluidos años incompletos. BLANK sin un único contaminante y norma, si no hay umbral horario aplicable (p. ej., O3 u OMS) o si no hay datos.
+	/// Horas-estación con valor sobre el umbral horario, incluidos años incompletos; cada valor se redondea una vez, antes de comparar, a los decimales del valor legislado. BLANK sin un único contaminante y norma, si no hay umbral horario aplicable (p. ej., O3 u OMS) o si no hay datos.
 	measure 'Horas sobre umbral horario' =
 			
 			VAR Horas =
@@ -241,12 +242,13 @@ table _Medidas
 			            VALUES ( DimFecha[Año] )
 			        ),
 			        VAR Umbral = [Umbral horario]
+			        VAR Decimales = IF ( Umbral = INT ( Umbral ), 0, 1 )
 			        RETURN
 			            IF (
 			                NOT ISBLANK ( Umbral ),
 			                CALCULATE (
 			                    COUNTROWS ( FactMedicion ),
-			                    FactMedicion[Valor] > Umbral
+			                    ROUND ( ROUND ( FactMedicion[Valor], 9 ), Decimales ) > Umbral
 			                )
 			            )
 			    )
@@ -302,13 +304,14 @@ table _Medidas
 		displayFolder: 2. Umbrales
 		lineageTag: 4df816cd-7af0-489f-a904-afd182e6ca48
 
-	/// Días-estación con al menos 18 horas de dato y media sobre el umbral diario (no usar con filtro de hora: daría 0). BLANK sin un único contaminante y norma, sin umbral diario aplicable o sin datos.
+	/// Días-estación con al menos 18 horas de dato y media sobre el umbral diario; la media se redondea una vez, antes de comparar, a los decimales del valor legislado. Días en UTC. No usar con filtro de hora: daría 0. BLANK sin un único contaminante y norma, sin umbral diario aplicable o sin datos.
 	measure 'Días sobre umbral diario' =
 			
 			VAR Dias =
 			    SUMX (
 			        VALUES ( DimFecha[Año] ),
 			        VAR Umbral = [Umbral diario]
+			        VAR Decimales = IF ( Umbral = INT ( Umbral ), 0, 1 )
 			        RETURN
 			            IF (
 			                NOT ISBLANK ( Umbral ),
@@ -318,7 +321,7 @@ table _Medidas
 			                            SUMMARIZE ( FactMedicion, DimEstacion[Estacion], DimFecha[Fecha] )
 			                        ),
 			                        [Mediciones] >= 18
-			                            && [Concentración media] > Umbral
+			                            && ROUND ( ROUND ( [Concentración media], 9 ), Decimales ) > Umbral
 			                    )
 			                )
 			            )
@@ -589,6 +592,262 @@ table _Medidas
 		isHidden
 		displayFolder: 3. Cumplimiento
 		lineageTag: b9445e67-435f-42c0-a1b4-e76c2e2f6430
+
+	/// Umbral de la máxima diaria de las medias móviles de 8 h para la norma elegida (límite, objetivo o guía). BLANK sin un único contaminante y norma o si la norma no lo fija.
+	measure 'Umbral 8 h' =
+			
+			VAR AnioIni = MIN ( DimFecha[Año] )
+			VAR AnioFin = MAX ( DimFecha[Año] )
+			VAR Candidatos =
+			    ADDCOLUMNS (
+			        FILTER (
+			            Umbrales,
+			            Umbrales[Indicador] = "Máx. diario media móvil 8 h"
+			                && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			                && ( ISBLANK ( Umbrales[AñoDesde] ) || Umbrales[AñoDesde] <= AnioIni )
+			                && ( ISBLANK ( Umbrales[AñoHasta] ) || Umbrales[AñoHasta] >= AnioFin )
+			        ),
+			        "@Prioridad", SWITCH ( Umbrales[TipoValor], "Valor límite", 1, "Valor objetivo", 2, "Guía", 3 )
+			    )
+			VAR MejorPrioridad = MINX ( Candidatos, [@Prioridad] )
+			VAR Elegidos = FILTER ( Candidatos, [@Prioridad] = MejorPrioridad )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( Umbrales[Norma] )
+			            && COUNTROWS ( Elegidos ) = 1,
+			        MAXX ( Elegidos, Umbrales[Valor] )
+			    )
+		formatString: 0
+		displayFolder: 2. Umbrales
+		lineageTag: 63f1abfa-ea53-46aa-b311-7d1ecb2c28db
+
+	/// Días al año que la norma permite superar el umbral octohorario (O3: promedio de 3 años; CO: 0). BLANK sin un único contaminante y norma o si la norma no fija un número (OMS).
+	measure 'Superaciones permitidas 8 h' =
+			
+			VAR AnioIni = MIN ( DimFecha[Año] )
+			VAR AnioFin = MAX ( DimFecha[Año] )
+			VAR Candidatos =
+			    ADDCOLUMNS (
+			        FILTER (
+			            Umbrales,
+			            Umbrales[Indicador] = "Máx. diario media móvil 8 h"
+			                && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			                && ( ISBLANK ( Umbrales[AñoDesde] ) || Umbrales[AñoDesde] <= AnioIni )
+			                && ( ISBLANK ( Umbrales[AñoHasta] ) || Umbrales[AñoHasta] >= AnioFin )
+			        ),
+			        "@Prioridad", SWITCH ( Umbrales[TipoValor], "Valor límite", 1, "Valor objetivo", 2, "Guía", 3 )
+			    )
+			VAR MejorPrioridad = MINX ( Candidatos, [@Prioridad] )
+			VAR Elegidos = FILTER ( Candidatos, [@Prioridad] = MejorPrioridad )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimContaminante[Contaminante] )
+			            && HASONEVALUE ( Umbrales[Norma] )
+			            && COUNTROWS ( Elegidos ) = 1,
+			        MAXX ( Elegidos, Umbrales[SuperacionesMax] )
+			    )
+		formatString: 0
+		displayFolder: 2. Umbrales
+		lineageTag: 261276a6-2c0b-4618-9204-3a291cefcae4
+
+	/// Máximo, entre los días válidos (18 medias o más), de la máxima diaria de las medias móviles de 8 h (O3 en µg/m³, CO en mg/m³; Hora de Europa Central; sin redondear). BLANK sin un único contaminante o para contaminantes sin este indicador.
+	measure 'Máximo diario 8 h' =
+			
+			IF (
+			    HASONEVALUE ( DimContaminante[Contaminante] ),
+			    CALCULATE ( MAX ( FactMaximo8h[Max8h] ), KEEPFILTERS ( FactMaximo8h[Valido] = TRUE () ) )
+			)
+		formatString: #,0.0
+		displayFolder: 1. Base
+		lineageTag: 4af17431-38aa-4c0e-9402-72928166ab0d
+
+	/// Días-estación válidos con la máxima octohoraria sobre el umbral; la máxima se redondea una vez, antes de comparar, a los decimales del valor legislado. Incluye años incompletos. BLANK sin un único contaminante y norma, sin umbral octohorario o sin datos.
+	measure 'Días sobre umbral 8 h' =
+			
+			VAR Dias =
+			    SUMX (
+			        VALUES ( DimFecha[Año] ),
+			        VAR Umbral = [Umbral 8 h]
+			        VAR Decimales = IF ( Umbral = INT ( Umbral ), 0, 1 )
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( Umbral ),
+			                CALCULATE (
+			                    COUNTROWS ( FactMaximo8h ),
+			                    KEEPFILTERS ( FactMaximo8h[Valido] = TRUE () ),
+			                    KEEPFILTERS ( ROUND ( FactMaximo8h[Max8h], Decimales ) > Umbral )
+			                )
+			            )
+			    )
+			VAR TieneSentido =
+			    HASONEVALUE ( DimContaminante[Contaminante] )
+			        && HASONEVALUE ( Umbrales[Norma] )
+			        && NOT ISEMPTY (
+			            FILTER (
+			                Umbrales,
+			                Umbrales[Indicador] = "Máx. diario media móvil 8 h"
+			                    && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			            )
+			        )
+			        && NOT ISEMPTY ( CALCULATETABLE ( FactMaximo8h, KEEPFILTERS ( FactMaximo8h[Valido] = TRUE () ) ) )
+			RETURN
+			    IF ( TieneSentido, COALESCE ( Dias, 0 ) )
+		formatString: #,0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 179f1990-df78-4876-9006-4bf82bf59d1e
+
+	/// Años válidos (0 a 3) que entran en el promedio del trienio que termina en el año del contexto, según la regla de la norma elegida (RD 102/2011 o UE 2030). Requiere una estación, O3, un año completo desde 2013 y algún día válido ese año; si no, BLANK.
+	measure 'Años válidos en el trienio (O3)' =
+			
+			VAR AnioFin = SELECTEDVALUE ( DimFecha[Año] )
+			VAR EsUE = SELECTEDVALUE ( Umbrales[Norma] ) = "UE 2030"
+			VAR Aplica =
+			    HASONEVALUE ( DimEstacion[Estacion] )
+			        && SELECTEDVALUE ( DimContaminante[Contaminante] ) = "O3"
+			        && NOT ISBLANK ( [Superaciones permitidas 8 h] )
+			        && AnioFin >= 2013
+			        && CALCULATE (
+			            SELECTEDVALUE ( DimFecha[AñoCompleto] ),
+			            REMOVEFILTERS ( DimFecha ),
+			            DimFecha[Año] = AnioFin
+			        )
+			        && NOT ISEMPTY (
+			            CALCULATETABLE (
+			                FactMaximo8h,
+			                REMOVEFILTERS ( DimFecha ),
+			                DimFecha[Año] = AnioFin,
+			                FactMaximo8h[Valido] = TRUE ()
+			            )
+			        )
+			RETURN
+			    IF (
+			        Aplica,
+			        COUNTROWS (
+			            FILTER (
+			                { AnioFin - 2, AnioFin - 1, AnioFin },
+			                VAR Anio = [Value]
+			                RETURN
+			                    NOT ISEMPTY (
+			                        CALCULATETABLE (
+			                            FactMaximo8h,
+			                            REMOVEFILTERS ( DimFecha ),
+			                            DimFecha[Año] = Anio,
+			                            FILTER (
+			                                ALL ( FactMaximo8h[AnioValidoRD], FactMaximo8h[AnioValidoUE] ),
+			                                IF ( EsUE, FactMaximo8h[AnioValidoUE], FactMaximo8h[AnioValidoRD] )
+			                            )
+			                        )
+			                    )
+			            )
+			        ) + 0
+			    )
+		formatString: 0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 106149d0-33ea-4e93-8ea2-912cdae8ac55
+
+	/// Promedio, entre los años válidos del trienio, de los días con la máxima octohoraria de O3 sobre 120 µg/m³ (redondeada a entero). Se muestra sin redondear; para compararla con los días permitidos se redondea a entero. BLANK sin años válidos o cuando no aplica.
+	measure 'Superaciones O3, media trienal' =
+			
+			VAR ValidosN = [Años válidos en el trienio (O3)]
+			VAR AnioFin = SELECTEDVALUE ( DimFecha[Año] )
+			VAR EsUE = SELECTEDVALUE ( Umbrales[Norma] ) = "UE 2030"
+			VAR Umbral = [Umbral 8 h]
+			VAR Decimales = IF ( Umbral = INT ( Umbral ), 0, 1 )
+			RETURN
+			    IF (
+			        ValidosN > 0,
+			        DIVIDE (
+			            CALCULATE (
+			                COUNTROWS ( FactMaximo8h ),
+			                REMOVEFILTERS ( DimFecha ),
+			                DimFecha[Año] >= AnioFin - 2 && DimFecha[Año] <= AnioFin,
+			                FILTER (
+			                    ALL ( FactMaximo8h[AnioValidoRD], FactMaximo8h[AnioValidoUE] ),
+			                    IF ( EsUE, FactMaximo8h[AnioValidoUE], FactMaximo8h[AnioValidoRD] )
+			                ),
+			                FactMaximo8h[Valido] = TRUE (),
+			                ROUND ( FactMaximo8h[Max8h], Decimales ) > Umbral
+			            ) + 0,
+			            ValidosN
+			        )
+			    )
+		formatString: 0.0
+		displayFolder: 3. Cumplimiento
+		lineageTag: a9792700-cf73-4aa3-93e7-749d8675ae83
+
+	/// Pares estación × trienio (año final completo, desde 2013) cuya media de superaciones, redondeada a entero, supera los días permitidos. BLANK sin O3 y una norma con días permitidos, o sin pares con algún año válido.
+	measure 'Estaciones-trienio que superan el valor objetivo (O3)' =
+			
+			VAR Pares =
+			    CROSSJOIN (
+			        VALUES ( DimEstacion[Estacion] ),
+			        CALCULATETABLE ( VALUES ( DimFecha[Año] ), KEEPFILTERS ( DimFecha[AñoCompleto] = TRUE () ) )
+			    )
+			VAR Evaluables = FILTER ( Pares, [Años válidos en el trienio (O3)] > 0 )
+			VAR Superan =
+			    FILTER (
+			        Evaluables,
+			        ROUND ( ROUND ( [Superaciones O3, media trienal], 9 ), 0 ) > [Superaciones permitidas 8 h]
+			    )
+			RETURN
+			    IF ( NOT ISEMPTY ( Evaluables ), COALESCE ( COUNTROWS ( Superan ), 0 ) )
+		formatString: 0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 7d801cde-f1dd-4cf1-9eec-47d8caf38610
+
+	/// Pares estación × trienio con datos en el año final pero ningún año válido: datos insuficientes para el valor objetivo de O3. BLANK sin O3 y una norma con días permitidos, o sin pares.
+	measure 'Estaciones-trienio sin año válido (O3)' =
+			
+			VAR Pares =
+			    CROSSJOIN (
+			        VALUES ( DimEstacion[Estacion] ),
+			        CALCULATETABLE ( VALUES ( DimFecha[Año] ), KEEPFILTERS ( DimFecha[AñoCompleto] = TRUE () ) )
+			    )
+			VAR ConDato = FILTER ( Pares, NOT ISBLANK ( [Años válidos en el trienio (O3)] ) )
+			VAR SinAnio = FILTER ( ConDato, [Años válidos en el trienio (O3)] = 0 )
+			RETURN
+			    IF ( NOT ISEMPTY ( ConDato ), COALESCE ( COUNTROWS ( SinAnio ), 0 ) )
+		formatString: 0
+		displayFolder: 3. Cumplimiento
+		lineageTag: e931bb44-58fa-4ecd-9111-db261b25906b
+
+	/// Pares estación × año completo con algún día válido de CO sobre el límite octohorario (0 superaciones permitidas). Una superación observada cuenta aunque el año tenga pocos datos; un 0 requiere algún par con el 90 % de las horas. BLANK sin CO y una norma con límite.
+	measure 'Estaciones-año sobre límite 8 h (CO)' =
+			
+			VAR Pares =
+			    CROSSJOIN (
+			        VALUES ( DimEstacion[Estacion] ),
+			        CALCULATETABLE ( VALUES ( DimFecha[Año] ), KEEPFILTERS ( DimFecha[AñoCompleto] = TRUE () ) )
+			    )
+			VAR ConDato =
+			    FILTER (
+			        Pares,
+			        NOT ISEMPTY (
+			            CALCULATETABLE ( FactMaximo8h, ALLEXCEPT ( DimFecha, DimFecha[Año] ), FactMaximo8h[Valido] = TRUE () )
+			        )
+			    )
+			VAR Superan =
+			    FILTER (
+			        ConDato,
+			        CALCULATE ( [Días sobre umbral 8 h], ALLEXCEPT ( DimFecha, DimFecha[Año] ) ) > [Superaciones permitidas 8 h]
+			    )
+			VAR Evaluables =
+			    FILTER (
+			        ConDato,
+			        NOT ISEMPTY (
+			            CALCULATETABLE ( FactMaximo8h, ALLEXCEPT ( DimFecha, DimFecha[Año] ), FactMaximo8h[AnioValidoRD] = TRUE () )
+			        )
+			    )
+			VAR TieneSentido =
+			    SELECTEDVALUE ( DimContaminante[Contaminante] ) = "CO"
+			        && NOT ISBLANK ( [Superaciones permitidas 8 h] )
+			        && ( NOT ISEMPTY ( Evaluables ) || NOT ISEMPTY ( Superan ) )
+			RETURN
+			    IF ( TieneSentido, COALESCE ( COUNTROWS ( Superan ), 0 ) )
+		formatString: 0
+		displayFolder: 3. Cumplimiento
+		lineageTag: 54d11195-1b87-43f8-ae5d-662f877d331f
 
 	column Columna1
 		dataType: string

@@ -103,7 +103,7 @@ table Umbrales
 				            {"O3",      "RD 102/2011", "Umbral de alerta",      "Media horaria",               240,  null, null, null, ""},
 				            {"SO2",     "RD 102/2011", "Valor límite",          "Media horaria",               350,  24,   null, null, "Superaciones en horas/año"},
 				            {"SO2",     "RD 102/2011", "Valor límite",          "Media diaria",                125,  3,    null, null, "Superaciones en días/año"},
-				            {"CO",      "RD 102/2011", "Valor límite",          "Máx. diario media móvil 8 h", 10,   null, null, null, "mg/m³"},
+				            {"CO",      "RD 102/2011", "Valor límite",          "Máx. diario media móvil 8 h", 10,   0,    null, null, "mg/m³; sin superaciones permitidas (anexo I.G y art. 2.37)"},
 				            {"BENCENO", "RD 102/2011", "Valor límite",          "Media anual",                 5,    null, null, null, ""},
 				
 				            // Directiva (UE) 2024/2881: límites para 2030 (referencia a futuro)
@@ -118,7 +118,7 @@ table Umbrales
 				            {"SO2",     "UE 2030", "Valor límite",   "Media horaria",               350, 3,    null, null, "Superaciones en horas/año"},
 				            {"SO2",     "UE 2030", "Valor límite",   "Media diaria",                50,  18,   null, null, "Superaciones en días/año"},
 				            {"SO2",     "UE 2030", "Valor límite",   "Media anual",                 20,  null, null, null, ""},
-				            {"CO",      "UE 2030", "Valor límite",   "Máx. diario media móvil 8 h", 10,  null, null, null, "mg/m³"},
+				            {"CO",      "UE 2030", "Valor límite",   "Máx. diario media móvil 8 h", 10,  0,    null, null, "mg/m³; sin superaciones permitidas (anexo I, sección 1)"},
 				            {"CO",      "UE 2030", "Valor límite",   "Media diaria",                4,   18,   null, null, "mg/m³; superaciones en días/año"},
 				            {"BENCENO", "UE 2030", "Valor límite",   "Media anual",                 3.4, null, null, null, ""},
 				

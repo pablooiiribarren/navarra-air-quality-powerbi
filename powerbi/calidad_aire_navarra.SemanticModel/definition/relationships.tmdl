@@ -2,10 +2,6 @@ relationship 71cbfe40-cdbf-7902-1ab1-660e886d4a46
 	fromColumn: FactMedicion.Fecha
 	toColumn: DimFecha.Fecha
 
-relationship 0605ddd5-fa8a-9eb1-d5c6-e282869fa758
-	fromColumn: FactMedicion.Hora
-	toColumn: DimHora.Hora
-
 relationship 85cabd9b-1e80-1c2b-e684-962950ca4e9d
 	fromColumn: FactMedicion.Contaminante
 	toColumn: DimContaminante.Contaminante
@@ -17,4 +13,20 @@ relationship 320f4214-8d49-a58d-6705-58dfa1df0ff2
 relationship ac444390-ee96-ca3a-40a8-c2a036d5ab95
 	fromColumn: FactMedicion.Estacion
 	toColumn: DimEstacion.Estacion
+
+relationship FactMaximo8h_Fecha
+	fromColumn: FactMaximo8h.Fecha
+	toColumn: DimFecha.Fecha
+
+relationship FactMaximo8h_Contaminante
+	fromColumn: FactMaximo8h.Contaminante
+	toColumn: DimContaminante.Contaminante
+
+relationship FactMaximo8h_Estacion
+	fromColumn: FactMaximo8h.Estacion
+	toColumn: DimEstacion.Estacion
+
+relationship FactMedicion_HoraOficial
+	fromColumn: FactMedicion.HoraOficial
+	toColumn: DimHora.Hora
 

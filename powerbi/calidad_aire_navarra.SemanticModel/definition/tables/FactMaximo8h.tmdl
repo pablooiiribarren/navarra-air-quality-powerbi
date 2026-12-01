@@ -1,0 +1,163 @@
+/// Máximo diario de las medias móviles de 8 h de O3 (µg/m³) y CO (mg/m³) por estación y día, en Hora de Europa Central (los datos vienen en UTC). Media válida con 6 horas o más; máximo válido con 18 medias o más; valores sin redondear. Incluye la validez del año según el RD 102/2011 y la Directiva (UE) 2024/2881. Tabla calculada a partir de FactMedicion.
+table FactMaximo8h
+	lineageTag: 10893f59-7f18-4ca1-8ef8-8157ec35d82e
+
+	column Estacion
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estacion]
+
+	column Fecha
+		isHidden
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fecha]
+
+	column Contaminante
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Contaminante]
+
+	column Max8h
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Max8h]
+
+	column Medias
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Medias]
+
+	column Valido
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Valido]
+
+	column Horas
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Horas]
+
+	column Horas8a20
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Horas8a20]
+
+	column AnioValidoRD
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AnioValidoRD]
+
+	column AnioValidoUE
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AnioValidoUE]
+
+	partition FactMaximo8h = calculated
+		mode: import
+		source =
+				// Indicadores de 8 h: RD 102/2011, anexo I (G, H y J); Directiva (UE) 2024/2881, anexos I y V
+				// FactMedicion va en UTC; H = horas desde el 01/01/2011 00:00 en Hora de Europa Central (UTC + 1)
+				VAR Inicio = DATE ( 2011, 1, 1 )
+				VAR Base =
+				    SELECTCOLUMNS (
+				        CALCULATETABLE ( FactMedicion, FactMedicion[Contaminante] IN { "O3", "CO" } ),
+				        "E", FactMedicion[Estacion],
+				        "C", FactMedicion[Contaminante],
+				        "H", INT ( FactMedicion[Fecha] - Inicio ) * 24 + FactMedicion[Hora] + 1,
+				        "V", FactMedicion[Valor]
+				    )
+				// Medias de 8 h: cada hora participa en la media que termina en ella y en las 7 siguientes
+				VAR Expandido =
+				    UNION (
+				        SELECTCOLUMNS ( Base, "E", [E], "C", [C], "F", [H], "V", [V] ),
+				        SELECTCOLUMNS ( Base, "E", [E], "C", [C], "F", [H] + 1, "V", [V] ),
+				        SELECTCOLUMNS ( Base, "E", [E], "C", [C], "F", [H] + 2, "V", [V] ),
+				        SELECTCOLUMNS ( Base, "E", [E], "C", [C], "F", [H] + 3, "V", [V] ),
+				        SELECTCOLUMNS ( Base, "E", [E], "C", [C], "F", [H] + 4, "V", [V] ),
+				        SELECTCOLUMNS ( Base, "E", [E], "C", [C], "F", [H] + 5, "V", [V] ),
+				        SELECTCOLUMNS ( Base, "E", [E], "C", [C], "F", [H] + 6, "V", [V] ),
+				        SELECTCOLUMNS ( Base, "E", [E], "C", [C], "F", [H] + 7, "V", [V] )
+				    )
+				VAR Medias =
+				    GROUPBY ( Expandido, [E], [C], [F], "N", SUMX ( CURRENTGROUP (), 1 ), "S", SUMX ( CURRENTGROUP (), [V] ) )
+				// cada media válida se atribuye al día en que termina
+				VAR Validas =
+				    SELECTCOLUMNS ( FILTER ( Medias, [N] >= 6 ), "E", [E], "C", [C], "D", QUOTIENT ( [F], 24 ), "M", DIVIDE ( [S], [N] ) )
+				VAR Maximos =
+				    GROUPBY ( Validas, [E], [C], [D], "Mx", MAXX ( CURRENTGROUP (), [M] ), "Me", SUMX ( CURRENTGROUP (), 1 ) )
+				// horas con dato por día (las de 8:00 a 20:00 solo intervienen en el año válido de O3)
+				VAR PorHora =
+				    SELECTCOLUMNS ( Base, "E", [E], "C", [C], "D", QUOTIENT ( [H], 24 ),
+				        "T", IF ( MOD ( [H], 24 ) >= 8 && MOD ( [H], 24 ) <= 19, 1, 0 ) )
+				VAR Conteo =
+				    GROUPBY ( PorHora, [E], [C], [D], "Ho", SUMX ( CURRENTGROUP (), 1 ), "Hd", SUMX ( CURRENTGROUP (), [T] ) )
+				// un día puede tener horas sin medias, o medias que terminan en él sin horas propias
+				VAR Unidas =
+				    UNION (
+				        SELECTCOLUMNS ( Maximos, "E", [E], "C", [C], "D", [D], "Mx", [Mx], "Me", [Me], "Ho", 0, "Hd", 0 ),
+				        SELECTCOLUMNS ( Conteo, "E", [E], "C", [C], "D", [D], "Mx", BLANK (), "Me", 0, "Ho", [Ho], "Hd", [Hd] )
+				    )
+				VAR Dias =
+				    GROUPBY ( Unidas, [E], [C], [D],
+				        "Max8h", MAXX ( CURRENTGROUP (), [Mx] ),
+				        "Medias", SUMX ( CURRENTGROUP (), [Me] ),
+				        "Horas", SUMX ( CURRENTGROUP (), [Ho] ),
+				        "Horas8a20", SUMX ( CURRENTGROUP (), [Hd] ) )
+				VAR DiasAnio =
+				    SELECTCOLUMNS ( Dias, "E", [E] & "", "C", [C] & "", "D", [D] + 0,
+				        "Y", YEAR ( Inicio + [D] ) + 0, "Mo", MONTH ( Inicio + [D] ) + 0,
+				        "Max8h", [Max8h], "Medias", [Medias], "Horas", [Horas], "Horas8a20", [Horas8a20] )
+				VAR Meses =
+				    GROUPBY ( DiasAnio, [E], [C], [Y], [Mo],
+				        "NV", SUMX ( CURRENTGROUP (), IF ( [Medias] >= 18, 1, 0 ) ),
+				        "SH8", SUMX ( CURRENTGROUP (), [Horas8a20] ),
+				        "SH", SUMX ( CURRENTGROUP (), [Horas] ) )
+				// RD: meses de abril a septiembre con 27 máximos válidos o más y el 90 % de las horas de 8:00 a 20:00
+				VAR Marcado =
+				    SELECTCOLUMNS ( Meses, "E", [E], "C", [C], "Y", [Y],
+				        "Bueno",
+				            IF ( [Mo] >= 4 && [Mo] <= 9 && [NV] >= 27
+				                    && 10 * [SH8] >= 9 * DAY ( EOMONTH ( DATE ( [Y], [Mo], 1 ), 0 ) ) * 12, 1, 0 ),
+				        "T", [SH],
+				        "TV", IF ( [Mo] >= 4 && [Mo] <= 9, [SH], 0 ) )
+				VAR Anual =
+				    GROUPBY ( Marcado, [E], [C], [Y],
+				        "MB", SUMX ( CURRENTGROUP (), [Bueno] ),
+				        "Tot", SUMX ( CURRENTGROUP (), [T] ),
+				        "Ver", SUMX ( CURRENTGROUP (), [TV] ) )
+				// Año válido. O3 UE: 85 % de las horas en el año, en abril-septiembre y en octubre-marzo. CO: 90 % del año
+				VAR Marcas =
+				    SELECTCOLUMNS (
+				        ADDCOLUMNS ( Anual, "HY", INT ( DATE ( [Y], 12, 31 ) - DATE ( [Y], 1, 1 ) + 1 ) * 24 ),
+				        "E", [E] & "", "C", [C] & "", "Y", [Y] + 0,
+				        "RD", IF ( [C] = "O3", [MB] >= 5, 10 * [Tot] >= 9 * [HY] ),
+				        "UE", IF ( [C] = "O3",
+				                100 * [Tot] >= 85 * [HY] && 100 * [Ver] >= 85 * 183 * 24 && 100 * ( [Tot] - [Ver] ) >= 85 * ( [HY] - 183 * 24 ),
+				                10 * [Tot] >= 9 * [HY] )
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        NATURALINNERJOIN ( DiasAnio, Marcas ),
+				        "Estacion", [E],
+				        "Fecha", Inicio + [D],
+				        "Contaminante", [C],
+				        "Max8h", IF ( NOT ISBLANK ( [Max8h] ), ROUND ( [Max8h], 6 ) ),
+				        "Medias", [Medias],
+				        "Valido", [Medias] >= 18,
+				        "Horas", [Horas],
+				        "Horas8a20", [Horas8a20],
+				        "AnioValidoRD", [RD],
+				        "AnioValidoUE", [UE]
+				    )
+
