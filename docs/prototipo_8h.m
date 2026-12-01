@@ -1,8 +1,8 @@
 // PROTOTIPO (01/12) - no forma parte del modelo.
 // Maximo diario de las medias moviles de 8 h de O3 y CO, para una estacion.
 // RD 102/2011, anexo I, apartados G, H y J. Variante probada con tabla temporal y borrada despues.
-// El paso EnHEC convierte hora local (supuesto) a Hora de Europa Central; para usar la hora del
-// fichero, quitarlo y poner ConVentanas sobre Base. Ver docs/estado_proyecto.md, seccion 14.
+// SUPERADO: el paso EnHEC supone que el CSV va en hora local y es erroneo (los CSV van en UTC).
+// La consulta vigente es la del modelo. Ver docs/estado_proyecto.md, seccion 14.
 let
     EstacionPrototipo = "iturrama",
     Codigos = Table.SelectRows(AliasEstacion, each [Estacion] = EstacionPrototipo)[CodigoFichero],

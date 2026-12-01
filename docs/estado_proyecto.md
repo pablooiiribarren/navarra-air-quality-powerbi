@@ -299,15 +299,38 @@ RD 102/2011, texto consolidado del BOE, **BOE-A-2011-1645**, "Última modificaci
 ### Decisiones del 01/12
 Trienios según la nota (2): sin serie completa y consecutiva basta un año válido; promediar los válidos y mostrar cuántos entran. CO: 0 superaciones. OMS: solo días, sin evaluar incumplimiento.
 
-### Interpretaciones pendientes de confirmar
-1. Año válido de O3 = al menos 5 de los 6 meses estivales que cumplan **los dos** criterios mensuales (el texto da las filas por separado).
-2. 27 valores diarios también en los meses de 31 días (el 90 % serían 27,9; se sigue el literal).
-3. En un año válido se cuentan los días de todo el año; media del trienio comparada con 25 sin redondear (el texto no dice cómo redondear).
-4. Trienios que terminan en 2011 y 2012: los datos empiezan en 2011.
-5. Base horaria. Los CSV parecen ir en **hora local**: en los cambios de marzo de 2011–2026 hay 23 horas con dato en lo habitual (en 2012, un fichero con 24) y en octubre 24 etiquetas, sin la hora repetida. No confirmado por el publicador. El apartado H exige HEC para O3; el apartado G no dice nada para CO.
-6. Reglas de agregación de la Directiva 2024/2881 (UE 2030): no leídas.
+### Interpretaciones aprobadas el 01/12
+1. Año válido de O3 (RD) = al menos 5 de los 6 meses de abril a septiembre que cumplan **los dos** criterios mensuales.
+2. 27 máximos diarios válidos por mes también en los meses de 31 días (literal del apartado J).
+3. En un año válido se cuentan los días de todo el año; la media del trienio se compara con las superaciones permitidas sin redondear.
+4. Trienios desde el que termina en 2013 (límite de nuestros datos, no de la norma). Para las estaciones que empiezan más tarde se aplica la nota (2): basta un año válido, y se muestra cuántos entran.
+5. O3 en Hora de Europa Central; CO con la hora del fichero. Antes de aplicarlo, comprobar el cambio de hora y leer la Directiva (UE) 2024/2881.
+
+### Base horaria de los CSV (comprobada el 01/12) — **son UTC, no hora local**
+- **Fuente oficial:** Gobierno de Navarra, «Cómo interpretar los datos sobre calidad del aire», apartado «Horario solar», https://www.navarra.es/es/calidaddelaire/estaciones/ayuda-de-interpretacion (consultado el 01/12; sha256 del HTML descargado `984e6fd210a242b473c044131ad2b1edee27dd302716d7c54b406170db3666f7`): «Los datos de las estaciones de control de calidad del aire se muestran en horario solar: Una hora menos que la hora oficial en horario de invierno […]. Dos horas menos que la hora oficial en horario de verano […].» → **hora del fichero = UTC; HEC = hora del fichero + 1, todo el año.**
+- La frase se refiere a los datos de las estaciones; los metadatos de los conjuntos anuales y los CSV no declaran la base horaria. Que valga para ellos se apoya además en el análisis siguiente.
+- **Contraste con los datos:** perfil laborable de NO2 (estaciones urbanas), por año 2011–2026: el pico matinal cae en la hora de inicio 07 en invierno y 06 en verano en **los 16 años** (= 08:00–09:00 de hora oficial en ambas temporadas si es UTC). En hora oficial no habría desfase entre temporadas. En las tres semanas a cada lado del cambio, el perfil se desplaza −1 h en marzo en 13 de 16 años y +1 h en octubre en 13 de 15. El contraste demuestra que la base es fija; el valor del desfase (UTC) se apoya en la fuente oficial.
+- **Domingo de octubre** (139 ficheros-día, 2011–2025): 24 filas y 24 etiquetas distintas en todos; **ninguna hora repetida, 0 claves en conflicto, 0 duplicadas**. `FactMedicion` conserva las 24 horas (875–879 filas por hora entre las 00 y las 05).
+- **Domingo de marzo** (151 ficheros-día): 123 traen la etiqueta `3:00` dos veces y ninguna `2:00` (120 con la 1.ª fila con datos y la 2.ª vacía; 3 con las dos vacías); 28, de 2011–2013, traen 24 etiquetas (26 con datos en `2:00` y `3:00` vacía; Funes 2012 con datos en ambas; 1 con ambas vacías). 0 claves en conflicto: la fila vacía se elimina como vacío. Falta una hora por estación en cada cambio de marzo y en 2014–2026 esa hora aparece como 02:00 donde por posición sería 01:00. No se corrige.
+- **`FactMedicion` en los dos días:** 42.963 claves esperadas desde los CSV = 42.963 en el modelo (0 faltan, 0 sobran).
+- **Corrección:** lo registrado antes («los CSV parecen ir en hora local») era erróneo, y la conversión del prototipo (restar 1 h en verano) también.
+- **Consecuencias fuera de los indicadores de 8 h:** las horas del modelo (`DimHora`, perfiles de la página 3, la hora del SO2 de 464) y los días de las medias diarias son UTC.
+
+### Directiva (UE) 2024/2881 — reglas de O3 y CO (norma «UE 2030»)
+Fuente: DO L de 20/11/2024, versión en español, ELI http://data.europa.eu/eli/dir/2024/2881/oj, PDF de la Oficina de Publicaciones (sha256 `1570987f0588fdf46ccb4ecb6ba16f739b9b8a062bf40613815f3886b06b74c1`, 70 páginas).
+- **Art. 4.31 y 4.32:** valor límite «[…] no superarse una vez alcanzado»; valor objetivo «[…] debe alcanzarse, en la medida de lo posible, en un período determinado».
+- **Anexo I, sección 1, cuadro 1 (límites a 1/1/2030):** CO, máxima diaria de las medias octohorarias, 10 mg/m³, sin superaciones permitidas → **0**; CO 1 día, 4 mg/m³, no más de 18 veces por año civil (ya en `Umbrales`). El cuadro 2 (a 11/12/2026) mantiene el octohorario de 10 mg/m³.
+- **Anexo I, sección 1, nota (1), y sección 2.B, nota (1):** asignación de cada media octohoraria al día en que concluye (igual que el RD).
+- **Anexo I, sección 2.B:** O3, 120 µg/m³, «no podrá superarse más de 18 días por año civil, promediados en un período de tres años»; nota (3): 25 días hasta el 1/1/2030. Nota (2): sin serie completa y consecutiva, para salud bastan «datos válidos para un año».
+- **Anexo I, sección 2.C:** objetivo a largo plazo (2050), 100 µg/m³, no más de 3 días. No se evalúa.
+- **Anexo V, B:** cobertura mínima de las mediciones fijas, 85 % (SO2, NO2, NOx, CO, O3, PM). Nota (1): en O3, en el año civil **y** en abril–septiembre **y** en octubre–marzo. No hay criterio mensual ni de 5 meses.
+- **Anexo V, C:** medias octohorarias, 6 horas; máxima diaria, 18 medias.
+- **Anexo V, D:** se evalúa aunque falte cobertura «siempre que los datos disponibles permitan una evaluación concluyente»; en valores objetivo y límites a corto plazo, una fracción de año sin datos suficientes «todavía podrá constituir un incumplimiento».
+- **Base horaria:** solo la AOT40 menciona la hora central europea; para el indicador de salud no se fija. Se usa la misma que en el RD.
+- **Art. 30 y 31:** transposición a más tardar el 11/12/2026; la Directiva 2008/50/CE queda derogada desde el 12/12/2026.
 
 ### Prototipo en Power Query — Iturrama (250.685 horas de O3 y CO)
+La variante «HEC» de esta tabla usaba la conversión errónea (ver arriba); los tiempos siguen siendo válidos.
 Tablas temporales creadas en el modelo abierto, refrescadas tres veces cada una (refresco de esa tabla) y borradas; **nada guardado**. Código: `docs/prototipo_8h.m`.
 
 | Variante | Tiempo (3 intentos) | Resultado frente a Python desde los CSV |
