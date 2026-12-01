@@ -15,7 +15,7 @@
 - **Estaciones (referencia):** dataset "Red de control de la calidad del aire" (Comunidad Foral de Navarra, CC BY 4.0), shapefile https://idena.navarra.es/descargas/POLUCI_Sym_CalidadAire.zip → descomprimido en `data\ref\estaciones\` → `script/estaciones_shp_a_csv.py` → `data\ref\estaciones.csv` (`;`, UTF-8). El .dbf está en Windows-1252 (sin .cpg). 11 estaciones activas; campos: FEATURE, CESTACION, CEIONET, ESTACION, ANA* (analizadores), URL, X25830, Y25830 (ETRS89 / UTM 30N), TIPO, AREAS, ZONA (= entorno: AGRICOLA, RESIDENCIAL/COMERCIAL…, **no** la zona de calidad del aire), DIRECCION, FECHAINI, BEGINLIFE.
 
 ## 2. Inventario de estaciones (FactMedicion + DimEstacion)
-> **Inventario completado el 01/12** con los 8 ficheros que faltaban (160 CSV, 8.607.945 filas). Red por año: 2011–2012 10 estaciones, 2013 10, 2014 9, 2015 10, 2016–2018 9, 2019–2022 10, 2023–2026 11. Ver la sección 16.
+> **Inventario completado el 01/12** con los 8 ficheros que faltaban (160 CSV, 8.607.945 filas). Red por año: 2011–2012 10 estaciones, 2013 10, 2014 9, 2015 10, 2016–2018 9, 2019–2022 10, 2023–2026 11. Ver la sección 16. Desde la serie única (sección 17) son 11 también en 2020 (PM10 de Plaza de la Cruz de enero a septiembre, de la AEMA) y 2016–2018 siguen en 9.
 
 | Estación | Nombre oficial | Tipo / Área | Desde | Hasta | Filas | Fuente clasificación |
 |---|---|---|---|---|---|---|
@@ -490,7 +490,7 @@ Por estación y año se usa la versión que coincida con la cifra oficial (PM10 
 ### Licencias (comprobadas el 01/12)
 - **AEMA**, https://www.eea.europa.eu/en/legal-notice: «EEA materials are published under the CC-BY license» (enlaza CC BY 4.0); reutilización libre «provided that the EEA is always acknowledged as the original source of the material and that the original meaning or message of the content is not distorted. Such acknowledgment must be included in each copy of the material.» Advierte de que datos concretos pueden tener otras condiciones; la ficha del servicio de descarga no cargó (tiempo agotado y 504). La política de datos de la AEMA fija por defecto ODC-By «unless indicated otherwise» (también exige atribución).
 - **Ministerio** (hojas de evaluación), https://www.miteco.gob.es/es/atencion-al-ciudadano/aviso-legal.html: reutilización sin autorización expresa «siempre que se cite la fuente de los documentos objeto de la reutilización», sin sugerir respaldo y conservando los metadatos de actualización. No nombra licencia.
-- **Atribución pendiente de añadir al informe y al README** (no se han tocado): «PM10 y PM2,5: en parte, Agencia Europea de Medio Ambiente (AEMA), Air Quality Download Service (series verificadas y AirBase), CC BY 4.0. Contraste: Ministerio para la Transición Ecológica y el Reto Demográfico, evaluación de la calidad del aire en España. Datos transformados por el autor; sin respaldo de estas instituciones.»
+- **Atribución** (añadida el 01/12 al pie del informe y al README): «PM10 y PM2,5: en parte, Agencia Europea de Medio Ambiente (AEMA), Air Quality Download Service (series verificadas y AirBase), CC BY 4.0. Contraste: Ministerio para la Transición Ecológica y el Reto Demográfico, evaluación de la calidad del aire en España. Datos transformados por el autor; sin respaldo de estas instituciones.»
 
 ### Contraste por estación y año (en Python; series en UTC)
 - Regla de coincidencia: media anual redondeada a los decimales del dato oficial = oficial y, en PM10, mismo número de días > 50. Si coinciden varias: PM10R del CSV, PM10 del CSV, AEMA.
@@ -632,6 +632,12 @@ El PBIR se regenera con el generador de la sesión (fuera del repositorio), que 
 - Capturas revisadas: las cuatro páginas con RD/NO2; páginas 1, 2 y 4 con OMS/PM10; páginas 2, 3 y 4 con UE 2030/PM10 (año 2013 en la 2).
 - Para capturar, la ventana de Desktop debe estar visible (minimizada, la captura sale en mosaico) y hay que esperar a que se dibujen las matrices (30–40 s).
 - **No verificado:** clics en segmentadores y visuales; combinaciones no capturadas.
+
+### README y correcciones (01/12)
+- README reescrito: respuesta corta, tablas, ozono y CO, cuatro capturas, fuentes (AEMA y Ministerio), modelo, decisiones, limitaciones y reproducción.
+- Cifras del README: 540 comparaciones entre medidas y el cálculo independiente (funciones de la segunda vía de `verify.py`), 0 diferencias; origen de partículas contrastado con `particulas_version.csv`; filas, medidas y red por año consultadas al modelo.
+- **Corrección:** 14 de los 15 pares de PM10 «Sin corregir» lo son por **no haber cifra oficial** con la que contrastar (solo Alsasua 2017 y los 3 de PM2.5 tienen cifra que ninguna versión reproduce). El texto de la página 1, el README y la descripción de `Estaciones-año sin corregir` lo recogen.
+- Capturas: recorte del lienzo de la captura de Desktop al tamaño de la página.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
