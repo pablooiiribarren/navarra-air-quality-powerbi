@@ -15,7 +15,7 @@
 - **Estaciones (referencia):** dataset "Red de control de la calidad del aire" (Comunidad Foral de Navarra, CC BY 4.0), shapefile https://idena.navarra.es/descargas/POLUCI_Sym_CalidadAire.zip → descomprimido en `data\ref\estaciones\` → `script/estaciones_shp_a_csv.py` → `data\ref\estaciones.csv` (`;`, UTF-8). El .dbf está en Windows-1252 (sin .cpg). 11 estaciones activas; campos: FEATURE, CESTACION, CEIONET, ESTACION, ANA* (analizadores), URL, X25830, Y25830 (ETRS89 / UTM 30N), TIPO, AREAS, ZONA (= entorno: AGRICOLA, RESIDENCIAL/COMERCIAL…, **no** la zona de calidad del aire), DIRECCION, FECHAINI, BEGINLIFE.
 
 ## 2. Inventario de estaciones (FactMedicion + DimEstacion)
-> **INCOMPLETO (descubierto el 01/12):** `download_data.py` no descargó 8 ficheros publicados porque su nombre no encaja con el patrón `<estación>_<año>.csv`: Sangüesa 2011, Olite 2012 y **Plaza de la Cruz 2014–2019**. Los «Desde/Hasta» de esas tres estaciones, el relato del traslado y todas las cifras que las incluyan están afectados. Pendiente de decisión; ni `data/raw/` ni el script se han tocado. Ver la sección 15.
+> **Inventario completado el 01/12** con los 8 ficheros que faltaban (160 CSV, 8.607.945 filas). Red por año: 2011–2012 10 estaciones, 2013 10, 2014 9, 2015 10, 2016–2018 9, 2019–2022 10, 2023–2026 11. Ver la sección 16.
 
 | Estación | Nombre oficial | Tipo / Área | Desde | Hasta | Filas | Fuente clasificación |
 |---|---|---|---|---|---|---|
@@ -26,18 +26,19 @@
 | iturrama | Pamplona - Iturrama (ES1472A) | Fondo / Urbana | 01/01/2011 | 30/09/2026 | 1.197.957 | IDENA |
 | leitza | Leitza (ES2068A) | Fondo / Suburbana | 01/12/2015 | 30/09/2026 | 637.674 | IDENA (inicio oficial 12/12/2015) |
 | lesaka | — | **Sin clasificar** | 01/01/2011 | 16/10/2015 | 278.507 | No encontrada |
-| olite | Olite (ES2082A) | Fondo / Rural | 01/01/2011 | 30/09/2026 | 623.600 | IDENA (falta 2012) |
-| plaza-de-la-cruz | Pamplona - Plaza de la Cruz | Tráfico / Urbana | 01/01/2011 | 31/12/2013 | 178.334 | MAPA 2009 |
+| olite | Olite (ES2082A) | Fondo / Rural | 01/01/2011 | 30/09/2026 | 666.794 | IDENA |
+| plaza-de-la-cruz | Pamplona - Plaza de la Cruz | Tráfico / Urbana | 01/01/2011 | 31/12/2019 | 536.851 | MAPA 2009 |
 | rotxapea | Pamplona - Rochapea (ES1747A) | Fondo / Urbana | 01/01/2011 | 30/09/2026 | 660.865 | IDENA |
-| sanguesa | Sangüesa (ES1755A) | Industrial / Suburbana | 01/01/2012 | 30/09/2026 | 807.221 | IDENA |
+| sanguesa | Sangüesa (ES1755A) | Industrial / Suburbana | 01/01/2011 | 30/09/2026 | 854.449 | IDENA |
 | tudela | Tudela - Canraso (ES1661A) | Fondo / Rural | 01/01/2011 | 30/09/2026 | 849.807 | IDENA |
 | tudela-ii | Tudela - Centro (ES2094A) | Fondo / Urbana | 01/01/2019 | 30/09/2026 | 393.057 | IDENA |
 | upna | Pamplona - UPNA (ES2168A) | Fondo / Suburbana | 15/05/2023 | 30/09/2026 | 132.917 | IDENA (inicio oficial 16/05/2023 → confirma la resta de 1 h) |
-- Filas por estación tras quitar el PM10R de 2011 (30/11; total 8.159.006).
+- Filas por estación tras quitar el PM10R de 2011 (total 8.607.945 desde el 01/12; antes 8.159.006).
+- Plaza de la Cruz: el portal no publica enero–septiembre de 2020 (la AEMA sí tiene datos de ese periodo); Felisa Munárriz empieza el 18/09/2020.
 - **Felisa Munárriz = estación de Plaza de la Cruz trasladada** a una zona de más tráfico (Pamplona.es) → no son una serie continua; se mantienen separadas.
 - **Funes, Tudela (Canraso) y Arguedas** figuran en el anuario del MAPA como "Ctcc-" (centrales térmicas de ciclo combinado), clasificadas como fondo rural. Tudela, Funes (Iberdrola/EDP) y Sangüesa (Acciona) son estaciones privadas integradas en la red.
 - Navarra tiene 4 zonas de calidad del aire (Comarca de Pamplona, Zona Media, Montaña, Ribera), pero **no se ha encontrado la asignación oficial estación → zona** → la página 2 usa Tipo y Área.
-- Efecto composición: la red pasa de 8–10 a 11 estaciones → analizar por estación o con un conjunto fijo.
+- Efecto composición: la red pasa de 9–10 a 11 estaciones → analizar por estación o con un conjunto fijo.
 
 ### Contaminantes por estación (años con datos)
 - **Columna vertebral:** NO2, NO, NOX, O3, PM10 (hasta 2024) / PM10R (desde 2025).
@@ -438,6 +439,46 @@ Hojas «evaluación calidad aire España AAAA» (https://www.miteco.gob.es/en/ca
 ### Hallazgos pendientes de decisión
 1. **8 ficheros sin descargar** (ver la sección 2). Estimación fuera de `data/raw` (redondeo aplicado, sin recalcular O3): en Plaza de la Cruz 2014–2019 el NO2 anual es 23,6–28,6 → **6 pares más sobre el límite anual UE 2030**, además de incumplimiento diario de NO2 en 2017 y PM10 anual UE en 2017; ninguno sobre límites anuales del RD. Olite 2012 supera la guía anual OMS de NO2 y PM10.
 2. **PM10 de 2016–2024 difiere de la evaluación oficial:** el Ministerio aplica factores de corrección por estación (p. ej., Funes 2016: 0,836·PM10 + 2,8057) y los CSV traen PM10 sin corregir; el PM10R de 2025 sí coincide. Afecta a las cifras de PM10 frente a umbrales. El NO2 anual coincide (110 de 115 exactas).
+
+## 16. Ficheros que faltaban y PM10 (01/12, tercera ronda)
+
+### Descarga
+- `script/download_data.py` (corregido, con permiso): clasifica **todos** los recursos de cada dataset (fichero de estación o volcado del datastore) y termina con código 1 si alguno no se reconoce, comparte nombre, no está en disco o no figura en el manifiesto, o si un fichero del manifiesto ya no está en el catálogo. Los nombres que no siguen `<estación>_<año>.csv` toman el código del nombre del recurso (`NAME_TO_CODE`).
+- Antes: 160 esperados, 8 ausentes. Después: 160 de 160; 152 ficheros anteriores sin cambios (sha256); manifiesto 152 → 160 sin filas modificadas; sha256 del manifiesto = disco. Pruebas del control con un catálogo inventado: correctas.
+- En este equipo `requests` no valida el certificado del portal; se ejecutó con `REQUESTS_CA_BUNDLE` apuntando a los certificados de Windows exportados a un temporal. La verificación no se desactivó.
+
+### Validaciones tras recargar (refresco completo 150 s; esperado calculado antes)
+- `FactMedicion`: 8.607.945 filas = claves distintas; 1.061 celdas estación × contaminante × año (filas y suma) sin diferencias; 24 negativos; 0 huérfanos.
+- Hora oficial: 24 horas, 0 diferencias. `FactMaximo8h`: 83.255 estación-día, 582.785 valores, 0 diferencias.
+- Recuentos redondeados: 561 celdas, 0 diferencias. Medidas de 8 h: 242 pares y 636 celdas, 0 diferencias.
+- Evaluación oficial de O3: **104 pares comparables, mismo veredicto en 104**; media idéntica en 83, a ±1 en 94. Plaza de la Cruz 2013–2019, ahora comparable, coincide.
+- `profile_raw.py`: 160 ficheros, 0 columnas sin mapear, 1 con conflictos (Funes 2012), 24 negativos.
+- `verify.py` (actualizado: redondeo y hora oficial): 24.869 comparaciones, **2 diferencias**, ambas en la tabla «Horas de SO2 por encima de 350» (muestra la hora oficial junto a la fecha UTC); 8 de 9 textos: ya es falso «única hora sobre un valor límite horario» (3 horas de NO2 > 200 en Plaza de la Cruz: 07/04/2017 06 h y 20 h, 22/04/2017 22 h UTC; dentro de las permitidas). El informe no se ha tocado.
+
+### Cambios en las cifras
+| Norma | Contaminante | Recuento | Antes → después |
+|---|---|---|---|
+| UE 2030 | NO2 | Pares sobre umbral anual | 20 → 26 |
+| UE 2030 | NO2 | Días sobre umbral diario / pares que incumplen | 492 → 582 / 9 → 10 |
+| RD y UE | NO2 | Horas sobre umbral horario | 0 → 3 |
+| RD | PM10 | Días sobre umbral diario | 346 → 362 |
+| UE 2030 | PM10 | Pares sobre umbral anual / días | 11 → 12 / 573 → 599 |
+| OMS | NO2 | Pares sobre umbral anual / días | 60 → 67 / 5.900 → 6.932 |
+| OMS | PM10 | Pares sobre umbral anual / días | 57 → 64 / 573 → 599 |
+| OMS | SO2 | Días | 11 → 12 |
+
+Datos insuficientes: +1 en NO2 y SO2. RD: sigue sin incumplimientos.
+- **O3, Olite:** 2012 es año válido (29 días > 120). Trienio 2013: 36 (1 año) → 32 (2); 2014: 40 (2) → 36 (3); 2015 y 2016 sin cambios. Sigue superando 2013–2016. UE: Sangüesa 2013 19 (2) → 23 (3). Superaciones totales sin cambios (RD 9, UE 20).
+
+### PM10 — investigación (**sin cambios en el modelo**)
+- **Origen de los factores** (hojas del Ministerio, «Comentarios»): «En aquellos equipos automáticos de medición de partículas (PM10 y PM2,5) se calcula un factor de corrección para que los resultados sean equivalentes al método de referencia (gravimetría).» RD 102/2011, anexo VII.B.1: los resultados «deberán corregirse para producir resultados equivalentes a los que se habrían obtenido con el método de referencia»; B.2: los factores provisionales deben confirmarse o modificarse y las correcciones aplicarse «también retroactivamente».
+- **Años publicados:** tablas de factores solo en las hojas de 2014, 2015 y 2016.
+- **Contraste hora a hora con la serie enviada a la AEMA** (E1a 2014–2025; AirBase 2011–2012, desfase −1 h): CSV PM10 2011 sin corregir; 2014–2015 idéntico a la oficial (2012: casi idéntico en Plaza de la Cruz, Sangüesa y Tudela, difiere en Iturrama, Rotxapea y Arguedas; 2013 contrastado solo por medias anuales, que coinciden); **2016–2024 sin corregir** (oficial = a·PM10 + b por estación y año); **PM10R 2025 idéntico a la oficial en las 11 estaciones**. Factor publicado y aplicado no siempre coinciden (Funes y Tudela 2016 sí; Iturrama 2016 publica 0,95 y se aplica 0,82).
+- **PM10R** = serie corregida: también en 2011 en Alsasua, Iturrama, Plaza de la Cruz y Sangüesa; en Rotxapea 2011 la oficial es 0,83·PM10R. No se ha encontrado documentación del nombre.
+- **Paso 25:** la elección fue errónea. En 2011 la serie oficial es PM10R donde existe (factor × PM10 en Funes, Tudela y Arguedas); había que conservar PM10R y descartar el PM10 sin corregir. Lesaka y Olite 2011 sin verificar.
+- **Serie única de prueba** (2011 PM10R; 2012–2013 CSV; 2014–2024 ajuste lineal contra la AEMA; 2025–2026 PM10R): reproduce 117 de 118 medias anuales oficiales y 114 de 118 recuentos de días > 50 (modelo actual: 48 y 66). Sin serie para ajustar: Arguedas 2011 (hay otro fichero AEMA), Leitza 2015, Lesaka 2014–2015, Olite 2014–2016, UPNA 2024. Ajustes con r < 0,995: Funes 2023, Olite 2024, Tudela 2024, Tudela - Centro 2023.
+- Efecto estimado: RD días > 50, 380 → 345 (0 incumplimientos); UE pares sobre anual 12 → 13; UE pares que incumplen (diario) 1 → 2; UE y OMS días > 45, 643 → 601; OMS pares sobre anual 67 → 59.
+- **No investigado:** PM2.5 (la hoja de 2016 lista un factor de PM2.5 para Iturrama); descuento de fuentes naturales; licencia de los datos de la AEMA.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)

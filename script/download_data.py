@@ -7,17 +7,24 @@ One dataset per year, one CSV per station.
 
 The portal runs on CKAN, so we use its standard Action API:
     /api/3/action/package_search  -> find the yearly datasets
-Each dataset lists several "resources" (distributions). We keep only the
-ORIGINAL uploaded CSV (URL ends in "<station>_<year>.csv") and skip the
-datastore dumps (URLs containing "/datastore/dump/"), which are files the
-portal regenerates and may not match the original format.
+Each dataset lists several "resources" (distributions). EVERY resource must end
+up in one of two groups: an original station CSV, which has to be downloaded, or
+a datastore dump (URL containing "/datastore/dump/"), a copy the portal
+regenerates and that may not match the original format. Anything else, and any
+station CSV that is not on disk and in the manifest at the end, makes the script
+fail with exit code 1. Nothing is skipped silently.
+
+Most original files are named "<station>_<year>.csv". Some are not (for example
+"plz.-de-la-cruz_2016.csv" or "sanguesa.csv"); for those the station code comes
+from the resource name through NAME_TO_CODE and the file is saved as
+"<station>_<year>.csv".
 
 Output:
     data/raw/<year>/<station>_<year>.csv
     data/raw/manifest.csv   (what was downloaded, from where, when, checksum)
 
 Usage:
-    python download_data.py --dry-run          # list what would be downloaded
+    python download_data.py --dry-run          # list expected files and what is missing
     python download_data.py                    # download missing files
     python download_data.py --years 2026 --force   # re-download a year (e.g. to refresh 2026)
 """
@@ -41,8 +48,17 @@ SEARCH_QUERY = "calidad del aire estaciones distribuidas por Navarra"
 TITLE_PATTERN = re.compile(
     r"calidad del aire.*estaciones distribuidas por navarra para (\d{4})", re.IGNORECASE
 )
-# Original file name pattern: <station>_<year>.csv
+# Usual original file name: <station>_<year>.csv
 FILE_PATTERN = re.compile(r"^([a-z0-9\-]+)_(\d{4})\.csv$", re.IGNORECASE)
+# Resource names of the station files: "Datos estación <label>"
+NAME_PATTERN = re.compile(r"^\s*datos\s+estaci[oó]n\s+(.+?)\s*$", re.IGNORECASE)
+# Station code for the resources whose file name does not follow FILE_PATTERN.
+# Codes must exist in the Power Query table AliasEstacion.
+NAME_TO_CODE = {
+    "olite": "olite",
+    "pamplona - plaza de la cruz": "plaza-de-la-cruz",
+    "sangüesa": "sanguesa",
+}
 
 HEADERS = {"User-Agent": "navarra-air-quality-portfolio/1.0 (personal data project)"}
 PAUSE_SECONDS = 0.5  # be polite with a public server
@@ -65,31 +81,63 @@ def find_yearly_datasets(session):
     return datasets
 
 
-def pick_original_csvs(package, year):
-    """From a dataset's resources, keep only the original <station>_<year>.csv files."""
-    picked = []
+def classify_resources(package, year):
+    """Sort every resource of a dataset into station files, dumps and problems.
+
+    Returns (files, dumps, problems). A resource that is neither a recognised
+    station CSV nor a datastore dump is reported as a problem.
+    """
+    files, dumps, problems = [], [], []
     for resource in package.get("resources", []):
         url = resource.get("url", "")
+        name = resource.get("name") or ""
         if "/datastore/dump/" in url:
-            continue  # regenerated copy, not the original file
-        filename = Path(urlparse(url).path).name
-        match = FILE_PATTERN.match(filename)
-        if not match:
+            dumps.append(name)  # regenerated copy, not the original file
             continue
-        if int(match.group(2)) != year:
-            print(f"  ! year mismatch, skipped: {filename} in dataset {year}")
+        source_name = Path(urlparse(url).path).name
+        label = NAME_PATTERN.match(name)
+        if (resource.get("format") or "").upper() != "CSV" or not label:
+            problems.append(f"{year}: unrecognised resource '{name}' ({source_name})")
             continue
-        picked.append(
+        match = FILE_PATTERN.match(source_name)
+        if match and int(match.group(2)) == year:
+            station, filename = match.group(1).lower(), source_name.lower()
+        else:
+            station = NAME_TO_CODE.get(label.group(1).lower())
+            if station is None:
+                problems.append(f"{year}: no station code for '{name}' ({source_name}); add it to NAME_TO_CODE")
+                continue
+            filename = f"{station}_{year}.csv"
+        files.append(
             {
                 "year": year,
-                "station": match.group(1).lower(),
-                "filename": filename.lower(),
+                "station": station,
+                "filename": filename,
                 "url": url,
                 "resource_id": resource.get("id", ""),
                 "resource_last_modified": resource.get("last_modified") or "",
             }
         )
-    return picked
+    names = [f["filename"] for f in files]
+    for filename in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"{year}: several resources map to the same file {filename}")
+    return files, dumps, problems
+
+
+def find_missing(files, manifest, out_dir):
+    """Expected station files that are not on disk or not recorded in the manifest."""
+    missing = []
+    for item in files:
+        destination = out_dir / str(item["year"]) / item["filename"]
+        row = manifest.get(item["filename"])
+        if not destination.exists():
+            missing.append(f"{item['year']}: {item['filename']} is not on disk")
+        elif row is None:
+            missing.append(f"{item['year']}: {item['filename']} is not in the manifest")
+        elif row["resource_id"] != item["resource_id"]:
+            missing.append(f"{item['year']}: {item['filename']} was downloaded from another resource "
+                           f"({row['resource_id']}, catalogue has {item['resource_id']})")
+    return missing
 
 
 def download(session, url, destination, retries=3):
@@ -127,22 +175,41 @@ def main():
     years = sorted(y for y in datasets if not args.years or y in args.years)
     print(f"Datasets found for years: {sorted(datasets)}")
 
-    files = []
+    files, problems = [], []
     for year in years:
-        picked = pick_original_csvs(datasets[year], year)
-        stations = ", ".join(f["station"] for f in picked)
-        print(f"{year}: {len(picked)} files -> {stations}")
-        files.extend(picked)
-
-    if args.dry_run:
-        print(f"\nDry run: {len(files)} files would be downloaded to {out_dir}/")
-        return
+        found, dumps, year_problems = classify_resources(datasets[year], year)
+        stations = ", ".join(f["station"] for f in found)
+        total = len(datasets[year].get("resources", []))
+        print(f"{year}: {total} resources = {len(found)} station files + {len(dumps)} dumps "
+              f"+ {total - len(found) - len(dumps)} unrecognised -> {stations}")
+        files.extend(found)
+        problems.extend(year_problems)
 
     manifest_path = out_dir / "manifest.csv"
     manifest = {}
     if manifest_path.exists():
         with manifest_path.open(newline="", encoding="utf-8") as fh:
             manifest = {row["filename"]: row for row in csv.DictReader(fh)}
+
+    # Years or files we already have but the catalogue no longer lists
+    expected = {f["filename"] for f in files}
+    for filename, row in sorted(manifest.items()):
+        year = int(row["year"])
+        if args.years and year not in args.years:
+            continue
+        if year not in datasets:
+            problems.append(f"{year}: the dataset is gone from the catalogue ({filename} is in the manifest)")
+        elif filename not in expected:
+            problems.append(f"{year}: {filename} is in the manifest but not in the catalogue")
+    for year in args.years or []:
+        if year not in datasets:
+            problems.append(f"{year}: no dataset found in the catalogue")
+
+    if args.dry_run:
+        missing = find_missing(files, manifest, out_dir)
+        print(f"\nDry run: {len(files)} station files expected in {out_dir}/, {len(missing)} missing")
+        report(missing + problems)
+        return
 
     downloaded = skipped = failed = 0
     for item in files:
@@ -178,6 +245,19 @@ def main():
 
     print(f"\nDownloaded: {downloaded} | skipped (already present): {skipped} | failed: {failed}")
     print(f"Manifest: {manifest_path}")
+    missing = find_missing(files, manifest, out_dir)
+    print(f"Completeness: {len(files) - len(missing)} of {len(files)} station files in the catalogue are present")
+    report(missing + problems)
+
+
+def report(problems):
+    """Print the problems and stop with exit code 1 if there is any."""
+    if problems:
+        print("\nINCOMPLETE:")
+        for problem in problems:
+            print(f"  - {problem}")
+        sys.exit(1)
+    print("Complete: every resource of every dataset is accounted for.")
 
 
 if __name__ == "__main__":

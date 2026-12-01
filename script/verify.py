@@ -21,6 +21,7 @@ import itertools
 import json
 import sys
 from collections import defaultdict
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 MODE, REPORT, WORK = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
@@ -161,7 +162,7 @@ def dax_query(v):
 
 DIRECT = {
     "d_daily": 'EVALUATE ADDCOLUMNS ( SUMMARIZE ( FactMedicion, FactMedicion[Contaminante], FactMedicion[Estacion], FactMedicion[Fecha] ), "N", CALCULATE ( COUNTROWS ( FactMedicion ) ), "S", CALCULATE ( SUM ( FactMedicion[Valor] ) ) )',
-    "d_hourly": 'EVALUATE ADDCOLUMNS ( SUMMARIZE ( FactMedicion, FactMedicion[Contaminante], FactMedicion[Estacion], DimFecha[Año], DimFecha[DiaSemana], FactMedicion[Hora] ), "N", CALCULATE ( COUNTROWS ( FactMedicion ) ), "S", CALCULATE ( SUM ( FactMedicion[Valor] ) ) )',
+    "d_hourly": 'EVALUATE ADDCOLUMNS ( SUMMARIZE ( FactMedicion, FactMedicion[Contaminante], FactMedicion[Estacion], DimFecha[Año], DimFecha[DiaSemana], FactMedicion[HoraOficial] ), "N", CALCULATE ( COUNTROWS ( FactMedicion ) ), "S", CALCULATE ( SUM ( FactMedicion[Valor] ) ) )',
     "d_over": 'EVALUATE FILTER ( FactMedicion, ( FactMedicion[Contaminante] = "SO2" && FactMedicion[Valor] > 350 ) || ( FactMedicion[Contaminante] = "NO2" && FactMedicion[Valor] > 200 ) || ( FactMedicion[Contaminante] = "O3" && FactMedicion[Valor] > 180 ) )',
     "m_o3": 'EVALUATE ROW ( "Informacion", CALCULATE ( [Mediciones], DimContaminante[Contaminante] = "O3", FactMedicion[Valor] > 180 ), "Alerta", CALCULATE ( [Mediciones], DimContaminante[Contaminante] = "O3", FactMedicion[Valor] > 240 ) + 0 )',
     "d_umbrales": "EVALUATE Umbrales",
@@ -213,7 +214,7 @@ for r in table("d_fechas"):
 print(f"DimFecha frente a calendario propio: {len(cal)} días, {bad_dates} diferencias")
 
 daily = [(r["Contaminante"], r["Estacion"], dt.date.fromisoformat(r["Fecha"]), int(r["N"]), float(r["S"])) for r in table("d_daily")]
-hourly = [(r["Contaminante"], r["Estacion"], int(r["Año"]), int(r["DiaSemana"]), int(r["Hora"]), int(r["N"]), float(r["S"])) for r in table("d_hourly")]
+hourly = [(r["Contaminante"], r["Estacion"], int(r["Año"]), int(r["DiaSemana"]), int(r["HoraOficial"]), int(r["N"]), float(r["S"])) for r in table("d_hourly")]
 annual = defaultdict(lambda: [0, 0.0])
 for c, s, f, n, tot in daily:
     a = annual[(c, s, f.year)]
@@ -232,6 +233,13 @@ def threshold(cont, norm, indicator, ymin, ymax, column="Valor"):
     if len(chosen) != 1 or not chosen[0][column]:
         return None
     return float(chosen[0][column])
+
+
+def above(value, limit):
+    """Redondeo único antes de comparar (Decisión 2011/850/UE, anexo I.A.2), comercial y con los decimales
+    del valor legislado (0, salvo 1 en el benceno de 3,4)."""
+    places = 0 if limit == int(limit) else 1
+    return float(Decimal(repr(round(value, 9))).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)) > limit
 
 
 def has_threshold(cont, norm, indicator, need_max=False):
@@ -447,14 +455,14 @@ def expected(v):
                             val = 0
                             for y, mean in ok:
                                 u = threshold(cont, norm, "Media anual", y, y)
-                                val += u is not None and mean > u
+                                val += u is not None and above(mean, u)
                 elif m in ("Días sobre umbral diario", "Estaciones-año que incumplen (diario)"):
                     over = defaultdict(int)
                     if uses_hour:
                         raise ValueError("medida diaria con eje horario")
                     for c, s, f, n, t in b["days"]:
                         u = threshold(c, norm, "Media diaria", f.year, f.year)
-                        if u is not None and n >= 18 and t / n > u:
+                        if u is not None and n >= 18 and above(t / n, u):
                             over[(s, f.year)] += 1
                     if m.startswith("Días"):
                         val = sum(over.values()) if cont and norm and has_threshold(cont, norm, "Media diaria") else None
