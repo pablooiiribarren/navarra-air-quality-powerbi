@@ -9,13 +9,17 @@ Uso, desde la raíz del repositorio y con el .pbip abierto en Power BI Desktop
 
 Vía 1: una consulta con las medidas por visual, generada a partir del PBIR (agrupación, filtros,
 interacciones y todas las combinaciones de sus segmentadores).
-Vía 2: cálculo en Python sobre consultas directas a FactMedicion, sin ninguna medida ni las tablas
-calculadas (los indicadores de 8 h se recalculan desde los valores horarios de O3 y CO).
+Vía 2: cálculo en Python sobre consultas directas a FactMedicion y a FactMuestreo (mediciones aleatorias
+de PM2.5), sin ninguna medida ni las tablas calculadas (los indicadores de 8 h se recalculan desde los
+valores horarios de O3 y CO; el percentil 99, desde las medias diarias).
 Los avisos de tabla vacía se comparan con el vaciado que la vía 2 calcula para su tabla.
-Las cifras escritas en los textos fijos del informe se recalculan y se buscan en esos textos.
-La coincidencia con la evaluación oficial del Ministerio no se comprueba aquí.
-No comprueba el dibujo (colores, marcadores, disposición): eso se revisa en capturas.
-Solo lectura; usa únicamente la biblioteca estándar. Termina con código 1 si algo no coincide.
+Las cifras escritas en los textos fijos del informe y en README.md se recalculan y se buscan en esos textos.
+El veredicto del valor objetivo de ozono para la salud se contrasta con las hojas del Ministerio
+(data/miteco/evaluacion_*.xlsx).
+No comprueba el dibujo (colores, marcadores, disposición): eso se revisa en capturas. Tampoco las frases
+tomadas del informe en PDF del Ministerio (objetivo de vegetación, «no superaciones después de 2015»
+solo en lo que respecta a las hojas anuales).
+Solo lectura; usa la biblioteca estándar y openpyxl. Termina con código 1 si algo no coincide.
 """
 import calendar
 import csv
@@ -135,7 +139,8 @@ def read_report():
             visuals.append({"id": f"v{len(visuals):02d}", "page": page["displayName"], "title": title, "groups": groups,
                             "measures": measures, "cols": cols, "mfilters": vmeas, "slicers": sl,
                             "box": tuple(d["position"][k] for k in ("x", "y", "width", "height")),
-                            "message": v["visualType"] == "cardVisual" and measures[0].startswith(MESSAGE)})
+                            "message": v["visualType"] == "cardVisual" and measures[0].startswith(MESSAGE),
+                            "totals": '"rowSubtotals": {"expr": {"Literal": {"Value": "true"}}}' in json.dumps(v.get("objects", {}))})
     return visuals
 
 
@@ -171,12 +176,16 @@ DIRECT = {
     "d_8h": 'EVALUATE SELECTCOLUMNS ( FILTER ( FactMedicion, FactMedicion[Contaminante] IN { "O3", "CO" } ), "C", FactMedicion[Contaminante], "E", FactMedicion[Estacion], "F", FactMedicion[Fecha], "H", FactMedicion[Hora], "V", FactMedicion[Valor] )',
     "d_umbrales": "EVALUATE Umbrales",
     "d_estaciones": "EVALUATE DimEstacion",
+    "d_muestreo": 'EVALUATE SELECTCOLUMNS ( FactMuestreo, "C", FactMuestreo[Contaminante], "E", FactMuestreo[Estacion], "F", FactMuestreo[Fecha], "V", FactMuestreo[Valor] )',
+    "d_modelo": 'EVALUATE ROW ( "Medidas", COUNTROWS ( INFO.VIEW.MEASURES () ), "Ocultas", COUNTROWS ( FILTER ( INFO.VIEW.MEASURES (), [IsHidden] ) ), "Hechos", COUNTROWS ( FactMedicion ), "Maximos", COUNTROWS ( FactMaximo8h ), "Muestreo", COUNTROWS ( FactMuestreo ) )',
     "d_fechas": "EVALUATE SELECTCOLUMNS ( DimFecha, \"Fecha\", DimFecha[Fecha], \"Año\", DimFecha[Año], \"Mes\", DimFecha[Mes], \"NombreMes\", DimFecha[NombreMes], \"DiaSemana\", DimFecha[DiaSemana], \"TipoDia\", DimFecha[TipoDia], \"Temporada\", DimFecha[Temporada], \"AñoCompleto\", DimFecha[AñoCompleto] )",
 }
 
 if MODE == "gen":
     visuals = read_report()
     blocks = [f"### {n}\n{q}" for n, q in DIRECT.items()] + [f"### {v['id']}\n{dax_query(v)}" for v in visuals]
+    blocks += [f"### {v['id']}_total\n{dax_query({**v, 'groups': [g for g in v['groups'] if g[0] != 'DimEstacion']})}"
+               for v in visuals if v["totals"]]
     (WORK / "queries.txt").write_text("\n".join(blocks) + "\n", encoding="utf-8")
     print(len(visuals), "visuales con datos")
     sys.exit()
@@ -227,6 +236,39 @@ for c, s, f, n, tot in daily:
     a = annual[(c, s, f.year)]
     a[0] += n
     a[1] += tot
+
+
+sampled = defaultdict(lambda: [0, 0.0])  # mediciones aleatorias: (contaminante, estación, año) -> [muestras, suma]
+for r in table("d_muestreo"):
+    a = sampled[(r["C"], r["E"], int(r["F"][:4]))]
+    a[0] += 1
+    a[1] += float(r["V"])
+sampled = dict(sampled)
+pairs_with_data = set(annual) | set(sampled)
+
+
+def year_days(y):
+    return 366 if calendar.isleap(y) else 365
+
+
+def uncorrected(c, s, y):
+    return (c, s, y) in excluded and (c, s, y) not in sampled
+
+
+def mean_of(c, s, y):
+    """Media del año: la de las mediciones aleatorias si las hay; si no, la de todas las horas."""
+    source = sampled if (c, s, y) in sampled else annual
+    if (c, s, y) not in source:
+        return None
+    n, t = source[(c, s, y)]
+    return t / n
+
+
+def coverage_of(c, s, y):
+    """Cobertura anual: días muestreados sobre días del año, u horas con dato sobre horas del año."""
+    if (c, s, y) in sampled:
+        return sampled[(c, s, y)][0] / year_days(y)
+    return annual[(c, s, y)][0] / (year_days(y) * 24) if (c, s, y) in annual else None
 
 
 def round_half_up(x, places=0):
@@ -370,31 +412,22 @@ EIGHT = "Máx. diario media móvil 8 h"
 def message_text(measure, sel, empty):
     """Texto que debe mostrar el aviso para una combinación de segmentadores (None = sin aviso)."""
     kind = measure[len(MESSAGE):]
-    if kind == "incumplimientos diarios":
-        norm = sel[NORM]
-        if not has_threshold_any(norm):
-            return "Esta norma no fija días permitidos: el incumplimiento diario no se evalúa."
-        return ("Ninguno observado con esta norma. Los años con pocos datos no acreditan cumplimiento y los valores "
-                "«Sin corregir» no se cuentan.") if empty else None
-    if kind == "valor objetivo O3":
-        norm = sel[NORM]
-        fixes = any(u["Contaminante"] == "O3" and u["Norma"] == norm and u["Indicador"] == EIGHT and u["SuperacionesMax"] for u in umbrales)
-        assert fixes != empty, ("la matriz del valor objetivo no se vacía cuando toca", norm)
-        return None if fixes else "La OMS no fija un valor objetivo trienal para el ozono: ver los días sobre 100 µg/m³ en la tabla de días por año."
     if not empty:
         return None
+    if kind == "superaciones de corto plazo":
+        if sel[NORM] == "OMS 2021":
+            return "Ninguna estación-año válida tiene el percentil 99 sobre la guía."
+        return ("Ninguna observada con esta norma. Los años con pocos datos no acreditan cumplimiento y los valores "
+                "«Sin corregir» no se cuentan.")
+    if kind == "superaciones anuales":
+        return "Ninguna estación-año evaluable supera un umbral anual con esta norma."
     if kind == "estaciones excluidas":
         c, y = sel[("DimContaminante", "Contaminante")], int(sel[("DimFecha", "Año")])
-        has_data = any(k[0] == c and k[2] == y for k in annual)
+        has_data = any(k[0] == c and k[2] == y for k in pairs_with_data)
         return "Ninguna estación excluida ese año." if has_data else "Sin datos de este contaminante ese año."
     return {"mismo periodo": "Sin datos de este contaminante en enero–septiembre de 2025 ni de 2026.",
-            "estaciones evaluables": "Ninguna estación evaluable (cobertura ≥ 90 % y datos comparables) para este contaminante y año.",
+            "estaciones evaluables": "Ninguna estación evaluable para este contaminante y año.",
             "marzo-junio": "Sin datos de este contaminante en marzo–junio de 2019 ni de 2020 en estas estaciones."}[kind]
-
-
-def has_threshold_any(norm):
-    return any(u["Norma"] == norm and u["Indicador"] == "Media diaria" and u["TipoValor"] in APPLICABLE and u["SuperacionesMax"]
-               for u in umbrales)
 
 
 def check_message(card, report):
@@ -470,7 +503,13 @@ def expected_8h(v):
                         t = triad(s, y, norm) if c == "O3" else None
                         n, has = days_over8(c, s, y, norm)
                         maxima = [x for x in day8[(c, s, y)].values() if x is not None]
-                        if m == "Ozono salud (texto)":
+                        if m == "Ozono salud (texto)" and norm == "OMS 2021":
+                            value = p99(maxima)
+                            vals[m] = None if value is None else float(int(round_half_up(value)))
+                        elif m == "Fondo ozono salud" and norm == "OMS 2021":
+                            flag = who_flag(c, s, y)
+                            vals[m] = None if not maxima else ("#D9D9D9" if flag is None else "#F4B6B6" if flag else None)
+                        elif m == "Ozono salud (texto)":
                             vals[m] = None if t is None else ("s/d" if t[0] == 0 else f"{int(round_half_up(t[1]))} ({t[0]})")
                         elif m == "Fondo ozono salud":
                             vals[m] = None if t is None else ("#D9D9D9" if t[0] == 0 else "#F4B6B6" if t[2] else None)
@@ -502,6 +541,10 @@ def expected_8h(v):
                     over = sum(days_over8(c, s, y, norm)[0] > allowed for s, y in pairs)
                     if over or any(year8[(c, s, y)][0] for s, y in pairs):
                         val = over
+            elif m == "Estaciones-año sobre la guía OMS (percentil 99)":
+                flags = [who_flag(c, s, y) for s in stations for y in complete]
+                if norm == "OMS 2021" and any(f is not None for f in flags):
+                    val = sum(f == 1 for f in flags)
             elif m == "Días sobre umbral 8 h":
                 counted = [days_over8(c, s, y, norm) for s in stations for y in complete]
                 if threshold(c, norm, EIGHT, 2011, 2025) is not None and any(h for _, h in counted):
@@ -519,14 +562,145 @@ def expected_8h(v):
 
 
 def evaluable(c, s, y):
-    """1 evaluable, 0 excluido, None sin datos o año incompleto."""
-    if y > 2025 or (c, s, y) not in annual:
+    """1 evaluable, 0 excluido, None sin datos o año incompleto. Con mediciones aleatorias, 1; en ozono,
+    año válido según el RD 102/2011; en el resto, al menos el 90 % de las horas y valores comparables."""
+    if y > 2025 or (c, s, y) not in pairs_with_data:
         return None
-    n = annual[(c, s, y)][0]
-    return int((c, s, y) not in excluded and n / ((366 if calendar.isleap(y) else 365) * 24) >= 0.9)
+    if (c, s, y) in sampled:
+        return 1
+    if c == "O3":
+        return int(valid8("O3", s, y, "RD 102/2011"))
+    return int((c, s, y) not in excluded and coverage_of(c, s, y) >= 0.9)
+
+
+# medias diarias válidas (al menos 18 h) de los pares comparables
+daymeans = defaultdict(list)
+for c_, s_, f_, n_, t_ in daily:
+    if n_ >= 18 and (c_, s_, f_.year) not in excluded:
+        daymeans[(c_, s_, f_.year)].append(t_ / n_)
+comparable_pairs = {(c_, s_, f_.year) for c_, s_, f_, _, _ in daily if (c_, s_, f_.year) not in excluded}
+
+
+def p99(values):
+    """Valor de la posición 0,99 N redondeada (rango más próximo), de menor a mayor."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[max((99 * len(ordered) + 50) // 100, 1) - 1]
+
+
+def short_values(c, s, y):
+    if c == "O3":
+        return [m for m in day8.get((c, s, y), {}).values() if m is not None]
+    return daymeans.get((c, s, y), [])
+
+
+def short_limit(c, norm, y):
+    return threshold(c, norm, EIGHT if c == "O3" else "Media diaria", y, y)
+
+
+def who_flag(c, s, y):
+    """1 sobre la guía OMS de corto plazo por percentil 99, 0 no, None sin guía o año no válido."""
+    guide = short_limit(c, "OMS 2021", y)
+    if y > 2025 or guide is None:
+        return None
+    if c == "O3":
+        ok = valid8("O3", s, y, "RD 102/2011")
+    else:
+        ok = (c, s, y) in annual and (c, s, y) not in excluded and annual[(c, s, y)][0] / (year_days(y) * 24) >= 0.9
+    value = p99(short_values(c, s, y))
+    return int(above(value, guide)) if ok and value is not None else None
+
+
+def days_over_daily(c, s, y, norm):
+    """Días sobre el umbral diario de un par comparable (None si no hay umbral o no es comparable)."""
+    u = threshold(c, norm, "Media diaria", y, y)
+    if u is None or (c, s, y) not in comparable_pairs:
+        return None
+    return sum(above(v, u) for v in daymeans.get((c, s, y), []))
+
+
+def list_keys(v):
+    keys = []
+    for g in v["slicers"] + v["groups"]:
+        if g not in keys:
+            keys.append(g)
+    assert keys[0] == NORM and [p for _, p in keys[1:]] == ["Contaminante", "Nombre", "Año"], keys
+    return keys
+
+
+CONTAMINANTS = sorted({k[0] for k in pairs_with_data})
+
+
+def expected_short(v):
+    """Tabla de superaciones de corto plazo: una fila por contaminante, estación y año completo que supera."""
+    keys = list_keys(v)
+    out = {}
+    for norm in sorted({u["Norma"] for u in umbrales}):
+        for c in CONTAMINANTS:
+            for s in stations:
+                for y in range(2011, 2026):
+                    allowed = threshold(c, norm, "Media diaria", y, y, "SuperacionesMax")
+                    if norm == "OMS 2021":
+                        if who_flag(c, s, y) != 1:
+                            continue
+                        n = days_over8(c, s, y, norm)[0] if c == "O3" else days_over_daily(c, s, y, norm)
+                        value = p99(short_values(c, s, y))
+                    else:
+                        n = days_over_daily(c, s, y, norm) if allowed is not None else None
+                        if n is None or n <= allowed:
+                            continue
+                        value = None
+                    out[(norm, c, stations[s]["Nombre"], str(y))] = {
+                        "Días sobre el umbral de corto plazo": n, "Superaciones permitidas diarias": allowed,
+                        "Percentil 99 (OMS)": value, "Umbral de corto plazo": short_limit(c, norm, y)}
+    return keys, out
+
+
+def expected_annual_list(v):
+    """Tabla de superaciones anuales: estaciones-año evaluables sobre el umbral anual, de todos los contaminantes."""
+    keys = list_keys(v)
+    out = {}
+    for norm in sorted({u["Norma"] for u in umbrales}):
+        for c, s, y in sorted(pairs_with_data):
+            u = threshold(c, norm, "Media anual", y, y)
+            if u is not None and evaluable(c, s, y) == 1 and above(mean_of(c, s, y), u):
+                out[(norm, c, stations[s]["Nombre"], str(y))] = {
+                    "Media anual": mean_of(c, s, y), "Umbral anual": u,
+                    "Tipo de medición": "Muestreo aleatorio" if (c, s, y) in sampled else "Continua"}
+    return keys, out
+
+
+def same_period_days(s, y, norm):
+    values = [m for d, m in day8.get(("O3", s, y), {}).items() if m is not None and d.month <= 9]
+    u = threshold("O3", norm, EIGHT, y, y)
+    return sum(round_half_up(m) > u for m in values) if values and u is not None else None
+
+
+def expected_same_period(v):
+    """Días de ozono sobre el umbral en enero–septiembre de 2025 y 2026, por estación."""
+    keys = []
+    for g in v["slicers"] + v["groups"]:
+        if g not in keys:
+            keys.append(g)
+    assert keys[0] == NORM and [p for _, p in keys[1:]] == ["Nombre", "Año"], keys
+    out = {}
+    for norm in sorted({u["Norma"] for u in umbrales}):
+        for s in stations:
+            for y in (2025, 2026):
+                n = same_period_days(s, y, norm)
+                if n is not None:
+                    out[(norm, stations[s]["Nombre"], str(y))] = {"Días sobre umbral 8 h": n}
+    return keys, out
 
 
 def expected_for(v):
+    if "Días sobre el umbral de corto plazo" in v["measures"]:
+        return expected_short(v)
+    if ("DimContaminante", "Contaminante") in v["groups"] and any(m == "Estaciones-año sobre umbral anual" for m, _ in v["mfilters"]):
+        return expected_annual_list(v)
+    if v["totals"]:
+        return expected_same_period(v)
     return expected_8h(v) if EIGHT_MEASURES & set(v["measures"]) else expected(v)
 
 
@@ -568,6 +742,15 @@ def expected(v):
                 b["st"][s][0] += n
                 b["st"][s][1] += tot
                 b["days"].append((c, s, f, n, tot))
+
+    # las estaciones-año con mediciones aleatorias pueden no tener ninguna hora en FactMedicion
+    annual_names = {"Media anual", "Cobertura anual", "Estación evaluable", "Concentración media (estaciones evaluables)",
+                    "Estaciones-año sobre umbral anual", "Estaciones-año con datos insuficientes", "Estaciones-año sin corregir"}
+    if annual_names & set(names) and not uses_hour:
+        for c, s, y in sampled:
+            f = dt.date(y, 1, 1)
+            if all(passes(attr(p, c, s, f), k, ref) for _, p, k, ref in cols):
+                bucket(tuple(attr(p, c, s, f) for p in props))
 
     # los umbrales no son BLANK en celdas sin datos: el visual también las pide (todas las estaciones y años)
     if "Umbral anual" in v["measures"] and not uses_hour:
@@ -615,50 +798,55 @@ def expected(v):
                     val = b["s"] / b["n"] if cont and b["n"] else None
                 elif m == "Concentración media (estaciones evaluables)":
                     if cont and len(years) == 1:
-                        means = [t / n for s_, (n, t) in b["st"].items() if evaluable(cont, s_, years[0]) == 1]
+                        means = [mean_of(cont, s_, years[0]) for s_ in sts if evaluable(cont, s_, years[0]) == 1]
                         val = sum(means) / len(means) if means else None
-                elif m == "Estación evaluable":
-                    val = evaluable(cont, single_station, years[0]) if cont and single_station and len(years) == 1 else None
-                elif m == "Motivo de exclusión":
-                    if cont and single_station and len(years) == 1 and evaluable(cont, single_station, years[0]) == 0:
-                        val = "Sin corregir" if (cont, single_station, years[0]) in excluded else "Datos insuficientes"
-                elif m == "Media anual (sin corregir)":
-                    if cont and single_station and len(years) == 1 and years[0] <= 2025 and (cont, single_station, years[0]) in excluded:
-                        n, t = annual[(cont, single_station, years[0])]
-                        val = t / n
+                elif m in ("Estación evaluable", "Motivo de exclusión", "Media anual (sin corregir)", "Media anual",
+                           "Cobertura anual", "Tipo de medición", "% del umbral anual", "Media anual (datos insuficientes)",
+                           "Fondo datos insuficientes"):
+                    if cont and single_station and len(years) == 1:
+                        pair = (cont, single_station, years[0])
+                        state = evaluable(*pair)
+                        mean = mean_of(*pair)
+                        marked = years[0] <= 2025 and pair in annual and uncorrected(*pair)
+                        low = state == 0 and not marked
+                        if m == "Estación evaluable":
+                            val = state
+                        elif m == "Motivo de exclusión":
+                            val = None if state != 0 else "Sin corregir" if marked else "Datos insuficientes"
+                        elif m == "Media anual (sin corregir)":
+                            val = mean if marked else None
+                        elif m == "Media anual":
+                            val = mean
+                        elif m == "Cobertura anual":
+                            val = coverage_of(*pair)
+                        elif m == "Tipo de medición":
+                            val = None if mean is None else "Muestreo aleatorio" if pair in sampled else "Continua"
+                        elif m == "% del umbral anual":
+                            u = threshold(cont, norm, "Media anual", years[0], years[0])
+                            val = mean / u if u and mean is not None and not uncorrected(*pair) else None
+                        elif m == "Media anual (datos insuficientes)":
+                            val = mean if low else None
+                        else:
+                            val = "#FCE4D6" if marked else "#D9D9D9" if low else "#DDEBF7" if pair in sampled else None
                 elif m == "Estaciones-año sin corregir":
-                    pairs = [(s, y) for s in sts for y in complete if (cont, s, y) in annual]
-                    val = sum((cont, s, y) in excluded for s, y in pairs) if cont and pairs else None
+                    pairs = [(s, y) for s in sts for y in complete if (cont, s, y) in pairs_with_data]
+                    val = sum(uncorrected(cont, s, y) for s, y in pairs) if cont and pairs else None
                 elif m == "Cobertura %":
                     val = b["n"] / possible if cont and single_station and possible and b["n"] else None
                 elif m == "Umbral anual":
                     val = threshold(cont, norm, "Media anual", years[0], years[-1]) if cont else None
                 elif m == "Superaciones permitidas diarias":
                     val = threshold(cont, norm, "Media diaria", years[0], years[-1], "SuperacionesMax") if cont else None
-                elif m == "% del umbral anual":
-                    if cont and single_station and len(years) == 1 and (cont, single_station, years[0]) not in excluded:
-                        u = threshold(cont, norm, "Media anual", years[0], years[0])
-                        val = (b["s"] / b["n"]) / u if u and b["n"] else None
                 elif m in ("Estaciones-año sobre umbral anual", "Estaciones-año con datos insuficientes"):
-                    pairs = []
-                    for s in sts:
-                        for y in complete:
-                            if (cont, s, y) in annual:
-                                n, t = annual[(cont, s, y)]
-                                days_year = 366 if calendar.isleap(y) else 365
-                                if (cont, s, y) in excluded:
-                                    pairs.append((y, None, t / n))
-                                else:
-                                    pairs.append((y, n / (days_year * 24), t / n))
+                    pairs = [(s, y) for s in sts for y in complete if (cont, s, y) in pairs_with_data]
                     if m.endswith("insuficientes"):
-                        val = sum(1 for _, cov, _m in pairs if cov is not None and cov < 0.9) if cont and pairs else None
+                        val = (sum(evaluable(cont, s, y) == 0 and not uncorrected(cont, s, y) for s, y in pairs)
+                               if cont and pairs else None)
                     else:
-                        ok = [(y, mean) for y, cov, mean in pairs if cov is not None and cov >= 0.9]
+                        ok = [(s, y) for s, y in pairs if evaluable(cont, s, y) == 1]
                         if cont and norm and has_threshold(cont, norm, "Media anual") and ok:
-                            val = 0
-                            for y, mean in ok:
-                                u = threshold(cont, norm, "Media anual", y, y)
-                                val += u is not None and above(mean, u)
+                            val = sum((u := threshold(cont, norm, "Media anual", y, y)) is not None
+                                      and above(mean_of(cont, s, y), u) for s, y in ok)
                 elif m in ("Días sobre umbral diario", "Estaciones-año que incumplen (diario)"):
                     over = defaultdict(int)
                     if uses_hour:
@@ -674,14 +862,6 @@ def expected(v):
                         if cont and norm and comparable and has_threshold(cont, norm, "Media diaria", need_max=True):
                             val = sum(1 for (s, y), n in over.items()
                                       if (lim := threshold(cont, norm, "Media diaria", y, y, "SuperacionesMax")) is not None and n > lim)
-                elif m in ("Media anual (datos insuficientes)", "Fondo datos insuficientes"):
-                    if cont and single_station and len(years) == 1 and years[0] <= 2025 and (cont, single_station, years[0]) in annual:
-                        n, t = annual[(cont, single_station, years[0])]
-                        low = n / ((366 if calendar.isleap(years[0]) else 365) * 24) < 0.9
-                        if (cont, single_station, years[0]) in excluded:
-                            val = "#FCE4D6" if m.startswith("Fondo") else None
-                        elif low:
-                            val = "#D9D9D9" if m.startswith("Fondo") else t / n
                 else:
                     raise ValueError("medida sin segunda vía: " + m)
                 vals[m] = val
@@ -750,6 +930,18 @@ for v in report:
                 diff += 1
                 if len(failures) < 25:
                     failures.append((v["title"], k, m, a, b))
+    if v["totals"]:
+        t_head, t_rows = tsv(v["id"] + "_total")
+        shown = {(r[t_head.index("Umbrales[Norma]")], r[t_head.index("DimFecha[Año]")]):
+                 parse(r[t_head.index("[Días sobre umbral 8 h]")]) for r in t_rows}
+        sums = defaultdict(int)
+        for k, vals in exp.items():
+            sums[(k[0], k[-1])] += vals["Días sobre umbral 8 h"]
+        for k in set(shown) | set(sums):
+            cells += 1
+            if not equal(shown.get(k), sums.get(k)):
+                diff += 1
+                failures.append((v["title"], k, "total", shown.get(k), sums.get(k)))
     summary.append((v["page"], v["title"], len(got), cells, diff))
     total_cells += cells
     total_diff += diff
@@ -762,7 +954,7 @@ print(f"TOTAL comparaciones: {total_cells}; diferencias: {total_diff}")
 for f in failures:
     print("DIF", f)
 
-# cifras escritas en los textos fijos del informe
+# cifras escritas en los textos fijos del informe y en README.md
 def page_text():
     out = {}
     pages = json.loads((REPORT / "definition/pages/pages.json").read_text(encoding="utf-8"))["pageOrder"]
@@ -788,37 +980,43 @@ def es(x, places=1):
     return f"{round_half_up(x, places):.{places}f}".replace(".", ",")
 
 
+def en(x, places=1):
+    return f"{round_half_up(x, places):.{places}f}"
+
+
 written = page_text()
+written["R"] = Path("README.md").read_text(encoding="utf-8")
 checks = []
 
 
 def claim(page, name, condition, *fragments):
     missing = [f for f in fragments if f not in written[page]]
-    checks.append((f"p{page} {name}", condition and not missing, missing))
+    label = "README" if page == "R" else f"p{page}"
+    checks.append((f"{label} {name}", bool(condition) and not missing, missing if missing else ([] if condition else ["condición no cumplida"])))
 
 
 name_of = {s: r["Nombre"] for s, r in stations.items()}
 YEARS = range(2011, 2026)
+rd, ue, oms = "RD 102/2011", "UE 2030", "OMS 2021"
+
+
+def readme_name(s):
+    return name_of[s].replace(" - ", " – ")
 
 
 def annual_over(c, norm, y):
     ev = [s for s in stations if evaluable(c, s, y) == 1]
     u = threshold(c, norm, "Media anual", y, y)
-    return [s for s in ev if u is not None and above(annual[(c, s, y)][1] / annual[(c, s, y)][0], u)], ev
+    return [s for s in ev if u is not None and above(mean_of(c, s, y), u)], ev
 
 
 def daily_over(c, norm, y):
-    u = threshold(c, norm, "Media diaria", y, y)
-    per = defaultdict(int)
-    for cc, s, f, n, t in daily:
-        if cc == c and f.year == y and (c, s, y) not in excluded and u is not None:
-            per[s] += n >= 18 and above(t / n, u)
-    return per
+    return {s: n for s in stations if (n := days_over_daily(c, s, y, norm)) is not None}
 
 
 def daily_breaches(norm, y):
     found = []
-    for c in sorted({u["Contaminante"] for u in umbrales}):
+    for c in CONTAMINANTS:
         allowed = threshold(c, norm, "Media diaria", y, y, "SuperacionesMax")
         if allowed is not None:
             found += [(c, s, y) for s, n in daily_over(c, norm, y).items() if n > allowed]
@@ -839,63 +1037,149 @@ def hourly_breaches(norm):
     return [k for k, n in hours_per_year.items() if n > threshold(k[0], norm, "Media horaria", k[2], k[2], "SuperacionesMax")]
 
 
-# respuesta corta, primer párrafo (RD 102/2011)
-rd = "RD 102/2011"
-rd_annual = [x for c in ("NO2", "PM10", "PM2.5", "BENCENO") for y in YEARS for x in annual_over(c, rd, y)[0]]
-rd_daily = [b for y in range(2011, 2027) for b in daily_breaches(rd, y)]
-rd_co = [(s, y) for s in stations for y in range(2011, 2027) if (days_over8("CO", s, y, rd)[0] or 0) > 0]
-claim("1", "RD sin incumplimientos de valores límite", not (rd_annual or rd_daily or hourly_breaches(rd) or rd_co),
-      "no se observa ningún incumplimiento de valores límite")
+# ---------- contraste oficial del valor objetivo de ozono para la salud ----------
+EOI = {"ES1749A": "alsasua", "ES1662A": "funes", "ES1755A": "sanguesa", "ES1661A": "tudela", "ES1472A": "iturrama",
+       "ES1740A": "plaza-de-la-cruz", "ES1747A": "rotxapea", "ES2068A": "leitza", "ES2082A": "olite", "ES2094A": "tudela-ii",
+       "ES2108A": "felisa-munarriz", "ES2168A": "upna"}
+BY_NAME = {"LEITZA": "leitza", "ALSASUA": "alsasua", "SANGUESA": "sanguesa", "CTCC-FUNES": "funes", "CTCC-TUDELA": "tudela",
+           "ROTXAPEA": "rotxapea", "PLAZA DE LA CRUZ": "plaza-de-la-cruz", "ITURRAMA": "iturrama", "OLITE": "olite"}
+
+
+def official_o3():
+    """(estación, año final del trienio) -> media oficial; sin años en el comentario, la hoja no evaluó el par."""
+    import openpyxl
+    found = {}
+    books = sorted(Path("data/miteco").glob("evaluacion_*.xlsx"))
+    for f in books:
+        year = int(f.stem.split("_")[1])
+        wb = openpyxl.load_workbook(f, read_only=True, data_only=True)
+        it = wb[next(n for n in wb.sheetnames if n.startswith("C_F"))].iter_rows(values_only=True)
+        head_ = [str(h).strip() for h in next(it)]
+        for r in it:
+            x = dict(zip(head_, r))
+            if "NAVARRA" not in str(x.get("CCAA", "")).upper():
+                continue
+            if tuple(str(x.get(k) or "").strip() for k in ("MAGNITUD", "VALOR_LEGISLADO", "ESTADISTICO")) != ("O3", "VOS", "sup120_3annos"):
+                continue
+            station = EOI.get(str(x.get("EOI_STATION_CODE") or x.get("COD_EUROPEO") or "").strip()) or BY_NAME.get(str(x.get("ESTACION") or "").strip().upper())
+            try:
+                value = float(str(x.get("VALOR")).replace(",", "."))
+            except ValueError:
+                continue
+            comment = str(x.get("COMENTARIOS") or "")
+            used = comment[comment.find("(") + 1:comment.find(")")] if "(" in comment else ""
+            if station and used.strip():
+                found[(station, year)] = value
+    return found, len(books)
+
+
+ministry, books = official_o3()
+mine_o3 = {(s, y): int(round_half_up(t[1])) for s in stations for y in range(2013, 2026) if (t := triad(s, y, rd)) and t[0]}
+both = sorted(set(ministry) & set(mine_o3))
+same = sum((ministry[k] > 25) == (mine_o3[k] > 25) for k in both)
+exact = sum(ministry[k] == mine_o3[k] for k in both)
+within = sum(abs(ministry[k] - mine_o3[k]) <= 1 for k in both)
+official_over = sorted(k for k in ministry if ministry[k] > 25)
 rd_o3 = defaultdict(list)
 for s in stations:
     for y in range(2013, 2026):
-        t = triad(s, y, rd)
-        if t and t[2]:
-            rd_o3[name_of[s]].append(y)
-spans = {k: (min(v), max(v), len(v) == max(v) - min(v) + 1) for k, v in rd_o3.items()}
-claim("1", "ozono sobre el valor objetivo (RD)",
-      spans == {"Funes": (2013, 2014, True), "Olite": (2013, 2016, True), "Tudela - Canraso": (2013, 2015, True)},
-      "Funes (trienios 2013–2014), Olite (2013–2016) y Tudela - Canraso (2013–2015)", "desde el que termina en 2017, en ninguna estación")
+        if (t := triad(s, y, rd)) and t[2]:
+            rd_o3[s].append(y)
+print(f"contraste oficial O3: {books} libros, {len(both)} pares, mismo veredicto {same}, media idéntica {exact}, a ±1 {within}; superan oficialmente {official_over}")
 
-# 2025
-ue, oms = "UE 2030", "OMS 2021"
-ue_annual = {c: annual_over(c, ue, 2025) for c in ("NO2", "PM10", "PM2.5", "SO2", "BENCENO")}
-no2_over, no2_ev = ue_annual["NO2"]
-only_one = [(c, s) for c, (o, _) in ue_annual.items() for s in o]
-claim("1", "2025 UE: un solo límite superado", only_one == [("NO2", "felisa-munarriz")],
-      f"el anual de NO2 en {name_of['felisa-munarriz']} (1 de {len(no2_ev)} estaciones evaluables)")
+# ---------- página 1: respuesta corta ----------
+rd_annual = [x for c in CONTAMINANTS for y in YEARS for x in annual_over(c, rd, y)[0]]
+rd_daily = [b for y in range(2011, 2027) for b in daily_breaches(rd, y)]
+rd_co = [(s, y) for s in stations for y in range(2011, 2027) if (days_over8("CO", s, y, rd)[0] or 0) > 0]
+claim("1", "RD sin incumplimientos de valores límite", not (rd_annual or rd_daily or hourly_breaches(rd) or rd_co),
+      "no se observa ningún incumplimiento de valores límite en los datos evaluables")
+spans = {s: (min(v), max(v), len(v) == max(v) - min(v) + 1) for s, v in rd_o3.items()}
+spans_ok = spans == {"funes": (2013, 2014, True), "olite": (2013, 2016, True), "tudela": (2013, 2015, True)}
+claim("1", "ozono sobre el valor objetivo para la salud (RD)", spans_ok,
+      "superó el valor objetivo para la salud en Funes (trienios 2013–2014), Olite (2013–2016) y Tudela - Canraso (2013–2015), y en ninguna estación desde el trienio que termina en 2017")
+olite_years = sorted(y for s, y in ministry if s == "olite")
+claim("1", "evaluación oficial: Funes y Tudela, sin Olite antes de 2017 ni superaciones después de 2015",
+      books == 13 and both and same == len(both) and {s for s, _ in official_over} == {"funes", "tudela"}
+      and max(y for _, y in official_over) <= 2015 and min(olite_years) == 2017,
+      "La evaluación oficial coincide en Funes y Tudela; no incluye a Olite antes de 2017 y no recoge superaciones después de 2015")
+
+ue_annual = {c: annual_over(c, ue, 2025) for c in CONTAMINANTS}
+only = sorted((c, s) for c, (o, _) in ue_annual.items() for s in o)
+ev_no2, ev_pm25 = len(ue_annual["NO2"][1]), len(ue_annual["PM2.5"][1])
+pm25_iturrama = mean_of("PM2.5", "iturrama", 2025)
+two = only == [("NO2", "felisa-munarriz"), ("PM2.5", "iturrama")] and ("PM2.5", "iturrama", 2025) in sampled
+claim("1", "2025 UE: dos límites anuales superados", two,
+      f"el de NO2 en {name_of['felisa-munarriz']} (1 de {ev_no2} estaciones evaluables) y el de PM2,5 en "
+      f"{name_of['iturrama']} ({es(pm25_iturrama, 0)} µg/m³, mediciones aleatorias; 1 de {ev_pm25})")
 ue_o3_2025 = [s for s in stations if (t := triad(s, 2025, ue)) and t[2]]
 co_2025 = sum(days_over8("CO", s, 2025, ue)[0] or 0 for s in stations) + sum(daily_over("CO", ue, 2025).values())
-hours_2025 = [k for k in hours_per_year if k[2] == 2025]
-claim("1", "2025 UE: sin incumplimientos diarios, horarios, de O3 ni de CO",
-      not (daily_breaches(ue, 2025) or hours_2025 or ue_o3_2025 or co_2025),
-      "sin incumplimientos diarios ni horarios, sin superar el valor objetivo de ozono (trienio 2023–2025) y sin días de CO sobre sus límites")
-oms_annual = {c: annual_over(c, oms, 2025) for c in ("NO2", "PM10", "PM2.5")}
-o3_days = {s: days_over8("O3", s, 2025, oms) for s in stations}
-o3_measuring = [s for s, (_, has) in o3_days.items() if has]
-claim("1", "2025 OMS", True,
-      f"{len(oms_annual['NO2'][0])} de {len(oms_annual['NO2'][1])} estaciones en NO2, "
-      f"{len(oms_annual['PM10'][0])} de {len(oms_annual['PM10'][1])} en PM10 y las {len(oms_annual['PM2.5'][0])} evaluables en PM2,5",
-      f"{sum(o3_days[s][0] > 0 for s in o3_measuring)} de las {len(o3_measuring)} que miden ozono tienen días sobre 100 µg/m³")
-claim("1", "2025 OMS: superan todas las evaluables de PM2,5", len(oms_annual["PM2.5"][0]) == len(oms_annual["PM2.5"][1]))
+none_2025 = not (daily_breaches(ue, 2025) or [k for k in hours_per_year if k[2] == 2025] or ue_o3_2025 or co_2025)
+claim("1", "2025 UE: sin incumplimientos diarios, horarios, de O3 para la salud ni de CO", none_2025,
+      "No hay incumplimientos diarios ni horarios, no se supera el valor objetivo de ozono para la salud (trienio 2023–2025) y ningún día de CO está sobre sus límites")
 
-# tendencia con el conjunto fijo
-fixed_sets = {c: [s for s in stations if all(evaluable(c, s, y) == 1 for y in YEARS)] for c in ("NO2", "PM10", "PM2.5", "O3")}
+who_year = {c: annual_over(c, oms, 2025) for c in ("NO2", "PM10", "PM2.5")}
+w = {c: (len(o), len(e)) for c, (o, e) in who_year.items()}
+claim("1", "2025 OMS anual", w["PM2.5"][0] == w["PM2.5"][1],
+      f"superan la anual {w['NO2'][0]} de {w['NO2'][1]} estaciones en NO2, {w['PM10'][0]} de {w['PM10'][1]} en PM10 y las {w['PM2.5'][0]} evaluables en PM2,5")
+q = {}
+for c in ("NO2", "PM10", "PM2.5", "SO2", "CO", "O3"):
+    flags = [f for s in stations if (f := who_flag(c, s, 2025)) is not None]
+    q[c] = (sum(flags), len(flags))
+claim("1", "2025 OMS percentil 99", q["PM2.5"][0] == q["PM2.5"][1] and q["SO2"][0] == 0 == q["CO"][0] and q["SO2"][1] and q["CO"][1],
+      f"superan la guía de 24 horas {q['NO2'][0]} de {q['NO2'][1]} en NO2, {q['PM10'][0]} de {q['PM10'][1]} en PM10 y las "
+      f"{q['PM2.5'][0]} con medición continua en PM2,5, y ninguna en SO2 ni CO; superan la de 8 horas de ozono {q['O3'][0]} de {q['O3'][1]}")
+
+fixed_sets = {c: sorted(s for s in stations if all(evaluable(c, s, y) == 1 for y in YEARS)) for c in ("NO2", "PM10", "PM2.5")}
 
 
 def set_mean(c, y):
-    return sum(annual[(c, s, y)][1] / annual[(c, s, y)][0] for s in fixed_sets[c]) / len(fixed_sets[c])
+    return sum(mean_of(c, s, y) for s in fixed_sets[c]) / len(fixed_sets[c])
 
 
-o3_sum = {y: sum(days_over8("O3", s, y, rd)[0] for s in fixed_sets["O3"]) for y in (2011, 2025)}
-claim("1", "tendencia NO2 y O3", set_mean("NO2", 2025) < set_mean("NO2", 2011) and o3_sum[2025] < o3_sum[2011],
-      f"el NO2 baja de {es(set_mean('NO2', 2011))} a {es(set_mean('NO2', 2025))} µg/m³ ({len(fixed_sets['NO2'])} estaciones)",
-      f"los días de ozono sobre 120 µg/m³, de {o3_sum[2011]} a {o3_sum[2025]} ({len(fixed_sets['O3'])})")
-claim("1", "tendencia PM10", set_mean("PM10", 2025) < set_mean("PM10", 2011) and set_mean("PM10", 2025) >= set_mean("PM10", 2018),
-      f"de {es(set_mean('PM10', 2011))} a {es(set_mean('PM10', 2025))} µg/m³ ({len(fixed_sets['PM10'])}), sin descenso desde 2018")
-claim("1", "PM2,5 sin conjunto fijo", not fixed_sets["PM2.5"], "Ninguna estación tiene la serie completa de PM2,5")
+def triennium(c, first):
+    return sum(set_mean(c, y) for y in range(first, first + 3)) / 3
 
-# horas extremas y avisos de la página 3
+
+fixed_series = {c: {y: set_mean(c, y) for y in YEARS} for c in ("NO2", "PM10")}
+for c, values in fixed_series.items():
+    print(f"conjunto fijo {c} {fixed_sets[c]}: " + ", ".join(f"{y} {v:.2f}" for y, v in values.items()))
+claim("1", "tendencia NO2", fixed_sets["NO2"] == ["funes", "iturrama", "olite", "rotxapea", "tudela"] and triennium("NO2", 2023) < triennium("NO2", 2011),
+      f"el NO2 baja de {es(triennium('NO2', 2011))} µg/m³ de media en 2011–2013 a {es(triennium('NO2', 2023))} en 2023–2025 ({len(fixed_sets['NO2'])} estaciones")
+pm = fixed_series["PM10"]
+fall_total, fall_early = pm[2011] - pm[2025], pm[2011] - pm[2013]
+since = [pm[y] for y in range(2014, 2026)]
+claim("1", "tendencia PM10: la mayor parte de la bajada es anterior a 2013 y después sube y baja",
+      fixed_sets["PM10"] == ["funes", "rotxapea", "sanguesa", "tudela"] and triennium("PM10", 2023) < triennium("PM10", 2011)
+      and fall_early > 0.7 * fall_total and min(since) < pm[2025] < max(since) and abs(pm[2025] - pm[2013]) < 0.3 * fall_early,
+      f"El PM10 baja de {es(triennium('PM10', 2011))} a {es(triennium('PM10', 2023))} ({len(fixed_sets['PM10'])}), pero la mayor parte de la bajada es de 2011 a 2013 "
+      f"({es(pm[2011])} en 2011, {es(pm[2013])} en 2013, {es(pm[2025])} en 2025): desde entonces no hay una mejora clara")
+o3_set = sorted((s for s in stations if all((t := triad(s, y, rd)) and t[0] == 3 for y in (2013, 2025))), key=lambda s: name_of[s])
+o3_pairs = {s: (round_half_up(triad(s, 2013, rd)[1]), round_half_up(triad(s, 2025, rd)[1])) for s in o3_set}
+parts = [f"{name_of[s]} (de {o3_pairs[s][0]:.0f} a {o3_pairs[s][1]:.0f})" for s in o3_set]
+claim("1", "tendencia O3 por medias de trienio",
+      o3_set == ["alsasua", "funes", "iturrama", "tudela"] and all(b < a for a, b in o3_pairs.values()),
+      ", ".join(parts[:-1]) + " y " + parts[-1])
+period = {y: {s: n for s in stations if (n := same_period_days(s, y, rd)) is not None} for y in (2025, 2026)}
+t25, t26 = sum(period[2025].values()), sum(period[2026].values())
+claim("1", "enero–septiembre: más días de ozono en 2026", set(period[2025]) == set(period[2026]) and t26 > t25,
+      f"de enero a septiembre de 2026 hubo más días de ozono sobre 120 que en el mismo periodo de 2025 ({t26} frente a {t25} días-estación)")
+used = set(o3_set) | set(fixed_sets["NO2"]) | set(fixed_sets["PM10"])
+claim("1", "conjuntos fijos sin estaciones de tráfico y sin PM2,5", not any(stations[s]["Tipo"] == "Tráfico" for s in used) and not fixed_sets["PM2.5"],
+      "no incluyen ninguna de tráfico", "Ninguna estación tiene los 15 años evaluables de PM2,5")
+
+
+def manifest_dates(folder):
+    with Path(f"data/{folder}/manifest.csv").open(encoding="utf-8-sig", newline="") as f:
+        return sorted({r["downloaded_at_utc"][:10] for r in csv.DictReader(f)})
+
+
+claim("1", "fechas de descarga en el pie",
+      (manifest_dates("raw"), manifest_dates("eea"), manifest_dates("miteco")) == (["2026-11-20", "2026-12-01"], ["2026-12-01"], ["2026-12-01"]),
+      "descargados el 20/11 y el 01/12/2026", "(descargado el 01/12/2026)", "(descargadas el 01/12/2026)")
+claim("1", "última fecha con datos", max(f for _, _, f, _, _ in daily) == dt.date(2026, 9, 30), "hasta el 30/09")
+
+# ---------- páginas 2 a 4 ----------
+claim("2", "sin incumplimientos diarios en 2026", not (daily_breaches(rd, 2026) or daily_breaches(ue, 2026)), "en 2026 no se observa ninguno")
 by_pollutant = defaultdict(list)
 for row in extreme:
     by_pollutant[row[0]].append(row)
@@ -908,6 +1192,9 @@ allowed = {(c, n): int(threshold(c, n, "Media horaria", 2025, 2025, "Superacione
 claim("3", "horas permitidas y ninguna supone incumplimiento", not (hourly_breaches(rd) or hourly_breaches(ue)),
       f"para el NO2, {allowed[('NO2', rd)]} horas (RD 102/2011) o {allowed[('NO2', ue)]} (UE 2030); para el SO2, "
       f"{allowed[('SO2', rd)]} o {allowed[('SO2', ue)]}")
+claim("3", "guía horaria de NO2 de la OMS",
+      threshold("NO2", oms, "Media horaria", 2025, 2025) in (200.0, None) and sum(above(r[4], 200) for r in by_pollutant["NO2"]) == 3,
+      "(200 µg/m³), de ediciones anteriores, sigue vigente y esas 3 horas la superan")
 o3 = sorted((r["Estacion"], r["Fecha"][:10], int(r["Hora"])) for r in over if r["Contaminante"] == "O3")
 by_measure = table("m_o3")[0]
 claim("3", "tres horas de O3 sobre el umbral de información y ninguna de alerta",
@@ -915,18 +1202,237 @@ claim("3", "tres horas de O3 sobre el umbral de información y ninguna de alerta
       and (int(by_measure["Informacion"]), int(by_measure["Alerta"])) == (3, 0),
       "3 horas de ozono en Tudela - Canraso (11/07/2013, 14:00–17:00 UTC)", "(180 µg/m³)", "(240)")
 fixed = ["alsasua", "funes", "iturrama", "leitza", "olite", "rotxapea", "sanguesa", "tudela", "tudela-ii"]
-fixed_n = {c: {len({s for cc, s, f, _, _ in daily if cc == c and s in fixed and f.year == y and 3 <= f.month <= 6}) for y in (2019, 2020)}
-           for c in ("NO2", "O3", "PM10")}
-claim("3", "conjunto fijo de marzo a junio", fixed_n == {"NO2": {9}, "O3": {8}, "PM10": {9}}, "Nueve estaciones activas en ambos años (con O3 son ocho")
-claim("2", "sin incumplimientos diarios en 2026", not (daily_breaches(rd, 2026) or daily_breaches(ue, 2026)), "en 2026 no se observa ninguno")
-claim("4", "superaciones permitidas del valor objetivo",
+spring = {c: {y: {s for cc, s, f, _, _ in daily if cc == c and f.year == y and 3 <= f.month <= 6} for y in (2019, 2020)} for c in ("NO2", "O3", "PM10")}
+claim("3", "conjunto fijo de marzo a junio",
+      {c: {len(v[y] & set(fixed)) for y in v} for c, v in spring.items()} == {"NO2": {9}, "O3": {8}, "PM10": {9}}
+      and all("plaza-de-la-cruz" in spring["PM10"][y] for y in (2019, 2020)) and "plaza-de-la-cruz" not in spring["NO2"][2020],
+      "Nueve estaciones con NO2 en ambos años (con O3 son ocho", "En PM10 también tiene datos Plaza de la Cruz")
+claim("4", "superaciones permitidas del valor objetivo para la salud",
       (threshold("O3", rd, EIGHT, 2025, 2025, "SuperacionesMax"), threshold("O3", ue, EIGHT, 2025, 2025, "SuperacionesMax")) == (25, 18),
       "se permiten 25 (RD 102/2011) o 18 (UE 2030")
-claim("4", "CO sin superaciones permitidas",
-      all(threshold("CO", n, EIGHT, 2025, 2025, "SuperacionesMax") == 0 for n in (rd, ue)), "ninguna superación permitida")
-claim("1", "última fecha con datos", max(f for _, _, f, _, _ in daily) == dt.date(2026, 9, 30), "hasta el 30/09")
+claim("4", "contraste oficial", same == len(both) and min(olite_years) == 2017,
+      f"el veredicto coincide con la evaluación oficial en los {len(both)} pares comparables (2013–2025)", "Olite no figura en ella hasta 2017")
+claim("4", "guía de CO de 8 h", all(threshold("CO", n, EIGHT, 2025, 2025) == 10 for n in (rd, ue, oms)), "de CO de 8 h (10 mg/m³)")
 
-# el filtro de evaluabilidad de cada visual (las dos vías leen los filtros del PBIR: aquí se fijan)
+# ---------- lo que cambiaría calculando el ozono en UTC (la validez del año, en HEC) ----------
+utc_day = defaultdict(dict)
+for (c, s), values in series.items():
+    if c != "O3":
+        continue
+    shifted = {k - 1: v for k, v in values.items()}
+    means = defaultdict(list)
+    for end in range(min(shifted), max(shifted) + 8):
+        window = [shifted[k] for k in range(end - 7, end + 1) if k in shifted]
+        if len(window) >= 6:
+            means[end // 24].append(sum(window) / len(window))
+    for d, m in means.items():
+        if len(m) >= 18:
+            date = ORIGIN + dt.timedelta(days=d)
+            utc_day[(s, date.year)][date] = round(max(m), 6)
+
+
+def utc_days(s, y, limit):
+    return sum(round_half_up(m) > limit for m in utc_day.get((s, y), {}).values())
+
+
+def utc_triads(norm, maximum):
+    total = 0
+    for s in stations:
+        for end in range(2013, 2026):
+            valid = [y for y in range(end - 2, end + 1) if valid8("O3", s, y, norm)]
+            if utc_day.get((s, end)) and valid:
+                total += round_half_up(sum(utc_days(s, y, 120) for y in valid) / len(valid)) > maximum
+    return total
+
+
+triads_cet = {n: sum(len([y for y in range(2013, 2026) if (t := triad(s, y, n)) and t[2]]) for s in stations) for n in (rd, ue)}
+utc_rows = [
+    ("Three-year pairs above the health target value, RD 102/2011", triads_cet[rd], utc_triads(rd, 25)),
+    ("The same, EU 2030", triads_cet[ue], utc_triads(ue, 18)),
+    ("Station-days above 120 µg/m³, 2011–2025", sum(days_over8("O3", s, y, rd)[0] for s in stations for y in YEARS),
+     sum(utc_days(s, y, 120) for s in stations for y in YEARS)),
+    ("Station-days above 100 µg/m³, 2025", sum(days_over8("O3", s, 2025, oms)[0] for s in stations), sum(utc_days(s, 2025, 100) for s in stations)),
+    ("Station-years above the WHO 8-hour guideline (99th percentile)", sum(who_flag("O3", s, y) == 1 for s in stations for y in YEARS),
+     sum(valid8("O3", s, y, rd) and (v := p99(list(utc_day.get((s, y), {}).values()))) is not None and above(v, 100) for s in stations for y in YEARS))]
+claim("4", "UTC frente a Hora de Europa Central", True, f"así la UE 2030 daría {utc_rows[1][2]} trienios en lugar de {utc_rows[1][1]}")
+
+# ---------- README ----------
+claim("R", "respuesta corta, RD y ozono", spans_ok and max(y for _, y in official_over) <= 2015 and min(olite_years) == 2017,
+      "Funes (three-year periods ending 2013–2014), Olite (2013–2016) and Tudela – Canraso (2013–2015)", "at no station from the period ending 2017 onwards",
+      "does not include Olite before 2017", "records no exceedance after 2015")
+claim("R", "2025 UE", two and none_2025,
+      f"NO2 at {readme_name('felisa-munarriz')} (1 of {ev_no2} assessable stations) and PM2.5 at {readme_name('iturrama')} "
+      f"({en(pm25_iturrama, 0)} µg/m³, random measurements; 1 of {ev_pm25})")
+claim("R", "2025 OMS", w["PM2.5"][0] == w["PM2.5"][1] and q["PM2.5"][0] == q["PM2.5"][1] and q["SO2"][0] == 0 == q["CO"][0],
+      f"{w['NO2'][0]} of {w['NO2'][1]} stations for NO2, {w['PM10'][0]} of {w['PM10'][1]} for PM10 and all {w['PM2.5'][0]} assessable stations for PM2.5",
+      f"{q['NO2'][0]} of {q['NO2'][1]} stations for NO2, {q['PM10'][0]} of {q['PM10'][1]} for PM10 and both stations with continuous PM2.5 measurements",
+      f"the 8-hour ozone guideline by {q['O3'][0]} of {q['O3'][1]}")
+o3_en = ", ".join(f"{readme_name(s)} from {o3_pairs[s][0]:.0f} to {o3_pairs[s][1]:.0f}" for s in o3_set)
+claim("R", "tendencia", True,
+      f"NO2 falls from {en(triennium('NO2', 2011))} µg/m³ (mean of 2011–2013) to {en(triennium('NO2', 2023))} (2023–2025)",
+      f"PM10 falls from {en(triennium('PM10', 2011))} to {en(triennium('PM10', 2023))} ({len(fixed_sets['PM10'])} stations)",
+      f"({en(pm[2011])} in 2011, {en(pm[2013])} in 2013, {en(pm[2025])} in 2025)", o3_en, f"({t26} against {t25} station-days)")
+
+LABEL = {"NO2": "NO2", "PM10": "PM10", "PM2.5": "PM2.5", "SO2": "SO2", "BENCENO": "Benzene"}
+rows_ = []
+for c, label in LABEL.items():
+    pairs = sorted((s, y) for cc, s, y in pairs_with_data if cc == c and y <= 2025)
+    ev = [(s, y) for s, y in pairs if evaluable(c, s, y) == 1]
+    insuf = sum(evaluable(c, s, y) == 0 and not uncorrected(c, s, y) for s, y in pairs)
+    unc = sum(uncorrected(c, s, y) for s, y in pairs)
+    cells = [sum(s in annual_over(c, n, y)[0] for s, y in ev) if has_threshold(c, n, "Media anual") else "no annual threshold" for n in (rd, ue, oms)]
+    rows_.append(f"| {label} | {len(ev)} | {insuf} / {unc} | " + " | ".join(str(x) for x in cells) + " |")
+claim("R", "tabla de medias anuales", True, *rows_)
+
+pm10_days = sum(n for y in YEARS for n in daily_over("PM10", rd, y).values())
+so2_days = sum(n for y in YEARS for n in daily_over("SO2", rd, y).values())
+ue_breaches = [b for y in YEARS for b in daily_breaches(ue, y)]
+per = {c: sum(b[0] == c for b in ue_breaches) for c in ("NO2", "PM10", "PM2.5")}
+co_daily = sum(n for y in YEARS for n in daily_over("CO", ue, y).values())
+claim("R", "límites diarios", not rd_daily and so2_days == 0 and co_daily == 0 and sum(per.values()) == len(ue_breaches),
+      f"{pm10_days} station-days of PM10 above 50 µg/m³ and none of SO2 above 125 µg/m³",
+      f"{len(ue_breaches)} station-years with more exceedances than allowed (NO2 {per['NO2']}, PM10 {per['PM10']}, PM2.5 {per['PM2.5']})")
+every = {}
+for c in ("NO2", "PM10", "PM2.5", "SO2", "CO", "O3"):
+    flags = [f for s in stations for y in YEARS if (f := who_flag(c, s, y)) is not None]
+    every[c] = (sum(flags), len(flags))
+claim("R", "guías de corto plazo de la OMS", True,
+      f"NO2 {every['NO2'][0]} of {every['NO2'][1]} station-years, PM10 {every['PM10'][0]} of {every['PM10'][1]}, PM2.5 {every['PM2.5'][0]} of {every['PM2.5'][1]}, "
+      f"SO2 {every['SO2'][0]} of {every['SO2'][1]}, CO {every['CO'][0]} of {every['CO'][1]}; 8-hour ozone, {every['O3'][0]} of {every['O3'][1]}")
+
+
+def thousands(n):
+    return f"{n:,}"
+
+
+def o3_row(label, values):
+    return f"| {label} | " + " | ".join(thousands(x) if isinstance(x, int) else x for x in values) + " |"
+
+
+none_valid = {n: sum(t[0] == 0 for s in stations for y in range(2013, 2026) if (t := triad(s, y, n))) for n in (rd, ue)}
+days_all = [sum(days_over8("O3", s, y, n)[0] for s in stations for y in YEARS) for n in (rd, ue, oms)]
+by_year = {y: [sum(m for s in stations if (m := same_period_days(s, y, n)) is not None) for n in (rd, ue, oms)] for y in (2025, 2026)}
+co8 = [sum(days_over8("CO", s, y, n)[0] or 0 for s in stations for y in YEARS) for n in (rd, ue, oms)]
+claim("R", "tabla de ozono y CO", True,
+      o3_row("O3 station × three-year pairs above the health target value (2013–2025)", [triads_cet[rd], triads_cet[ue], "no target value"]),
+      o3_row("O3 pairs without any valid year", [none_valid[rd], none_valid[ue], "–"]),
+      o3_row("O3 station-days above the threshold, 2011–2025 (120 / 120 / 100 µg/m³)", days_all),
+      o3_row("The same, January–September 2025", by_year[2025]), o3_row("The same, January–September 2026", by_year[2026]),
+      o3_row("O3 station-years above the 8-hour guideline (99th percentile), 2011–2025", ["–", "–", f"{every['O3'][0]} of {every['O3'][1]}"]),
+      o3_row("CO station-days above 10 mg/m³ (8-hour), 2011–2025", co8))
+claim("R", "contraste oficial de ozono", same == len(both),
+      f"in all {len(both)} station × period pairs that both assess (mean identical in {exact}, within ±1 day in {within})")
+claim("R", "tabla UTC", True, *[f"| {a} | {thousands(int(b))} | {thousands(int(c_))} |" for a, b, c_ in utc_rows])
+
+
+# sensibilidad del veredicto OMS al método del percentil
+def rank_up(v):
+    return v[-(-99 * len(v) // 100) - 1]
+
+
+def inclusive(v):
+    h = (len(v) - 1) * 0.99
+    lo = int(h)
+    return v[lo] + (h - lo) * (v[min(lo + 1, len(v) - 1)] - v[lo])
+
+
+def exclusive(v):
+    h = (len(v) + 1) * 0.99 - 1
+    lo = int(h)
+    return v[-1] if lo >= len(v) - 1 else v[lo] + (h - lo) * (v[lo + 1] - v[lo])
+
+
+base = {(c, s, y): f for c in ("NO2", "PM10", "PM2.5", "SO2", "CO", "O3") for s in stations for y in YEARS if (f := who_flag(c, s, y)) is not None}
+methods = [("Position 0.99 N rounded up", lambda v, g: above(rank_up(v), g)),
+           ("Linear interpolation, inclusive (Excel, DAX `PERCENTILE.INC`)", lambda v, g: above(inclusive(v), g)),
+           ("Linear interpolation, exclusive (`PERCENTILE.EXC`)", lambda v, g: above(exclusive(v), g)),
+           ("More than 3 days above the guideline", lambda v, g: sum(above(x, g) for x in v) > 3),
+           ("More than 4 days above the guideline", lambda v, g: sum(above(x, g) for x in v) > 4)]
+lines = [f"| Position 0.99 N rounded (used here) | {sum(base.values())} | – |"]
+ranges = {c: [q[c][0]] for c in ("NO2", "PM10", "PM2.5", "O3")}
+for label, method in methods:
+    flags = {k: int(method(sorted(short_values(*k)), short_limit(k[0], oms, k[2]))) for k in base}
+    lines.append(f"| {label} | {sum(flags.values())} | {sum(flags[k] != base[k] for k in base)} |")
+    for c in ranges:
+        ranges[c].append(sum(v for k, v in flags.items() if k[0] == c and k[2] == 2025))
+spread = {c: (min(v), max(v)) for c, v in ranges.items()}
+print("percentil, 2025 (mínimo y máximo entre métodos):", spread, "| válidas:", len(base))
+claim("R", "sensibilidad del percentil", spread["NO2"][0] == spread["NO2"][1] and spread["PM2.5"][0] == spread["PM2.5"][1],
+      f"Station-years above (of {len(base)})", *lines,
+      f"PM10 between {spread['PM10'][0]} and {spread['PM10'][1]} and ozone between {spread['O3'][0]} and {spread['O3'][1]}")
+
+stations_no2 = [("iturrama", 2011, 2025), ("rotxapea", 2011, 2025), ("plaza-de-la-cruz", 2011, 2019), ("felisa-munarriz", 2021, 2025)]
+claim("R", "NO2 por estación", all(evaluable("NO2", s, y) == 1 for s, a, b in stations_no2 for y in (a, b)),
+      *[en(mean_of("NO2", s, y)) for s, a, b in stations_no2 for y in (a, b)])
+model = table("d_modelo")[0]
+counts_ok = int(model["Hechos"]) == sum(n for *_, n, _t in daily) and int(model["Muestreo"]) == sum(v[0] for v in sampled.values())
+claim("R", "tamaño del modelo", counts_ok,
+      f"| `FactMedicion` | {int(model['Hechos']):,} |", f"| `FactMaximo8h` | {int(model['Maximos']):,} |",
+      f"| `FactMuestreo` | {int(model['Muestreo']):,} |", f"| `Umbrales` | {len(umbrales)} |",
+      f"Holds the {model['Medidas']} DAX measures ({model['Ocultas']} of them hidden")
+claim("R", "muestreo aleatorio", True, f"In {len(sampled)} station-years of PM2.5")
+
+network = {y: len({s for _, s, f, _, _ in daily if f.year == y}) for y in range(2011, 2027)}
+claim("R", "tamaño de la red", (min(network.values()), max(network.values())) == (9, 11)
+      and sorted(y for y, n in network.items() if n == 11) == [2020, 2023, 2024, 2025, 2026], "(9 to 11 stations; 11 in 2020 and since 2023)")
+spans_ue = []
+for s in sorted(stations, key=lambda x: name_of[x]):
+    ends = [y for y in range(2013, 2026) if (t := triad(s, y, ue)) and t[2]]
+    if ends:
+        assert len(ends) == ends[-1] - ends[0] + 1, (s, ends)
+        span = f"{ends[0]}–{ends[-1]}" if len(ends) > 1 else ("period ending " + str(ends[0]) if not spans_ue else str(ends[0]))
+        spans_ue.append(f"{readme_name(s)} ({span})")
+claim("R", "estaciones sobre el objetivo UE 2030", True, ", ".join(spans_ue[:-1]) + " and " + spans_ue[-1])
+highest_co = max(m for (c, s, y), d in day8.items() if c == "CO" and y <= 2025 for m in d.values() if m is not None)
+claim("R", "máximo de CO", True, f"The highest CO value is {en(highest_co)} mg/m³")
+no2_recent = {s for y in range(2021, 2026) for s in annual_over("NO2", ue, y)[0]}
+claim("R", "solo Milagrosa sobre el NO2 anual UE 2030 en 2021–2025", no2_recent == {"felisa-munarriz"},
+      "the only station above the EU 2030 annual NO2 limit (20 µg/m³) in 2021–2025")
+hour_rows = []
+for c, s, f, h, value in sorted(extreme, key=lambda r: (r[0] != "SO2", r[2], r[3])):
+    utc = dt.datetime.fromisoformat(f) + dt.timedelta(hours=h)
+    hour_rows.append(f"| {c} | {value:.0f} | {utc:%d/%m/%Y %H:%M} | {official(utc):%d/%m/%Y %H:%M} |")
+claim("R", "tabla de horas sobre un límite horario", True, *hour_rows)
+with Path("data/ref/particulas_version.csv").open(encoding="utf-8-sig", newline="") as f:
+    versions = list(csv.DictReader(f, delimiter=";"))
+
+
+def origin_count(c, *origins):
+    return sum(r["Contaminante"] == c and r["Origen"] in origins for r in versions)
+
+
+origin_rows = [("Navarre files (PM10 or PM2.5)", origin_count("PM10", "CSV"), origin_count("PM2.5", "CSV")),
+               ("Navarre files, PM10R", origin_count("PM10", "PM10R"), "–"),
+               ("EEA", origin_count("PM10", "AEMA"), origin_count("PM2.5", "AEMA")),
+               ("Not corrected (nothing reproduces the figure, or there is none to compare with)",
+                origin_count("PM10", "Sin corregir"), origin_count("PM2.5", "Sin corregir")),
+               ("Not contrasted (2026)", origin_count("PM10", "No contrastado"), origin_count("PM2.5", "No contrastado"))]
+claim("R", "tabla de origen de las partículas", True, *[f"| {a} | {b} | {c} |" for a, b, c in origin_rows])
+unc_pm10 = [r for r in versions if r["Contaminante"] == "PM10" and r["Origen"] == "Sin corregir"]
+claim("R", "PM10 sin corregir sin cifra oficial", True,
+      f"({sum(not r['MinisterioMedia'] and not r['Referencia'] for r in unc_pm10)} of the {len(unc_pm10)} PM10 cases)")
+dates = defaultdict(list)
+for r in table("d_muestreo"):
+    dates[(r["E"], int(r["F"][:4]))].append(dt.date.fromisoformat(r["F"][:10]))
+shares = [len(v) / year_days(k[1]) for k, v in dates.items()]
+eight_weeks = all({d.month for d in dates[(s, 2022)]} >= {2, 5, 8, 11, 12} and min(dates[(s, 2022)]).month == 2
+                  and max(dates[(s, 2022)]).month == 12 and len(dates[(s, 2022)]) == 56 for s in ("alsasua", "leitza"))
+claim("R", "cobertura y reparto del muestreo",
+      eight_weeks and all(len({d.month for d in v}) == 12 for (s, y), v in dates.items() if s == "iturrama")
+      and sorted(y for s, y in dates if s == "iturrama") == [2013, *range(2016, 2026)],
+      f"Coverage here is {min(shares) * 100:.0f}–{max(shares) * 100:.0f} %")
+late = ("PM10", "felisa-munarriz", 2020)
+late_n, late_t = annual[late]
+late_days = [t / n for c, s, f, n, t in daily if (c, s, f.year) == late and n >= 18]
+adds = [n for n in (rd, ue, oms) if above(late_t / late_n, threshold("PM10", n, "Media anual", 2020, 2020))]
+adds += [n for n in (rd, ue) if sum(above(v, threshold("PM10", n, "Media diaria", 2020, 2020)) for v in late_days)
+         > threshold("PM10", n, "Media diaria", 2020, 2020, "SuperacionesMax")]
+adds += ["P99"] if above(p99(late_days), short_limit("PM10", oms, 2020)) else []
+first_day = min(f for c, s, f, _, _ in daily if (c, s, f.year) == late)
+claim("R", "Milagrosa 2020", first_day == dt.date(2020, 9, 18) and evaluable(*late) == 0 and not adds,
+      f"({late_n / (year_days(2020) * 24) * 100:.0f} % of the hours, mean {late_t / late_n:.0f} µg/m³)", "the station started on 18 September")
+
+# ---------- filtros que las dos vías leen del PBIR: aquí se fijan ----------
 wanted = {"Media anual por estación (µg/m³)": 1, "Estaciones evaluables ese año": 1,
           "Fuera de la evaluación ese año": 0, "Años fuera del recuento y su motivo": 0}
 found = {v["title"]: [item for m, item in v["mfilters"] if m == "Estación evaluable"] for v in report if v["title"] in wanted}
@@ -935,6 +1441,15 @@ checks.append(("filtro de estación evaluable en ranking, tabla y listas de excl
 by_group = [v["measures"] for v in report if v["title"] in ("Por tipo de estación (µg/m³)", "Por área (µg/m³)")]
 checks.append(("por tipo y por área usan la media de estaciones evaluables",
                by_group == [["Concentración media (estaciones evaluables)"]] * 2, []))
+wanted_lists = {"Superaciones de corto plazo, todos los años completos": [("Superación de corto plazo (par)", (2, 1))],
+                "Superaciones de la media anual, todos los años completos": [("Estaciones-año sobre umbral anual", (2, 1))]}
+found = {v["title"]: v["mfilters"] for v in report if v["title"] in wanted_lists}
+checks.append(("filtro de las listas de superaciones", found == wanted_lists, [] if found == wanted_lists else [found]))
+period_filters = [sorted((e, p, k, tuple(r) if isinstance(r, (list, tuple)) else r) for e, p, k, r in v["cols"] if e == "DimFecha")
+                  for v in report if v["totals"]]
+wanted_period = [[("DimFecha", "Año", "in", (2025, 2026)), ("DimFecha", "Mes", "cmp", (4, 9))]]
+checks.append(("matriz de ozono limitada a enero–septiembre de 2025 y 2026, con totales", period_filters == wanted_period,
+               [] if period_filters == wanted_period else [period_filters]))
 
 print("texto | coincide | fragmentos no encontrados")
 text_fail = 0

@@ -1,8 +1,8 @@
 # Estado del proyecto — Power BI · Datos abiertos de Navarra
 
-Última actualización: 2026-12-01 (segunda ronda tras la revisión independiente, sección 20).
+Última actualización: 2026-12-01 (segunda ronda tras la revisión independiente: modelo, informe de cuatro páginas, README y verificación; sección 20).
 
-**Proyecto terminado en su alcance actual** (modelo, informe y README). Ver la sección 13 (informe) y la sección 11 (pendientes opcionales). README en inglés en la raíz; capturas en `docs/img/` (vista por defecto: RD 102/2011, NO2). Las cifras del README se recalcularon con consultas directas sobre `FactMedicion` (30/11).
+**Estado vigente:** secciones 15–20. Lo anterior se conserva como historial; donde choca, manda la sección más reciente. README en inglés en la raíz; capturas en `docs/img/` (vista por defecto: RD 102/2011, NO2). Las cifras del README y de los textos del informe las comprueba `script/verify.py`.
 
 ## 1. Dataset
 **Calidad del aire: datos de las estaciones distribuidas por Navarra** — un dataset por año (2011–2026), un CSV por estación y año, datos validados, licencia **CC BY 4.0** (atribución + indicar cambios + no insinuar respaldo oficial).
@@ -10,7 +10,7 @@
 - Distribución correcta: "Datos estación X" (CSV sin sufijo, `.../download/x_AAAA.csv`). Las que llevan sufijo ("- CSV", "- JSON"…) son volcados del datastore → no usar.
 - Carpeta local: `C:\DATA\datoscalidaddelaire` (`script\`, `data\raw\`, `data\ref\`, `data\profile\`, `powerbi\`). Git Bash: `cd /c/DATA/datoscalidaddelaire`.
 - **Descarga completa hecha el 2026-11-20:** 152 ficheros, 0 fallos, checksums del `manifest.csv` verificados. 2026 llega hasta el 30/09/2026. Copia comprimida en `data\raw.zip`.
-- **Carpetas `2014\`–`2026\` en la raíz:** copia parcial (3 ficheros por año, 39 en total), idénticos por sha256 a los de `data\raw\` (comprobado el 30/11). Ignoradas por Git; pendientes de limpieza.
+- Las carpetas `2014\`–`2026\` de la raíz (copia parcial, comprobada el 30/11) **ya no existen** (comprobado el 01/12). Siguen ignoradas por Git.
 - **Git:** quedan fuera `data\raw\` (salvo `manifest.csv`), `data\raw.zip`, el shapefile, `data\profile\`, las carpetas de años y los `.pbix`.
 - **Estaciones (referencia):** dataset "Red de control de la calidad del aire" (Comunidad Foral de Navarra, CC BY 4.0), shapefile https://idena.navarra.es/descargas/POLUCI_Sym_CalidadAire.zip → descomprimido en `data\ref\estaciones\` → `script/estaciones_shp_a_csv.py` → `data\ref\estaciones.csv` (`;`, UTF-8). El .dbf está en Windows-1252 (sin .cpg). 11 estaciones activas; campos: FEATURE, CESTACION, CEIONET, ESTACION, ANA* (analizadores), URL, X25830, Y25830 (ETRS89 / UTM 30N), TIPO, AREAS, ZONA (= entorno: AGRICOLA, RESIDENCIAL/COMERCIAL…, **no** la zona de calidad del aire), DIRECCION, FECHAINI, BEGINLIFE.
 
@@ -69,6 +69,8 @@
 - PM2.5: solo por estación y periodo disponible.
 
 ### Hallazgos hasta ahora (sin el PM10R de 2011; recuentos anuales con el criterio de validez)
+> **[SUSTITUIDO]** Cifras del 30/11, anteriores a la serie única, a los ficheros que faltaban y a la segunda ronda. Las vigentes están en `README.md` y en las secciones 17–20.
+
 - **RD 102/2011 (ley vigente): 0 incumplimientos** en media anual de NO2, superaciones horarias (NO2, SO2) y superaciones diarias (PM10, PM10R, SO2). Máximo NO2 anual: 39,55 (Plaza de la Cruz 2011, límite 40). Máximo NO2 horario: 183,8 (límite 200). Máximo de días PM10 > 50 en un par estación × año: 13 (Iturrama 2011; permitidos 35).
 - **UE 2030:** NO2 anual > 20 en **20 pares estación × año evaluables** (Felisa Munárriz 2021–2025; Iturrama 2011–2014 y 2016–2019; Plaza de la Cruz 2011–2013; Rotxapea 2011–2014). Fuera del recuento: Felisa Munárriz 2020 (cobertura 26 %) y 2026 (parcial), ambos también sobre 20. Incumplimientos diarios (13 pares):
   - NO2 (10): Plaza de la Cruz 2011 (82 días) y 2012 (54); Iturrama 2012 (32), 2011 (26), 2014 (24), 2017 (21), 2013 (19); Felisa Munárriz 2022 (27), 2023 (22); Rotxapea 2011 (26).
@@ -89,7 +91,7 @@ Relaciones: todas \*:1, filtro cruzado **único**, activas. Integridad validada 
 | **FactMuestreo** | 1.389 | Estacion, Fecha, Contaminante, Valor | Series diarias de PM2.5 de mediciones aleatorias (sección 20); columnas ocultas |
 | **Umbrales** | 38 | Contaminante, Norma, TipoValor, Indicador, Valor, SuperacionesMax, AñoDesde, AñoHasta, Notas | Relacionada con DimContaminante (\*:1). Sin filas de PM10R desde el 01/12; CO octohorario con 0 superaciones |
 | **HorasSobreLimite** | 4 | Estación, Contaminante, Fecha y hora (UTC), Hora oficial, Orden, Valor | Tabla calculada DAX sin relaciones (sección 18); `Orden` y `Valor` ocultas |
-| **_Medidas** | 0 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). 41 medidas; ver la sección 12 |
+| **_Medidas** | 0 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). 54 medidas; ver las secciones 12, 18 y 20 |
 
 ### Umbrales — estructura (consultada el 25/11)
 - Norma: `OMS 2021` (11 filas), `RD 102/2011` (16), `UE 2030` (16).
@@ -142,9 +144,12 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - `download_data.py` — descarga desde la API CKAN, `data/raw/manifest.csv` con sha256.
 - `profile_raw.py` — perfilado de solo lectura → `data/profile/`. Resultado (20/11): 152 ficheros; 0 sin mapear; 1 con conflictos (Funes 2012); 1 con filas fuera del año (Arguedas 2012); 24 negativos.
 - `estaciones_shp_a_csv.py` — shapefile de estaciones → `data/ref/estaciones.csv` (prueba UTF-8, cp1252, latin-1; pyshp). Ejecutado el 24/11: cp1252, 11 registros.
+- `download_eea.py`, `download_miteco.py` y `elegir_particulas.py` (01/12) — series de la AEMA, evaluaciones del Ministerio y elección de la versión de partículas (secciones 17 y 20).
 - `verify.py` + `q_tsv.ps1` (01/12) — verifican por dos vías las cifras y avisos del informe; uso en la cabecera de cada uno. Solo lectura. Las cifras de los textos fijos se recalculan y se buscan en el informe: si cambian los datos, las comprobaciones fallan hasta actualizar los textos.
 
 ## 9. Power Query — consultas
+> Recuentos de filas del 24/11 (152 ficheros). Hoy son 160 y hay consultas nuevas: ver las secciones 16, 17 y 20.
+
 | Consulta | Carga | Contenido |
 |---|---|---|
 | `RutaRaw` | — | Parámetro texto `C:\DATA\datoscalidaddelaire\data\raw\` |
@@ -239,13 +244,14 @@ Cifras esperadas calculadas **antes** de cambiar el modelo, con una consulta dir
 ## 11. Siguiente — retomar aquí
 1. ✅ Medidas base. 2. ✅ Umbrales y superaciones permitidas. 3. ✅ Indicadores anual, horario y diario. ✅ Pasos 25 y 26. ✅ Criterio de validez anual y descripciones (30/11).
 
-**Pendiente:**
-- Opcional: `Estaciones-año que incumplen (horario)` (hoy sería 0 en todo).
-4. Pendientes de diseño: máxima diaria de la media móvil de 8 h (O3, CO) — DAX frente a precálculo en Power Query (regla: ≥ 6 h por media de 8 h y ≥ 18 medias por día); comparaciones con 2026 a igualdad de periodo.
-5. Opcional: mapa de estaciones (convertir X25830/Y25830 a latitud/longitud).
-6. Mantenimiento: limpiar las carpetas de años de la raíz.
+**Pendiente (a 01/12, tras la segunda ronda):**
+- Probar a mano los clics en segmentadores y visuales.
+- Opcional: `Estaciones-año que incumplen (horario)` (hoy sería 0 en todo); mapa de estaciones.
+- Borrar `docs/wip/` (copia intermedia antigua, sin versionar).
 
 ## 13. Informe (PBIR) — 30/11
+> **[SUSTITUIDO]** Informe de tres páginas. El vigente tiene cuatro: secciones 19 y 20. Las trampas de PBIR y las herramientas siguen valiendo.
+
 Brief: `docs/brief_informe.md`. Tres páginas de 1600 px: `1. Evolución` (10 objetos, 5 con datos), `2. Dónde` (12, 7 con datos), `3. Cuándo` (12, 6 con datos). Sin medidas nuevas; el modelo no se tocó en este bloque.
 
 ### Decisiones
@@ -283,7 +289,7 @@ Brief: `docs/brief_informe.md`. Tres páginas de 1600 px: `1. Evolución` (10 ob
 - **Validaciones:** validador con 0 errores (aviso conocido del esquema 3.4.0); capturas con RD/NO2, OMS/PM10 y UE 2030/PM10R; `script/verify.py`: 23 visuales, **24.256 comparaciones, 0 diferencias**, 9 de 9 textos; DimFecha 5.844 días, 0 diferencias. Con tres errores introducidos a propósito, detecta 45 y 75 diferencias y 1 texto erróneo.
 - **No verificado:** clics en segmentadores y visuales; aspecto de combinaciones no capturadas. Los gráficos de barras y el mensual quedan en blanco sin texto cuando no hay datos.
 
-## 14. Indicadores de 8 horas — norma y prototipo (01/12, **sin implementar**)
+## 14. Indicadores de 8 horas — norma y prototipo (01/12; **implementados después, sección 15**)
 
 ### Fuente
 RD 102/2011, texto consolidado del BOE, **BOE-A-2011-1645**, "Última modificación: 25 de enero de 2023". PDF: https://www.boe.es/buscar/pdf/2011/BOE-A-2011-1645-consolidado.pdf, descargado el 01/12 (sha256 `c7bfd16ba9972856b1f180a68e12a9a4ec4880232e5e13b92198a91dfd6d9017`; no se versiona). No consta derogación en el texto. El anexo I fue modificado por el art. 1.6 del RD 34/2023; los pasajes citados aquí figuran también en el PDF original de 2011.
@@ -675,7 +681,7 @@ Corrige la sección 14: la base de los informes oficiales **sí está confirmada
 ### Modelo
 - Tabla `FactMuestreo` (Power Query): 1.389 muestras diarias, 13 estaciones-año de `data/ref/pm25_muestreo.csv` (la genera `elegir_particulas.py`; elige la serie diaria cuando ninguna versión horaria reproduce la cifra del Ministerio, la diaria sí y cubre al menos el 14 % de los días). Relaciones con estación, fecha y contaminante. El refresco falla si una serie no tiene las muestras anotadas. Iturrama 2013 deja de ser «Sin corregir».
 - `Umbrales` (38 filas): se añade la guía de CO de 8 h de la OMS; notas de percentil 99 y de «protección de la salud».
-- Medidas (53): nuevas `Es muestreo`, `Media anual`, `Cobertura anual`, `Tipo de medición`, `Percentil 99 diario`, `Percentil 99 máx. 8 h`, `Percentil 99 de corto plazo`, `Percentil 99 (OMS)`, `Umbral de corto plazo`, `Estación-año sobre la guía OMS (percentil 99)`, `Estaciones-año sobre la guía OMS (percentil 99)`, `Superación de corto plazo (par)`, `Días sobre el umbral de corto plazo`.
+- Medidas (54, contando `Texto vacío - superaciones anuales`, creada para el informe): nuevas `Es muestreo`, `Media anual`, `Cobertura anual`, `Tipo de medición`, `Percentil 99 diario`, `Percentil 99 máx. 8 h`, `Percentil 99 de corto plazo`, `Percentil 99 (OMS)`, `Umbral de corto plazo`, `Estación-año sobre la guía OMS (percentil 99)`, `Estaciones-año sobre la guía OMS (percentil 99)`, `Superación de corto plazo (par)`, `Días sobre el umbral de corto plazo`.
 - Renombradas: `O3 trienio (texto)` → `Ozono salud (texto)`; `Fondo O3 trienio` → `Fondo ozono salud`; `Estaciones-trienio que superan el valor objetivo (O3)` → `Estaciones-trienio sobre el valor objetivo para la salud (O3)`; `Texto vacío - incumplimientos diarios` → `Texto vacío - superaciones de corto plazo`. Eliminada `Texto vacío - valor objetivo O3`.
 - `Estación evaluable`: con muestreo, 1; en ozono, año válido del RD; resto, como antes. Los recuentos anuales, las marcas, los avisos y la media por tipo y área usan `Media anual` y esta medida.
 
@@ -700,7 +706,43 @@ Corrige la sección 14: la base de los informes oficiales **sí está confirmada
 | Matriz de ozono (RD y UE sin cambios; OMS por percentil) | 382, 0 |
 | Matriz de PM2.5 | 30, 0 |
 | `Umbrales` | solo la fila nueva de CO y las notas |
-| 53 medidas | válidas y con descripción |
+| 53 medidas (54 después) | válidas y con descripción |
+
+### Respuestas y decisiones tras revisar el modelo (01/12)
+**Aprobado:** conjunto fijo del ozono; método del percentil 99; reglas de validez.
+
+**Percentil 99: cuántos veredictos cambiarían con otro método** (572 estaciones-año válidas; con el método del proyecto, 239 sobre la guía):
+
+| Método | Sobre la guía | Veredictos que cambian | Por contaminante | En 2025 |
+|---|---|---|---|---|
+| Posición 0,99 N redondeada (proyecto) | 239 | — | — | NO2 5, PM10 2, PM2.5 2, O3 7 |
+| Posición 0,99 N redondeada hacia arriba | 247 | 8 (todos a «supera») | NO2 3, PM10 4, O3 1 | pasa a superar O3 Olite |
+| Interpolación lineal inclusiva (`PERCENTILE.INC`) | 241 | 12 (7 suben, 5 bajan) | NO2 2, PM10 9, O3 1 | O3 Olite |
+| Interpolación lineal exclusiva (`PERCENTILE.EXC`) | 256 | 17 (todos suben) | NO2 5, PM10 11, O3 1 | O3 Olite; PM10 Milagrosa, Olite, Rochapea |
+| Más de 3 días sobre la guía | 247 | 8 (todos suben) | NO2 3, PM10 4, O3 1 | O3 Olite |
+| Más de 4 días sobre la guía | 229 | 10 (todos bajan) | PM10 9, SO2 1 | PM10 Tudela - Centro deja de superar |
+
+En 2025, entre los seis métodos: NO2 5 y PM2.5 2 estables; PM10 entre 1 y 5; O3 entre 7 y 8. Recogido en el README.
+
+**Muestreo aleatorio de PM2.5 y percentil (confirmado):** en las 13 estaciones-año, `Estación evaluable` = 1 y la media anual cuenta (9 sobre la UE 2030: Altsasu 2022, Iturrama 2018 y 2020–2025, Leitza 2022); el percentil 99, el indicador OMS y los días sobre umbral (OMS y UE) son BLANK en las 13. Reparto: Iturrama, los 12 meses; Altsasu y Leitza 2022, 56 muestras en ocho semanas repartidas de febrero a diciembre (en Leitza, alguna partida entre dos meses).
+
+**Pamplona - Milagrosa 2020, PM10: se mantiene «Datos insuficientes».** Primera medida el 18/09/2020; horas por mes: septiembre 287, octubre 736, noviembre 616, diciembre 737; cobertura 27,05 % (la misma que da el Ministerio); media 14,19. El Ministerio la usa como medición indicativa (VLA 14, «<VLA»; VLD 0 días, P90,4 = 21). El proyecto no: no es un muestreo repartido en el año, sino una estación que empezó en septiembre, y el anexo V exige distribución uniforme. Incluirla no añadiría ninguna superación (comprobado en `verify.py`).
+
+**Las dos filas «>VOV» de 2022** no son las de PM2.5 de Altsasu y Leitza (esas **sí** están incluidas: 15,05 y 12,64, sobre la UE 2030). Son filas de **ozono, protección de la vegetación** (AOT40, media de 5 años) de **Funes (14.445; zona ES1506, Ribera)** y **Altsasu (8.407; zona ES1507)**, con `SIT` = 4 y etiqueta «>VOV» pese a estar por debajo de 18.000. La hoja de zonas del mismo libro (`G_Cumplimiento`) marca ambas zonas «<VOV», y en toda España las filas `SIT` 4 «>VOV» de ese año son todas ≤ 18.000 (las `SIT` 5, > 18.000): incoherencia de etiquetado; no se citan como superación.
+
+**Olite:** la respuesta principal dice que los datos del proyecto muestran la superación y que la evaluación oficial no incluye a Olite antes de 2017 ni recoge superaciones después de 2015.
+
+### Informe (cambios de la segunda ronda)
+- Todas las páginas: ninguna selección en un objeto con datos filtra otro; pie con URL de la licencia, fechas de descarga, regla de serie única matizada y base horaria.
+- P1: respuesta principal nueva (texto fijo). P2: media anual y cobertura con muestreo, listas de superaciones de corto plazo y anuales de todos los contaminantes, matriz PM2.5 con azul para mediciones aleatorias. P3: días sobre umbral diario de los cinco contaminantes que lo tienen; textos de marzo–junio y de la guía horaria de NO2. P4: sin filtro de página; ozono para la salud (trienio o percentil 99), comparación enero–septiembre 2025–2026 con total, nota sobre vegetación, contraste oficial y UTC.
+- Redacción corregida al verificar: la tendencia del PM10 iba a decir «casi toda la bajada es anterior a 2013»; los datos dan 2,8 de 3,6 µg/m³ entre 2011 y 2013, así que dice «la mayor parte». En 24 h, la frase de PM2.5 dice «las 2 con medición continua» para no confundirlas con las 3 evaluables en la media anual.
+
+### Verificación (`script/verify.py` ampliado)
+- Segunda vía nueva: mediciones aleatorias desde `FactMuestreo`, percentil 99, listas de superaciones, matriz de enero–septiembre con sus totales, contraste oficial desde las hojas del Ministerio (necesita `openpyxl`), cifras del README y condición reforzada de la tendencia del PM10.
+- Resultado: 31 visuales, **26.666 comparaciones, 0 diferencias**; **51 de 51** comprobaciones de textos (informe y README); contraste oficial 104 pares, mismo veredicto 104, media idéntica 83, a ±1 94; `DimFecha` 0 diferencias.
+- Mutaciones: control sin cambios correcto y 11 de 11 alteraciones detectadas (textos del informe, cifras del README, una muestra, un total, una tabla y un filtro).
+- Capturas revisadas: las cuatro páginas con RD/NO2; páginas 2 y 4 con OMS. No probado: clics a mano.
+- No comprobado automáticamente: las frases tomadas del informe en PDF del Ministerio (vegetación 2014–2017 y 2019; «desde 2015 no se ha superado») y la incertidumbre del 25 % del muestreo.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)

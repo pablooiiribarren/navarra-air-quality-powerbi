@@ -16,20 +16,20 @@ Three references are compared, one at a time, with a single-select slicer:
 
 ## Short answer
 
-- **Spanish law (RD 102/2011):** no breach of a limit value is observed in the data that can be assessed. Ozone did exceed its **target value** at Funes (three-year periods ending 2013–2014), Olite (2013–2016) and Tudela – Canraso (2013–2015); at no station from the period ending 2017 onwards. Funes and Tudela match the official assessment; Olite is not in it for those years.
-- **2025, the last complete year, against EU 2030:** only one limit is exceeded, the annual NO2 limit at Pamplona – Milagrosa (1 of 11 assessable stations). There is no daily or hourly breach, the ozone target value (2023–2025) is not exceeded and no day is above a CO limit.
-- **2025 against the WHO guidelines:** the annual guideline is exceeded by 5 of 11 stations for NO2, 3 of 11 for PM10 and both assessable stations for PM2.5, and 8 of the 10 stations measuring ozone have days above 100 µg/m³.
-- **Is it improving?** Yes, on a fixed set of stations (at least 90 % of the hours and comparable data in all 15 years). From 2011 to 2025, NO2 falls from 16.4 to 9.6 µg/m³ (5 stations) and ozone days above 120 µg/m³ from 95 to 30 (4 stations). PM10 falls less and unevenly, from 18.2 to 14.6 µg/m³ (4 stations), with no decrease since 2018. No station has a complete PM2.5 series. Weather is not controlled for.
+- **Spanish law (RD 102/2011):** no breach of a limit value is observed in the data that can be assessed. In ozone, the project's data show the **target value for the protection of health** exceeded at Funes (three-year periods ending 2013–2014), Olite (2013–2016) and Tudela – Canraso (2013–2015), and at no station from the period ending 2017 onwards. The official assessment agrees on Funes and Tudela, does not include Olite before 2017 and records no exceedance after 2015. The ozone target value for the protection of vegetation is **not assessed here**; the Ministry reports it as exceeded in the Ribera zone from 2014 to 2017 and in 2019.
+- **2025, the last complete year, against EU 2030:** two annual limits are exceeded: NO2 at Pamplona – Milagrosa (1 of 11 assessable stations) and PM2.5 at Pamplona – Iturrama (13 µg/m³, random measurements; 1 of 3). No daily or hourly non-compliance is observed, the ozone target value for health (2023–2025) is not exceeded and no day is above a CO limit.
+- **2025 against the WHO guidelines:** the annual guideline is exceeded by 5 of 11 stations for NO2, 3 of 11 for PM10 and all 3 assessable stations for PM2.5. Taking the 99th percentile of each station, the 24-hour guideline is exceeded by 5 of 11 stations for NO2, 2 of 11 for PM10 and both stations with continuous PM2.5 measurements, and by none for SO2 or CO; the 8-hour ozone guideline by 7 of 10.
+- **Is it improving?** On fixed sets of assessable stations, NO2 falls from 15.4 µg/m³ (mean of 2011–2013) to 9.9 (2023–2025), 5 stations. PM10 falls from 17.4 to 14.5 (4 stations), but most of the fall happens between 2011 and 2013 (18.2 in 2011, 15.4 in 2013, 14.6 in 2025): there is no clear improvement since. Ozone days above 120 µg/m³, three-year average of the period ending 2013 against the one ending 2025: Altsasu from 5 to 1, Funes from 31 to 9, Pamplona – Iturrama from 8 to 1, Tudela – Canraso from 43 to 8. However, January–September 2026 had more ozone days above 120 µg/m³ than the same months of 2025 (89 against 46 station-days). None of these fixed sets includes a traffic station, no station has 15 assessable years of PM2.5, and the effect of the weather is not controlled for.
 
 ### Annual means
 
-Station-years above the annual threshold, among those that can be assessed (complete years 2011–2025 with at least 90 % of the hours and comparable values).
+Station-years above the annual threshold, among those that can be assessed in the complete years 2011–2025 (at least 90 % of the hours and comparable values, or random PM2.5 measurements).
 
 | Pollutant | Assessable station-years | Excluded: insufficient data / not corrected | RD 102/2011 | EU 2030 | WHO 2021 |
 |---|---:|---:|---:|---:|---:|
 | NO2 | 141 | 8 / 0 | 0 | 26 | 67 |
 | PM10 | 125 | 9 / 15 | 0 | 8 | 50 |
-| PM2.5 | 10 | 5 / 3 | 0 | 4 | 10 |
+| PM2.5 | 23 | 5 / 2 | 0 | 13 | 23 |
 | SO2 | 100 | 9 / 0 | no annual threshold | 0 | no annual threshold |
 | Benzene | 11 | 4 / 0 | 0 | 0 | no annual threshold |
 
@@ -41,26 +41,28 @@ Complete years 2011–2025 unless stated.
 
 - **RD 102/2011, daily limits (PM10, SO2):** no station-year with more exceedances than allowed. There are 296 station-days of PM10 above 50 µg/m³ and none of SO2 above 125 µg/m³.
 - **EU 2030, daily limits:** 12 station-years with more exceedances than allowed (NO2 10, PM10 1, PM2.5 1). CO has no day above 4 mg/m³. None observed in 2026 up to 30/09.
-- **WHO 2021, daily guidelines:** station-days above the guideline are counted (NO2 6,700; PM10 500; PM2.5 655; SO2 12; CO 0), but compliance is not assessed because no number of allowed exceedances is defined in this model. NO2 adds 232 days in 2026.
+- **WHO 2021, short-term guidelines** (99th percentile of each station-year above the guideline; 24-hour unless stated): NO2 74 of 141 station-years, PM10 44 of 125, PM2.5 10 of 10, SO2 2 of 100, CO 0 of 77; 8-hour ozone, 109 of 119. Random PM2.5 measurements are not used for percentiles or day counts.
 - **Hourly limit values (NO2 200, SO2 350 µg/m³):** four hours in the whole series are above them, none of them a breach (see [Hours above an hourly limit value](#hours-above-an-hourly-limit-value)).
 
 An absence of observed exceedances is **not** proof of compliance for station-years with missing data.
 
 ### Ozone and carbon monoxide
 
-Indicator: daily maximum of the 8-hour moving means.
+Indicator: daily maximum of the 8-hour moving means. Ozone refers to the protection of human health.
 
 | | RD 102/2011 | EU 2030 | WHO 2021 |
 |---|---:|---:|---:|
-| O3 station × three-year pairs above the target value (2013–2025) | 9 | 20 | no target value |
+| O3 station × three-year pairs above the health target value (2013–2025) | 9 | 20 | no target value |
 | O3 pairs without any valid year | 4 | 3 | – |
 | O3 station-days above the threshold, 2011–2025 (120 / 120 / 100 µg/m³) | 1,156 | 1,156 | 6,259 |
-| The same, 2026 up to 30/09 | 89 | 89 | 439 |
-| CO station-days above 10 mg/m³ (8-hour) | 0 | 0 | no 8-hour guideline |
+| The same, January–September 2025 | 46 | 46 | 279 |
+| The same, January–September 2026 | 89 | 89 | 439 |
+| O3 station-years above the 8-hour guideline (99th percentile), 2011–2025 | – | – | 109 of 119 |
+| CO station-days above 10 mg/m³ (8-hour), 2011–2025 | 0 | 0 | 0 |
 
 Under EU 2030 the exceeding stations are Arguedas (period ending 2013), Funes (2013–2017), Lesaka (2014–2015), Olite (2013–2016), Sangüesa (2013) and Tudela – Canraso (2013–2019). The highest CO value is 2.2 mg/m³.
 
-With RD 102/2011, the verdict matches the official assessment of the Spanish Ministry in all 104 station × period pairs that both assess (mean identical in 83, within ±1 day in 94). Olite does not appear in the official assessment before 2017.
+**Official contrast.** With RD 102/2011, the verdict on the health target value matches the annual assessments of the Spanish Ministry in all 104 station × period pairs that both assess (mean identical in 83, within ±1 day in 94). Olite does not appear in them before 2017, so its exceedances in the periods ending 2013–2016 rest on this project's data only. The Ministry's 2024 report (p. 213) states that the only health target exceedances of 2014–2024 happened in 2014 and 2015, in the Ribera zone.
 
 ### NO2 station by station
 
@@ -81,7 +83,7 @@ The short answer, annual mean and threshold for each station, station-years abov
 
 ### 2. Where
 
-Station ranking for one year, breakdown by station type and area (assessable stations only), the stations left out that year with the reason, observed daily non-compliance, and PM2.5 by station (grey: below 90 % coverage; salmon: not corrected).
+Station ranking for one year, breakdown by station type and area (assessable stations only), the stations left out that year with the reason, all short-term and annual exceedances of the chosen reference, and PM2.5 by station (blue: random measurements; grey: insufficient data; salmon: not corrected).
 
 ![Where page](docs/img/page2-where.png)
 
@@ -93,7 +95,7 @@ Hour of day in official time, weekdays against weekends, season, 2020 (highlight
 
 ### 4. Ozone and CO
 
-Ozone target value by station and three-year period, days above the 8-hour threshold by station and year, and the annual maximum 8-hour CO.
+Ozone for health by station (three-year average for the legal references, 99th percentile for the WHO guideline), days above the 8-hour threshold by station and year, January–September 2025 against 2026, and the annual maximum 8-hour CO.
 
 ![Ozone and CO page](docs/img/page4-ozone-co.png)
 
@@ -101,10 +103,10 @@ Ozone target value by station and three-year period, days above the 8-hour thres
 
 | Data | Publisher | Licence or reuse terms |
 |---|---|---|
-| *Calidad del aire: datos de las estaciones distribuidas por Navarra*, one dataset per year, 2011–2026 (validated hourly data, up to 30/09/2026). [Open Data Navarra](https://datosabiertos.navarra.es) · [2025 example on datos.gob.es](https://datos.gob.es/es/catalogo/a15002917-calidad-del-aire-datos-de-las-estaciones-distribuidas-por-navarra-para-2025) | Comunidad Foral de Navarra | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| *Calidad del aire: datos de las estaciones distribuidas por Navarra*, one dataset per year, 2011–2026 (validated hourly data, up to 30/09/2026; downloaded on 20/11/2026 and 01/12/2026). [Open Data Navarra](https://datosabiertos.navarra.es) · [2025 example on datos.gob.es](https://datos.gob.es/es/catalogo/a15002917-calidad-del-aire-datos-de-las-estaciones-distribuidas-por-navarra-para-2025) | Comunidad Foral de Navarra | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | *Red de control de la calidad del aire* ([station shapefile](https://idena.navarra.es/descargas/POLUCI_Sym_CalidadAire.zip)) | Comunidad Foral de Navarra (IDENA) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| PM10 and PM2.5 series reported by Spain: [Air Quality Download Service](https://eeadmz1-downloads-webapp.azurewebsites.net/) (verified series and historical AirBase data) | European Environment Agency (EEA) | [CC BY 4.0, EEA acknowledged as the original source](https://www.eea.europa.eu/en/legal-notice) |
-| [Annual air quality assessments](https://www.miteco.gob.es/en/calidad-y-evaluacion-ambiental/temas/atmosfera-y-calidad-del-aire/evaluacion-y-datos-de-calidad-del-aire/datos/historico_calidad_aire.html), used to choose and check the particle series and to check ozone | Ministerio para la Transición Ecológica y el Reto Demográfico | [Reuse allowed citing the source](https://www.miteco.gob.es/es/atencion-al-ciudadano/aviso-legal.html) |
+| PM10 and PM2.5 series reported by Spain: [Air Quality Download Service](https://eeadmz1-downloads-webapp.azurewebsites.net/) (verified series and historical AirBase data; downloaded on 01/12/2026) | European Environment Agency (EEA) | [CC BY 4.0, EEA acknowledged as the original source](https://www.eea.europa.eu/en/legal-notice) |
+| [Annual air quality assessments](https://www.miteco.gob.es/en/calidad-y-evaluacion-ambiental/temas/atmosfera-y-calidad-del-aire/evaluacion-y-datos-de-calidad-del-aire/datos/historico_calidad_aire.html), used to choose and check the particle series and to check ozone (downloaded on 01/12/2026) | Ministerio para la Transición Ecológica y el Reto Demográfico | [Reuse allowed citing the source](https://www.miteco.gob.es/es/atencion-al-ciudadano/aviso-legal.html) |
 
 Part of the PM10 and PM2.5 values come from the European Environment Agency. The data have been transformed by the author of this project; none of these institutions endorses it. Classification of the historical stations Arguedas and Plaza de la Cruz: Spanish Ministry of Agriculture, *Anuario de Estadística 2009*.
 
@@ -112,9 +114,9 @@ Part of the PM10 and PM2.5 values come from the European Environment Agency. The
 
 - Hour labels moved from the end to the start of the interval.
 - Exact duplicate rows removed; keys with conflicting values discarded.
-- PM10 and PM2.5: one series per station and year, taken from the Navarre files or from the EEA, with the origin recorded on every value.
+- PM10 and PM2.5: one series per station and year, taken from the Navarre files or from the EEA, with the origin recorded on every value. For some PM2.5 years, daily random measurements from the EEA are used for the annual mean.
 - Station and pollutant names harmonised; wide files turned into one row per measurement.
-- Daily, 8-hour, annual and compliance aggregations computed by this project.
+- Daily, 8-hour, annual, percentile and compliance aggregations computed by this project.
 
 **Threshold sources:** [RD 102/2011](https://www.boe.es/eli/es/rd/2011/01/28/102) (values as tabulated by aragonaire.aragon.es); [Directive (EU) 2024/2881](http://data.europa.eu/eli/dir/2024/2881/oj), with the comparison table of the European Environment Agency's *Air quality status report 2025*; WHO global air quality guidelines 2021, table 3.26 ([NCBI Bookshelf NBK574591](https://www.ncbi.nlm.nih.gov/books/NBK574591/)).
 
@@ -131,6 +133,9 @@ erDiagram
     DimFecha ||--o{ FactMaximo8h : Fecha
     DimEstacion ||--o{ FactMaximo8h : Estacion
     DimContaminante ||--o{ FactMaximo8h : Contaminante
+    DimFecha ||--o{ FactMuestreo : Fecha
+    DimEstacion ||--o{ FactMuestreo : Estacion
+    DimContaminante ||--o{ FactMuestreo : Contaminante
     DimContaminante ||--o{ Umbrales : Contaminante
 ```
 
@@ -138,13 +143,14 @@ erDiagram
 |---|---:|---|
 | `FactMedicion` | 8,621,380 | One hourly value per station, date, hour (UTC) and pollutant, with its origin |
 | `FactMaximo8h` | 83,255 | Daily maximum 8-hour mean of O3 and CO, with year validity (DAX calculated table) |
+| `FactMuestreo` | 1,389 | Daily random PM2.5 measurements used for some annual means |
 | `HorasSobreLimite` | 4 | Hours above an hourly limit value, in UTC and official time (DAX calculated table, unrelated) |
 | `DimFecha` | 5,844 | Calendar 2011–2026, season, day type, complete-year flag |
 | `DimHora` | 24 | Official hour and time band |
 | `DimEstacion` | 14 | Name, municipality, type, area |
 | `DimContaminante` | 12 | Name, unit, group (µg/m³ except CO in mg/m³) |
-| `Umbrales` | 37 | Thresholds by pollutant, reference, indicator and years of validity |
-| `_Medidas` | 0 | Holds the 41 DAX measures (16 of them hidden helpers for the report) |
+| `Umbrales` | 38 | Thresholds by pollutant, reference, indicator and years of validity |
+| `_Medidas` | 0 | Holds the 54 DAX measures (22 of them hidden helpers for the report) |
 
 The data are transformed in Power Query; the two calculated tables are the exceptions. Concentrations are only exposed through measures.
 
@@ -154,7 +160,7 @@ The data are transformed in Power Query; the two calculated tables are the excep
 
 The Navarre files hold PM10 (and from 2025, PM10R) that for many years differ from the official figures, which apply a correction factor per station and year. For each station and year the project uses the version (Navarre PM10, Navarre PM10R or the EEA series) that reproduces the official figure: the Ministry's annual mean and, for PM10, its number of days above 50 µg/m³. Where the Ministry publishes a figure it prevails over the EEA; for 2011–2012 without a Ministry figure the reference is the series Spain sent to the EEA (integer mean equal, days within ±1). No correction factor is estimated. The same rule applies to PM2.5.
 
-| Origin (station-years) | PM10 | PM2.5 |
+| Origin of the hourly series (station-years) | PM10 | PM2.5 |
 |---|---:|---:|
 | Navarre files (PM10 or PM2.5) | 36 | 13 |
 | Navarre files, PM10R | 15 | – |
@@ -162,33 +168,71 @@ The Navarre files hold PM10 (and from 2025, PM10R) that for many years differ fr
 | Not corrected (nothing reproduces the figure, or there is none to compare with) | 15 | 3 |
 | Not contrasted (2026) | 11 | 2 |
 
-The last two groups are shown but enter no compliance count. In three cases the Ministry and the EEA disagree and the station-year stays not corrected: PM10 Altsasu 2017, PM2.5 Iturrama 2014 and PM2.5 Sangüesa 2012. The choice is recorded in `data/ref/particulas_version.csv`.
+The last two groups are shown but enter no compliance count, except where random measurements replace the hourly series (below). In three cases the Ministry and the EEA disagree and the hourly series stays not corrected: PM10 Altsasu 2017, PM2.5 Iturrama 2014 and PM2.5 Sangüesa 2012. The choice is recorded in `data/ref/particulas_version.csv`.
+
+**Random PM2.5 measurements.** In 13 station-years of PM2.5 (Pamplona – Iturrama 2013 and 2016–2025, Altsasu 2022 and Leitza 2022) no hourly series reproduces the official figure, but the daily random measurements reported to the EEA do. They are used for the annual mean only, as the Ministry does, and not for day counts or percentiles. RD 102/2011 (annex V, section I.c) allows random measurements for particles if their uncertainty meets 25 %, the time coverage is above that of indicative measurements (14 % for particles) and the sampling is spread evenly over the year. Coverage here is 15–33 %. Iturrama has samples in all twelve months; Altsasu and Leitza 2022 follow eight weeks spread from February to December. The 25 % uncertainty cannot be checked with these data: it relies on the official assessment using them. The list is in `data/ref/pm25_muestreo.csv`.
+
+**Pamplona – Milagrosa, PM10, 2020** stays as insufficient data (27 % of the hours, mean 14 µg/m³), although the Ministry uses it as an indicative measurement. It is not random sampling spread over the year: the station started on 18 September, so only the last months are covered, and annex V requires an even distribution. Including it would not add any exceedance.
 
 ### Time
 
-The Navarre government states that station data are shown in [solar time](https://www.navarra.es/es/calidaddelaire/estaciones/ayuda-de-interpretacion), one hour behind official time in winter and two in summer, that is, UTC; the EEA series (UTC+1) match with that offset. Dates, daily means and the weekday/weekend split are in UTC. The hourly profile uses official time. The 8-hour indicators use Central European Time (UTC+1), as RD 102/2011 requires for ozone; CO uses the same base.
+The Navarre government states that station data are shown in [solar time](https://www.navarra.es/es/calidaddelaire/estaciones/ayuda-de-interpretacion), one hour behind official time in winter and two in summer, that is, UTC; the EEA series (UTC+1) match with that offset. Dates, daily means and the weekday/weekend split are in UTC. The hourly profile uses official time. The 8-hour indicators use Central European Time (UTC+1), which RD 102/2011 requires for ozone; CO uses the same base.
+
+The Ministry's annual spreadsheets (2013–2025) state that all statistics use UTC, except AOT40. This project keeps Central European Time; computing ozone in UTC (with year validity unchanged) would give:
+
+| Ozone figure | Central European Time (used) | UTC (Ministry) |
+|---|---:|---:|
+| Three-year pairs above the health target value, RD 102/2011 | 9 | 9 |
+| The same, EU 2030 | 20 | 18 |
+| Station-days above 120 µg/m³, 2011–2025 | 1,156 | 1,130 |
+| Station-days above 100 µg/m³, 2025 | 279 | 271 |
+| Station-years above the WHO 8-hour guideline (99th percentile) | 109 | 108 |
 
 ### Validity, rounding and counting
 
 - A daily mean needs at least 18 hours of data.
-- An annual mean needs at least 90 % of the hours of the calendar year. Station-years below that are *insufficient data*. Each excluded station-year has one reason; "not corrected" takes priority.
+- An annual mean needs at least 90 % of the hours of the calendar year (ozone: a year valid under RD 102/2011; random PM2.5 measurements: see above). Station-years below that are *insufficient data*. Each excluded station-year has one reason; "not corrected" takes priority.
 - Compliance is assessed per station and calendar year, never on a network average.
 - Values are rounded once, just before comparing, to the decimals of the legal value (Decision 2011/850/EU, annex I.A.2). The "% of the threshold" column is not rounded, so a value slightly above 100 % may still comply.
 - When several values apply, the order is limit value, then target value, then guideline. Alert and information thresholds are excluded.
-- 2026 is partial. It never enters the annual counts. In the daily and hourly measures it does count for pollutants other than particles, because an observed day or breach is real; the report pages show complete years, except the table of hours above a limit value, which covers the whole series.
+- 2026 is partial. It never enters the annual counts. In the daily and hourly measures it does count for pollutants other than particles, because an observed day or breach is real; the report shows complete years, except the January–September comparisons and the table of hours above a limit value, which covers the whole series.
 
 The official rule does not count hours lost to calibration and maintenance. The data do not allow that distinction, so the 90 % criterion used here is stricter than the official one.
+
+### WHO short-term guidelines: 99th percentile
+
+The WHO 2021 guidelines define the 24-hour levels and the 8-hour ozone level as a 99th percentile, "3–4 exceedance days per year" (table 0.1, note a). A station-year is above the guideline when the 99th percentile of its daily values, rounded to the decimals of the guideline, is above it. The percentile is the value in position 0.99 × N rounded, in ascending order. It needs a valid year (ozone: RD 102/2011 rule; others: 90 % of the hours and comparable values).
+
+The WHO does not fix a calculation method, and the choice matters:
+
+| Method | Station-years above (of 572) | Verdicts that change |
+|---|---:|---:|
+| Position 0.99 N rounded (used here) | 239 | – |
+| Position 0.99 N rounded up | 247 | 8 |
+| Linear interpolation, inclusive (Excel, DAX `PERCENTILE.INC`) | 241 | 12 |
+| Linear interpolation, exclusive (`PERCENTILE.EXC`) | 256 | 17 |
+| More than 3 days above the guideline | 247 | 8 |
+| More than 4 days above the guideline | 229 | 10 |
+
+For 2025, the number of stations above is the same with all six methods for NO2 and PM2.5, and moves for PM10 between 1 and 5 and ozone between 7 and 8.
+
+Short-term guidelines of earlier editions that the 2021 document keeps as valid (table 0.2): NO2 1-hour 200 µg/m³, SO2 10-minute 500 µg/m³, CO 8-hour 10, 1-hour 35 and 15-minute 100 mg/m³. The report evaluates the CO 8-hour one against the daily maximum and mentions the NO2 1-hour one for the three hours above 200 µg/m³.
 
 ### 8-hour indicators
 
 - An 8-hour mean needs 6 hours and is assigned to the day on which it ends; a daily maximum needs 18 means.
 - Ozone year valid under RD 102/2011: at least 5 of the 6 months from April to September, each with 27 valid daily maxima and 90 % of the hours from 8:00 to 20:00. Under EU 2030: 85 % of the hours in the year, in April–September and in October–March.
-- The ozone target value averages the exceedance days of the valid years in a three-year period (at least one), starting with the period that ends in 2013 because the data start in 2011. Allowed: 25 days (RD 102/2011), 18 (EU 2030).
+- The ozone target value for health averages the exceedance days of the valid years in a three-year period (at least one), starting with the period that ends in 2013 because the data start in 2011. Allowed: 25 days (RD 102/2011), 18 (EU 2030).
 - CO: year valid with 90 % of the hours; no exceedance allowed.
 
 ### Composition effect
 
-The network changes over time (9 to 11 stations; 11 since 2023), so a network average can move just because stations come and go. Trends are read per station or on a fixed set. For the short answer the fixed set is defined by this project, per pollutant, as the stations assessable in every year 2011–2025: NO2, Funes, Iturrama, Olite, Rochapea and Tudela – Canraso; PM10, Funes, Rochapea, Sangüesa and Tudela – Canraso; O3, Funes, Iturrama, Olite and Tudela – Canraso. The March–June 2019/2020 comparison uses another fixed set of nine stations. The "by type" and "by area" charts average the assessable stations of one year and are not comparable between years.
+The network changes over time (9 to 11 stations; 11 in 2020 and since 2023), so a network average can move just because stations come and go. Trends are read per station or on a fixed set. For the short answer the fixed sets are defined by this project, per pollutant:
+
+- NO2 and PM10, stations assessable in every year 2011–2025. NO2: Funes, Iturrama, Olite, Rochapea and Tudela – Canraso. PM10: Funes, Rochapea, Sangüesa and Tudela – Canraso.
+- Ozone, stations with the three years valid in both the 2011–2013 and 2023–2025 periods: Altsasu, Funes, Iturrama and Tudela – Canraso. Requiring all 15 years would leave only Funes.
+
+The March–June 2019/2020 comparison uses another fixed set of nine stations. The "by type" and "by area" charts average the assessable stations of one year and are not comparable between years.
 
 Plaza de la Cruz was relocated to Felisa Munárriz (Milagrosa), in a place with more traffic; they are kept as two separate series.
 
@@ -203,24 +247,24 @@ All four are at Pamplona – Plaza de la Cruz. They are validated official data 
 | NO2 | 205 | 07/04/2017 20:00 | 07/04/2017 22:00 |
 | NO2 | 202 | 22/04/2017 22:00 | 23/04/2017 00:00 |
 
-None is a breach: the hours allowed per year are 18 for NO2 under RD 102/2011 and 3 under EU 2030, and 24 and 3 for SO2. Separately, three hours of ozone at Tudela – Canraso on 11/07/2013 (14:00–17:00 UTC) are above the information threshold (180 µg/m³), which is a public warning rather than a limit; none is above the alert threshold (240).
+None is a breach of RD 102/2011 or EU 2030: the hours allowed per year are 18 for NO2 under RD 102/2011 and 3 under EU 2030, and 24 and 3 for SO2. Separately, three hours of ozone at Tudela – Canraso on 11/07/2013 (14:00–17:00 UTC) are above the information threshold (180 µg/m³), which is a public warning rather than a limit; none is above the alert threshold (240).
 
 ## Limitations
 
+- **Not assessed:** the ozone target value and long-term objective for vegetation (AOT40), the EU long-term ozone objective for health, the WHO peak-season ozone guideline, critical levels of SO2 and NOx for vegetation, alert and information thresholds, and metals and benzo(a)pyrene (not in the data). The Ministry's annual sheets also mark the vegetation target as exceeded in 2013 at Funes and Tudela; two rows of 2022 (Funes and Altsasu) are labelled as exceeded with values below the target, against the zone sheet of the same file, and are not cited.
+- **Station classification.** The Ministry's sheets classify Funes and Tudela – Canraso as rural industrial; this project keeps the IDENA classification (rural background). Lesaka has no official classification. The official assignment of stations to air quality zones is not used.
 - **Natural contributions** (such as Saharan dust) are not discounted, although the legislation allows it in official assessments.
 - Particle values are matched on aggregates (annual mean and days above 50), which does not guarantee that they are identical hour by hour. Station-years without a reference are not assessed.
 - **Daily non-compliance does not require annual coverage.** An exceedance seen with partial data is real, but zero exceedances prove nothing when data are missing.
 - No measure assesses hourly non-compliance; the four hours above are compared with the allowed number in the text.
 - Station-years with no data at all are not counted as insufficient: it cannot be told whether the station measured that pollutant.
-- The precision used for rounding and some readings of the validity rules are this project's interpretation. The official ozone figures may not be computed on Central European Time (not confirmed).
-- WHO guidelines are not assessed for compliance; the WHO peak-season ozone guideline, the EU long-term ozone objective and alert and information thresholds are not assessed at all.
+- The precision used for rounding, the percentile method and some readings of the validity rules are this project's interpretation.
 - The annual files do not declare their time base; it rests on the government page cited above and the match with the EEA series. The source files lose one hour per station at the March clock change.
 - The Navarre portal does not publish January–September 2020 for Plaza de la Cruz; only its PM10 is available, from the EEA.
-- PM2.5 coverage is fragmented: four stations over different periods.
-- Lesaka has no official classification. The official assignment of stations to air quality zones was not found.
+- PM2.5 coverage is fragmented: few stations, over different periods.
 - Weekdays are Monday to Friday; public holidays are not separated. Seasons follow calendar months.
 - No meteorology or traffic data, so no causal claims, including about 2020.
-- Selecting a data point in a chart does not filter the tables, so that their empty-table messages stay true; slicers do. The bar charts and the monthly line chart stay blank, without a message, when there is no data.
+- Selecting a data point in a chart or table does not filter other visuals, so that their empty-table messages stay true; slicers do. The bar charts and the monthly line chart stay blank, without a message, when there is no data.
 - The report was checked with queries and screenshots; interactive use (clicking slicers and charts) was not tested by hand.
 
 ## Open and reproduce
@@ -232,7 +276,7 @@ None is a breach: the hours allowed per year are 18 for NO2 under RD 102/2011 an
    python script/download_data.py     # Navarre hourly files   -> data/raw/
    python script/download_eea.py      # EEA particle series    -> data/eea/
    python script/download_miteco.py   # Ministry assessments   -> data/miteco/
-   python script/elegir_particulas.py # particle version table -> data/ref/particulas_version.csv
+   python script/elegir_particulas.py # particle tables        -> data/ref/particulas_version.csv, pm25_muestreo.csv
    ```
 
    The download scripts verify TLS certificates against the operating system's certificate store (through `truststore`), which avoids `CERTIFICATE_VERIFY_FAILED` errors on machines where Python's own certificate bundle is not enough. Verification is never disabled. If `pip` itself fails with that error (seen with pip 24.0), run `python -m pip install --use-feature=truststore -r requirements.txt`.
@@ -245,7 +289,7 @@ None is a breach: the hours allowed per year are 18 for NO2 under RD 102/2011 an
 
 ## Check the figures
 
-With the project open in Power BI Desktop, `script/verify.py` recomputes the figures and empty-table messages of the report from direct queries on `FactMedicion` (including the 8-hour indicators, from hourly values) and compares them with the measures, for all slicer combinations. It also recomputes the figures written in the fixed texts of the report. It needs Windows, Python and ADOMD.NET. Run from the repository root in PowerShell, with a working folder outside the repository:
+With the project open in Power BI Desktop, `script/verify.py` recomputes the figures and empty-table messages of the report from direct queries on `FactMedicion` and `FactMuestreo` (including the 8-hour indicators, from hourly values, and the percentiles) and compares them with the measures, for all slicer combinations. It also recomputes the figures written in the fixed texts of the report and in this README, and contrasts the ozone health target with the Ministry's spreadsheets. It needs Windows, Python with `openpyxl`, ADOMD.NET and the downloaded Ministry files. Run from the repository root in PowerShell, with a working folder outside the repository:
 
 ```powershell
 python -I -X utf8 script/verify.py gen   powerbi/calidad_aire_navarra.Report $env:TEMP\verif
@@ -253,7 +297,7 @@ python -I -X utf8 script/verify.py gen   powerbi/calidad_aire_navarra.Report $en
 python -I -X utf8 script/verify.py check powerbi/calidad_aire_navarra.Report $env:TEMP\verif
 ```
 
-It does not check drawing (colours, markers, layout) or the comparison with the Ministry's ozone assessment.
+It does not check drawing (colours, markers, layout) or the statements quoted from the Ministry's 2024 PDF report.
 
 ## Repository layout
 
