@@ -3,11 +3,11 @@
   "name": "0430265fd93e60adb695",
   "position": {
     "x": 20,
-    "y": 1088,
-    "z": 11000,
-    "height": 58,
+    "y": 1118,
+    "z": 12000,
+    "height": 74,
     "width": 1560,
-    "tabOrder": 11000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "textbox",
@@ -34,6 +34,18 @@
                     "textStyle": {
                       "fontSize": "8pt",
                       "color": "#595959"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Cumplimiento: No se evalúan el valor objetivo de O3 (ni la guía octohoraria de la OMS) ni la máxima octohoraria de CO. Ninguna conclusión de este informe cubre esos indicadores.",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#1A1A1A",
+                      "fontWeight": "bold"
                     }
                   }
                 ]

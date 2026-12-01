@@ -16,9 +16,11 @@ Three references are compared, one at a time, with a single-select slicer:
 
 ## Short answer
 
+> **None of the compliance statements in this project covers the ozone target value or the CO maximum daily 8-hour mean.** The 8-hour indicators are not implemented, so these are not assessed: the O3 target value of RD 102/2011 and EU 2030, the WHO 8-hour O3 guideline, and the CO maximum daily 8-hour mean of RD 102/2011 and EU 2030.
+
 ### Annual means
 
-Number of **station-years above the annual threshold**, out of those that can be evaluated (complete years 2011–2025 with at least 90 % of the hours).
+Number of **station-years above the annual threshold**, out of those that can be evaluated (complete years 2011–2025 with at least 90 % of the hours). The table says nothing about the O3 target value or the CO maximum daily 8-hour mean.
 
 | Pollutant | Evaluable station-years | RD 102/2011 | EU 2030 | WHO 2021 |
 |---|---:|---:|---:|---:|
@@ -31,11 +33,12 @@ Number of **station-years above the annual threshold**, out of those that can be
 
 ### Daily and hourly thresholds
 
-- **RD 102/2011:** no station-year was observed with more daily exceedances than allowed. Only one hour in the whole series is above an hourly threshold (see [SO2](#the-so2-extreme-value)).
-- **EU 2030:** 13 station-years with more daily exceedances than allowed: NO2 10, PM10 1, PM2.5 2.
-- **WHO 2021:** days above the daily guideline are counted, but compliance is not assessed because the number of allowed exceedances is not defined in this model.
+- **RD 102/2011, daily limits (PM10, PM10R, SO2):** no station-year was observed with more exceedances than allowed. The O3 target value and the CO maximum daily 8-hour mean are not assessed.
+- **EU 2030, daily limits:** 13 station-years with more exceedances than allowed: NO2 10, PM10 1, PM2.5 2. CO is assessed only against its daily limit; the O3 target value and the CO maximum daily 8-hour mean are not assessed.
+- **WHO 2021, daily guidelines:** days above the guideline are counted, but compliance is not assessed because the number of allowed exceedances is not defined in this model. The O3 target value, the WHO 8-hour O3 guideline and the CO maximum daily 8-hour mean are not assessed either.
+- **Hourly limit values of RD 102/2011 and EU 2030 (NO2, SO2):** a single hour in the whole series is above them (see [SO2](#the-so2-extreme-value)). Separately, three hours of O3 are above the information threshold of RD 102/2011 (180 µg/m³) and none above the alert threshold (240). Those two are public warnings, not limits, and are not assessed for compliance. The O3 target value and the CO maximum daily 8-hour mean are not assessed.
 
-The absence of an observed daily exceedance is **not** proof of compliance for station-years with missing data. Ozone and CO 8-hour indicators are not assessed at all (see [Limitations](#limitations)).
+The absence of an observed daily exceedance is **not** proof of compliance for station-years with missing data, and it says nothing about the O3 target value or the CO maximum daily 8-hour mean (see [Limitations](#limitations)).
 
 ### Is it improving?
 
@@ -43,7 +46,7 @@ Trends are read station by station. For NO2:
 
 - Pamplona – Iturrama: annual mean from 26.7 µg/m³ (2011) to 16.5 µg/m³ (2025).
 - Pamplona – Rochapea: from 27.1 µg/m³ (2011) to 16.7 µg/m³ (2025).
-- Pamplona – Milagrosa (traffic): from 30.1 µg/m³ (2021) to 27.4 µg/m³ (2025). It is the only station above the EU 2030 annual limit of 20 µg/m³ in 2021–2025.
+- Pamplona – Milagrosa (traffic): from 30.1 µg/m³ (2021) to 27.4 µg/m³ (2025). It is the only station above the EU 2030 annual limit for NO2 (20 µg/m³) in 2021–2025; this says nothing about the O3 target value or the CO maximum daily 8-hour mean, which are not assessed.
 
 These are descriptive comparisons between years; weather is not controlled for.
 
@@ -53,19 +56,19 @@ The screenshots show the default view: RD 102/2011 and NO2.
 
 ### 1. Evolution
 
-Annual mean and threshold for each station, station-years above the threshold or with insufficient data, and January–September 2025 against the same months of 2026.
+Annual mean and threshold for each station, station-years above the threshold or with insufficient data, and January–September 2025 against the same months of 2026. Years with less than 90 % of the hours are marked with a grey diamond.
 
 ![Evolution page](docs/img/page1-evolution.png)
 
 ### 2. Where
 
-Station ranking for one year, breakdown by station type and area, observed daily non-compliance, and PM2.5 by station.
+Station ranking for one year, breakdown by station type and area, observed daily non-compliance, and PM2.5 by station (grey background below 90 % coverage). A table that ends up empty says why.
 
 ![Where page](docs/img/page2-where.png)
 
 ### 3. When
 
-Hour of day, weekdays against weekends, season, 2019–2021, and the single hourly exceedance.
+Hour of day, weekdays against weekends, season, 2020 (highlighted) against 2019 and 2021, and the single hour above an hourly limit value.
 
 ![When page](docs/img/page3-when.png)
 
@@ -109,7 +112,7 @@ erDiagram
 | `DimEstacion` | 14 | Name, municipality, type, area |
 | `DimContaminante` | 13 | Name, unit, group (µg/m³ except CO in mg/m³) |
 | `Umbrales` | 43 | Thresholds by pollutant, reference, indicator and years of validity |
-| `_Medidas` | 0 | Holds the 16 DAX measures |
+| `_Medidas` | 0 | Holds the 23 DAX measures (7 of them hidden helpers for the report) |
 
 The whole transformation is done in Power Query. Concentrations are only exposed through measures.
 
@@ -135,11 +138,13 @@ The network changes over time (from 8–10 to 11 stations), so a network average
 
 ### The SO2 extreme value
 
-464 µg/m³ of SO2 at Pamplona – Plaza de la Cruz on 05/02/2011, 22:00–23:00. It is the only hour in the whole series above an hourly threshold of RD 102/2011 or EU 2030 (NO2 200, SO2 350 µg/m³). It is validated official data and is kept. A single hour is not a breach: 24 hours per year are allowed by RD 102/2011 and 3 by EU 2030.
+464 µg/m³ of SO2 at Pamplona – Plaza de la Cruz on 05/02/2011, 22:00–23:00. It is the only hour in the whole series above an hourly **limit value** of RD 102/2011 or EU 2030 (NO2 200, SO2 350 µg/m³). It is validated official data and is kept. With a single exceedance there is no observed breach of the SO2 hourly limit: 24 hours per year are allowed by RD 102/2011 and 3 by EU 2030, and that station-year has 94 % of its hours. This concerns SO2 only; the O3 target value and the CO maximum daily 8-hour mean are not assessed.
+
+Ozone has an hourly *information* threshold (180 µg/m³), which is a warning rather than a limit: it was exceeded for three hours at Tudela – Canraso on 11/07/2013, 14:00–17:00.
 
 ## Limitations
 
-- **Not assessed:** the maximum daily 8-hour mean (O3, CO) and the O3 target value averaged over three years.
+- **Not assessed:** the O3 target value (maximum daily 8-hour mean, averaged over three years), the WHO 8-hour O3 guideline and the CO maximum daily 8-hour mean. No compliance statement here covers them.
 - **Daily non-compliance does not require annual coverage.** An exceedance seen with partial data is real, but zero exceedances prove nothing when data are missing.
 - No measure assesses hourly non-compliance (hours above the threshold against hours allowed).
 - Station-years with no data at all are not counted as insufficient: it cannot be told whether the station measured that pollutant.
@@ -148,7 +153,8 @@ The network changes over time (from 8–10 to 11 stations), so a network average
 - Lesaka has no official classification. The official assignment of stations to air quality zones was not found.
 - Weekdays are Monday to Friday; public holidays are not separated. Seasons follow calendar months.
 - No meteorology or traffic data, so no causal claims, including about 2020.
-- The report was checked with queries and screenshots; interactive use (clicking slicers and cross-filtering) was not tested by hand.
+- Selecting a data point in a chart does not filter the tables, so that their empty-table messages stay true; slicers do. The bar charts and the monthly line chart stay blank, without a message, when there is no data.
+- The report was checked with queries and screenshots; interactive use (clicking slicers and charts) was not tested by hand.
 
 ## Open and reproduce
 
@@ -164,12 +170,24 @@ The network changes over time (from 8–10 to 11 stations), so a network average
 3. Open `powerbi/calidad_aire_navarra.pbip` in Power BI Desktop (built with version 2.160).
 4. Set the parameter `RutaRaw` to your local `data\raw\` folder, keeping the trailing backslash, and refresh. Imported data are not stored in the repository. If you download newer data, also update the `FechaUltimoDato` parameter (30/09/2026 here).
 
+## Check the figures
+
+With the project open in Power BI Desktop, `script/verify.py` recomputes every figure and empty-table message of the report from direct queries on `FactMedicion` and compares them with the measures, for all slicer combinations. It needs Windows, Python and ADOMD.NET. Run from the repository root in PowerShell, with a working folder outside the repository:
+
+```powershell
+python -I -X utf8 script/verify.py gen   powerbi/calidad_aire_navarra.Report $env:TEMP\verif
+.\script\q_tsv.ps1 -QueryFile $env:TEMP\verif\queries.txt -OutDir $env:TEMP\verif
+python -I -X utf8 script/verify.py check powerbi/calidad_aire_navarra.Report $env:TEMP\verif
+```
+
+It does not check drawing (colours, markers, layout). Some figures written in the report texts are tied to the current data and are checked at the end of the run.
+
 ## Repository layout
 
 | Path | Content |
 |---|---|
 | `powerbi/` | Power BI project: semantic model (TMDL) and report (PBIR) |
-| `script/` | Download, profiling and station conversion scripts |
+| `script/` | Download, profiling, station conversion and report verification scripts |
 | `data/` | Download manifest and station reference (raw files are not versioned) |
 | `docs/estado_proyecto.md` | Project log with decisions and validations (Spanish) |
 | `docs/brief_informe.md` | Report design brief (Spanish) |

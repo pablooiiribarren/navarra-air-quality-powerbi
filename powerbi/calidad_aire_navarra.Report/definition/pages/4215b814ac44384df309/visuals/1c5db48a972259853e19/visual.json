@@ -4,10 +4,10 @@
   "position": {
     "x": 935,
     "y": 406,
-    "z": 7000,
+    "z": 8000,
     "height": 392,
     "width": 645,
-    "tabOrder": 7000
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -231,6 +231,32 @@
                       "Value": "'#595959'"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

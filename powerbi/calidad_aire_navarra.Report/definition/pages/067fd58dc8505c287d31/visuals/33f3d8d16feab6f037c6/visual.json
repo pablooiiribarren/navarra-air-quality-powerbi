@@ -3,9 +3,9 @@
   "name": "33f3d8d16feab6f037c6",
   "position": {
     "x": 20,
-    "y": 90,
+    "y": 86,
     "z": 3000,
-    "height": 128,
+    "height": 136,
     "width": 560,
     "tabOrder": 3000
   },
@@ -85,6 +85,51 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO.'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9.0D"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#595959'"
+                    }
+                  }
                 }
               }
             }

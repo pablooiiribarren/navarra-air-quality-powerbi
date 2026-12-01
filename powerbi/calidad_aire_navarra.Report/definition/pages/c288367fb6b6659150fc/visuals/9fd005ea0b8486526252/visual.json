@@ -4,10 +4,10 @@
   "position": {
     "x": 20,
     "y": 776,
-    "z": 9000,
+    "z": 12000,
     "height": 452,
     "width": 760,
-    "tabOrder": 9000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "tableEx",
@@ -205,7 +205,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Solo se listan incumplimientos (no depende del año ni del contaminante elegidos). Una lista vacía no acredita cumplimiento: faltan datos en algunos años y la OMS no fija días permitidos.'"
+                  "Value": "'Solo incumplimientos observados; no depende del año ni del contaminante elegidos. No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO. Los años con pocos datos no acreditan cumplimiento y la OMS no fija días permitidos.'"
                 }
               }
             },
@@ -231,6 +231,32 @@
                       "Value": "'#595959'"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

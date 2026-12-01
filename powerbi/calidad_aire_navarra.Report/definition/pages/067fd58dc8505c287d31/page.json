@@ -3,6 +3,73 @@
   "name": "067fd58dc8505c287d31",
   "displayName": "1. Evolución",
   "displayOption": "FitToPage",
-  "height": 1230,
-  "width": 1600
+  "height": 1246,
+  "width": 1600,
+  "visualInteractions": [
+    {
+      "source": "33f3d8d16feab6f037c6",
+      "target": "93cee1c551ded5f2a6a4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "33f3d8d16feab6f037c6",
+      "target": "634c67ac80e36b0213dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "33f3d8d16feab6f037c6",
+      "target": "2613cccbfa47b829825c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "38c2ec9bb1c41674ccb7",
+      "target": "93cee1c551ded5f2a6a4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "38c2ec9bb1c41674ccb7",
+      "target": "634c67ac80e36b0213dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "38c2ec9bb1c41674ccb7",
+      "target": "2613cccbfa47b829825c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "39d5d324d7a7424ef28b",
+      "target": "93cee1c551ded5f2a6a4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "39d5d324d7a7424ef28b",
+      "target": "634c67ac80e36b0213dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "39d5d324d7a7424ef28b",
+      "target": "2613cccbfa47b829825c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "93cee1c551ded5f2a6a4",
+      "target": "634c67ac80e36b0213dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "93cee1c551ded5f2a6a4",
+      "target": "2613cccbfa47b829825c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "634c67ac80e36b0213dc",
+      "target": "93cee1c551ded5f2a6a4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "634c67ac80e36b0213dc",
+      "target": "2613cccbfa47b829825c",
+      "type": "NoFilter"
+    }
+  ]
 }

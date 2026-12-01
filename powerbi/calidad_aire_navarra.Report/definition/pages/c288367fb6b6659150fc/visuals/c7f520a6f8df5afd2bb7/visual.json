@@ -4,10 +4,10 @@
   "position": {
     "x": 555,
     "y": 96,
-    "z": 5000,
+    "z": 6000,
     "height": 430,
     "width": 1025,
-    "tabOrder": 5000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "tableEx",
@@ -265,7 +265,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Más del 100 % del umbral = por encima. Las columnas quedan vacías si la norma no fija ese umbral.'"
+                  "Value": "'Más del 100 % del umbral = por encima. Columnas vacías si la norma no fija ese umbral. No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO.'"
                 }
               }
             },
@@ -291,6 +291,32 @@
                       "Value": "'#595959'"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

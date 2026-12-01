@@ -4,10 +4,10 @@
   "position": {
     "x": 795,
     "y": 776,
-    "z": 10000,
+    "z": 13000,
     "height": 452,
     "width": 785,
-    "tabOrder": 10000
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -128,6 +128,66 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Fondo datos insuficientes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "_Medidas.Concentración media"
+          }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Fondo datos insuficientes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "_Medidas.Cobertura %"
+          }
         }
       ],
       "columnHeaders": [
@@ -212,7 +272,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Media anual (µg/m³) y cobertura. Los años con menos del 90 % no son una media anual válida.'"
+                  "Value": "'Media anual (µg/m³) y cobertura. Fondo gris: menos del 90 % de las horas; no es una media anual válida.'"
                 }
               }
             },

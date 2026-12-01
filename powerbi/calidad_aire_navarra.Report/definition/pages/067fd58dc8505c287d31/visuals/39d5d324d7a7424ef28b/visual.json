@@ -238,7 +238,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Rojo: sobre el umbral anual. Gris: datos insuficientes.'"
+                  "Value": "'Rojo: sobre el umbral anual. Gris: datos insuficientes. No evalúa el valor objetivo de O3 ni la máxima octohoraria de CO.'"
                 }
               }
             },

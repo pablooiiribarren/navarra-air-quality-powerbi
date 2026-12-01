@@ -1,6 +1,6 @@
 # Estado del proyecto — Power BI · Datos abiertos de Navarra
 
-Última actualización: 2026-11-30 (informe de 3 páginas construido en PBIR y cifras verificadas)
+Última actualización: 2026-12-01 (correcciones tras la revisión del informe; scripts de verificación en `script/`)
 
 **Proyecto terminado en su alcance actual** (modelo, informe y README). Ver la sección 13 (informe) y la sección 11 (pendientes opcionales). README en inglés en la raíz; capturas en `docs/img/` (vista por defecto: RD 102/2011, NO2). Las cifras del README se recalcularon con consultas directas sobre `FactMedicion` (30/11).
 
@@ -53,7 +53,8 @@
 - Separador `;`, decimal `,`, fecha **dd/MM/yyyy** en todos (la cabecera de 2014–2015 dice `yyyy/MM/dd` y es falsa). Horario, etiqueta de **fin de intervalo**. Codificación 1252.
 - Familias: **A0** 2011–2013 (sin metadatos, unidades en la cabecera, hora `1:00`); **A** 2014–2015 (cabecera `FECHA(yyyy/MM/dd HH:mm)`, cambio de hora); **B** 2016–2019 (3 filas de metadatos de un solo campo, comillas, prefijo de estación, `(In)`, `OZONO`); **C** 2020–2024 (como B, con `O3`, sin `(In)`); **D** 2025–2026 (sin comillas, `PM10R`, `PM2:5` en 2026).
 - Anomalías: cambio de hora (2.ª fila `03:00` vacía); Funes 2012 (duplicados con valores distintos, alguna triplicada, 9 días de enero; 3 filas sin fecha); Arguedas 2012 (6 filas de 2013 al final); filas con fecha vacía; 24 negativos mínimos (se mantienen); cobertura < 75 % en Alsasua 2017, Felisa Munárriz 2020, UPNA 2023 y PM10/PM10R de UPNA 2024; **PM10R publicado en paralelo con PM10 en 2011** (ver la sección 2).
-- **Valor extremo aislado:** SO2 = 464 µg/m³ en Plaza de la Cruz, 05/02/2011 22:00–23:00 (única hora de toda la serie sobre un umbral horario). Se mantiene (dato validado oficial); mencionarlo en el README.
+- **Valor extremo aislado:** SO2 = 464 µg/m³ en Plaza de la Cruz, 05/02/2011 22:00–23:00 (única hora de toda la serie sobre un **valor límite** horario). Se mantiene (dato validado oficial); mencionarlo en el README.
+- **Corrección (01/12):** hasta ahora se decía "única hora sobre un umbral horario" y era falso: hay 3 horas de O3 sobre el umbral de **información** del RD (180 µg/m³) en Tudela - Canraso, 11/07/2013 14:00–17:00 (182,4 / 183,7 / 184,7); ninguna sobre el de alerta (240). Verificado con consulta directa, medida y CSV original. Los umbrales de información y alerta son avisos y no se evalúan.
 - **PM10 vs PM10R:** misma medida con factor distinto por estación (≈0,85–1,20, correlación ≈1,00) → **separados** (unirlos daría saltos de hasta ±20 % en 2025).
 
 ## 4. Pregunta de negocio
@@ -135,6 +136,7 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - `download_data.py` — descarga desde la API CKAN, `data/raw/manifest.csv` con sha256.
 - `profile_raw.py` — perfilado de solo lectura → `data/profile/`. Resultado (20/11): 152 ficheros; 0 sin mapear; 1 con conflictos (Funes 2012); 1 con filas fuera del año (Arguedas 2012); 24 negativos.
 - `estaciones_shp_a_csv.py` — shapefile de estaciones → `data/ref/estaciones.csv` (prueba UTF-8, cp1252, latin-1; pyshp). Ejecutado el 24/11: cp1252, 11 registros.
+- `verify.py` + `q_tsv.ps1` (01/12) — verifican por dos vías las cifras y avisos del informe; uso en la cabecera de cada uno. Solo lectura. Las cifras de los textos (SO2, O3, cobertura) están escritas en `verify.py`: actualizarlas si cambian los datos.
 
 ## 9. Power Query — consultas
 | Consulta | Carga | Contenido |
@@ -264,6 +266,16 @@ Brief: `docs/brief_informe.md`. Tres páginas de 1600 px: `1. Evolución` (10 ob
 - `DimFecha` frente a un calendario propio: 5.844 días, 0 diferencias.
 - Cifras escritas en textos: única hora sobre umbral horario (SO2 464, 05/02/2011 22 h), umbrales 200 y 350, superaciones permitidas 24 y 3, cobertura SO2 de Plaza de la Cruz 2011 94 % (8.236 / 8.760), última fecha 30/09/2026.
 - No verificado: interacción manual (clic en segmentadores y filtrado cruzado) y el dibujo de las combinaciones distintas de las capturadas.
+
+### 01/12 — correcciones tras la revisión del informe
+- **Exclusiones visibles:** aviso de que no se evalúan el valor objetivo de O3 (ni la guía octohoraria de la OMS) ni la máxima octohoraria de CO en el pie de las tres páginas, en los textos y subtítulos que concluyen sobre cumplimiento y en el README.
+- **Cobertura < 90 %:** serie de rombos grises en las líneas (página 1) y fondo gris en la matriz PM2.5 (6 celdas por fila de medida: Iturrama 2015; Sangüesa 2012, 2013, 2015; Tudela - Centro 2019, 2021).
+- **Tablas vacías:** tarjeta con medida de texto colocada detrás de la tabla (transparente). `showBlankAs` debe ser un espacio: con cadena vacía Desktop escribe "(En blanco)" sobre la tabla.
+- **Interacciones:** las selecciones en visuales no filtran las tablas ni sus avisos (así el texto no afirma "ninguno" sobre una selección parcial).
+- **2019–2021:** 2020 naranja grueso; 2019 gris oscuro; 2021 gris claro discontinuo.
+- **Alturas de página:** 1246, 1312 y 1196 px. Objetos por página: 11, 15 y 13.
+- **Validaciones:** validador con 0 errores (aviso conocido del esquema 3.4.0); capturas con RD/NO2, OMS/PM10 y UE 2030/PM10R; `script/verify.py`: 23 visuales, **24.256 comparaciones, 0 diferencias**, 9 de 9 textos; DimFecha 5.844 días, 0 diferencias. Con tres errores introducidos a propósito, detecta 45 y 75 diferencias y 1 texto erróneo.
+- **No verificado:** clics en segmentadores y visuales; aspecto de combinaciones no capturadas. Los gráficos de barras y el mensual quedan en blanco sin texto cuando no hay datos.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
