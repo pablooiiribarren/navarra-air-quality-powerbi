@@ -30,3 +30,15 @@ relationship FactMedicion_HoraOficial
 	fromColumn: FactMedicion.HoraOficial
 	toColumn: DimHora.Hora
 
+relationship FactMuestreo_Fecha
+	fromColumn: FactMuestreo.Fecha
+	toColumn: DimFecha.Fecha
+
+relationship FactMuestreo_Contaminante
+	fromColumn: FactMuestreo.Contaminante
+	toColumn: DimContaminante.Contaminante
+
+relationship FactMuestreo_Estacion
+	fromColumn: FactMuestreo.Estacion
+	toColumn: DimEstacion.Estacion
+

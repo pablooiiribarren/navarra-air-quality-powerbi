@@ -98,7 +98,7 @@ table Umbrales
 				            {"PM2.5",   "RD 102/2011", "Valor objetivo",        "Media anual",                 25,   null, 2011, 2014, ""},
 				            {"PM2.5",   "RD 102/2011", "Valor límite",          "Media anual",                 25,   null, 2015, 2019, "Fase I"},
 				            {"PM2.5",   "RD 102/2011", "Valor límite",          "Media anual",                 20,   null, 2020, null, "Fase II"},
-				            {"O3",      "RD 102/2011", "Valor objetivo",        "Máx. diario media móvil 8 h", 120,  25,   null, null, "Superaciones en días/año, promediado en 3 años"},
+				            {"O3",      "RD 102/2011", "Valor objetivo",        "Máx. diario media móvil 8 h", 120,  25,   null, null, "Protección de la salud; superaciones en días/año, promediado en 3 años"},
 				            {"O3",      "RD 102/2011", "Umbral de información", "Media horaria",               180,  null, null, null, ""},
 				            {"O3",      "RD 102/2011", "Umbral de alerta",      "Media horaria",               240,  null, null, null, ""},
 				            {"SO2",     "RD 102/2011", "Valor límite",          "Media horaria",               350,  24,   null, null, "Superaciones en horas/año"},
@@ -114,7 +114,7 @@ table Umbrales
 				            {"PM10",    "UE 2030", "Valor límite",   "Media anual",                 20,  null, null, null, ""},
 				            {"PM2.5",   "UE 2030", "Valor límite",   "Media diaria",                25,  18,   null, null, "Superaciones en días/año"},
 				            {"PM2.5",   "UE 2030", "Valor límite",   "Media anual",                 10,  null, null, null, ""},
-				            {"O3",      "UE 2030", "Valor objetivo", "Máx. diario media móvil 8 h", 120, 18,   null, null, "Superaciones en días/año, promediado en 3 años"},
+				            {"O3",      "UE 2030", "Valor objetivo", "Máx. diario media móvil 8 h", 120, 18,   null, null, "Protección de la salud; superaciones en días/año, promediado en 3 años"},
 				            {"SO2",     "UE 2030", "Valor límite",   "Media horaria",               350, 3,    null, null, "Superaciones en horas/año"},
 				            {"SO2",     "UE 2030", "Valor límite",   "Media diaria",                50,  18,   null, null, "Superaciones en días/año"},
 				            {"SO2",     "UE 2030", "Valor límite",   "Media anual",                 20,  null, null, null, ""},
@@ -122,16 +122,18 @@ table Umbrales
 				            {"CO",      "UE 2030", "Valor límite",   "Media diaria",                4,   18,   null, null, "mg/m³; superaciones en días/año"},
 				            {"BENCENO", "UE 2030", "Valor límite",   "Media anual",                 3.4, null, null, null, ""},
 				
-				            // OMS 2021: guías de calidad del aire (no vinculantes)
+				            // OMS 2021: guías de calidad del aire (no vinculantes). Las de 24 h y la de 8 h del ozono se comparan
+				            // con el percentil 99 de los valores diarios de cada año (tabla 0.1, nota a)
 				            {"PM2.5", "OMS 2021", "Guía", "Media anual",                 5,   null, null, null, ""},
-				            {"PM2.5", "OMS 2021", "Guía", "Media diaria",                15,  null, null, null, ""},
+				            {"PM2.5", "OMS 2021", "Guía", "Media diaria",                15,  null, null, null, "Percentil 99 anual"},
 				            {"PM10",  "OMS 2021", "Guía", "Media anual",                 15,  null, null, null, ""},
-				            {"PM10",  "OMS 2021", "Guía", "Media diaria",                45,  null, null, null, ""},
+				            {"PM10",  "OMS 2021", "Guía", "Media diaria",                45,  null, null, null, "Percentil 99 anual"},
 				            {"NO2",   "OMS 2021", "Guía", "Media anual",                 10,  null, null, null, ""},
-				            {"NO2",   "OMS 2021", "Guía", "Media diaria",                25,  null, null, null, ""},
-				            {"O3",    "OMS 2021", "Guía", "Máx. diario media móvil 8 h", 100, null, null, null, ""},
-				            {"SO2",   "OMS 2021", "Guía", "Media diaria",                40,  null, null, null, ""},
-				            {"CO",    "OMS 2021", "Guía", "Media diaria",                4,   null, null, null, "mg/m³"}
+				            {"NO2",   "OMS 2021", "Guía", "Media diaria",                25,  null, null, null, "Percentil 99 anual"},
+				            {"O3",    "OMS 2021", "Guía", "Máx. diario media móvil 8 h", 100, null, null, null, "Percentil 99 anual"},
+				            {"SO2",   "OMS 2021", "Guía", "Media diaria",                40,  null, null, null, "Percentil 99 anual"},
+				            {"CO",    "OMS 2021", "Guía", "Media diaria",                4,   null, null, null, "mg/m³; percentil 99 anual"},
+				            {"CO",    "OMS 2021", "Guía", "Máx. diario media móvil 8 h", 10,  null, null, null, "mg/m³; guía de ediciones anteriores que sigue vigente (OMS 2021, tabla 0.2)"}
 				        }
 				    ),
 				    Tipos = Table.TransformColumnTypes(Base,

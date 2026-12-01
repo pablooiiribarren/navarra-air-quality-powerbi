@@ -16,13 +16,20 @@ Rule (decided 01/12, see docs/estado_proyecto.md, section 17):
 Preference when several qualify: CSV PM10R, CSV PM10 / CSV PM2.5, EEA.
 "Sin corregir" and "No contrastado" show the CSV values (PM10 before PM10R).
 
+PM2.5 random sampling (decided 01/12, second round): when no hourly version reproduces the Ministry's
+annual PM2.5 figure but the EEA daily series (random measurements, RD 102/2011, annex V.I.c) does, and the
+series covers at least the minimum time coverage of indicative measurements (14 % of the days), the
+station-year is assessed with the daily series for the annual mean only (never for counting days). Those
+station-years are written to data/ref/pm25_muestreo.csv.
+
 All series are in UTC (EEA verified files are in UTC+1 and are shifted; historical files already are).
 Daily means need 18 hours. Reads data/raw, data/eea and data/miteco; writes
-data/ref/particulas_version.csv. Needs openpyxl, xlrd and pyarrow.
+data/ref/particulas_version.csv and data/ref/pm25_muestreo.csv. Needs openpyxl, xlrd and pyarrow.
 
 Usage (from the repository root):
     python script/elegir_particulas.py
 """
+import calendar
 import csv
 import datetime as dt
 import re
@@ -37,6 +44,8 @@ import xlrd
 
 DATA = Path("data")
 OUTPUT = DATA / "ref" / "particulas_version.csv"
+SAMPLING = DATA / "ref" / "pm25_muestreo.csv"
+MIN_TIME_COVERAGE = 0.14  # RD 102/2011, annex V.I: minimum time coverage of indicative measurements
 FIRST_YEAR = 2011  # first year of the project
 CURRENT_YEAR = 2026  # year in progress: never assessed
 HOUR = dt.timedelta(hours=1)
@@ -147,6 +156,40 @@ def read_ministry():
     return figures
 
 
+def read_eea_daily():
+    """{(station, year): (file, [values])} from the EEA daily PM2.5 series (days as reported)."""
+    series = defaultdict(dict)
+    files = {}
+    for path in sorted((DATA / "eea" / "e1a").glob("SP_*_9_*.parquet")):
+        station = NATIONAL[path.name.split("_")[1]]
+        for row in pq.read_table(path, columns=["Start", "Value", "Validity", "AggType"]).to_pylist():
+            if row["AggType"] == "day" and row["Validity"] > 0 and row["Value"] is not None:
+                key = (station, row["Start"].year)
+                series[key][row["Start"].date()] = float(row["Value"])
+                files[key] = f"e1a/{path.name}"
+    return {key: (files[key], list(values.values())) for key, values in series.items()}
+
+
+def sampling_rows(rows, figures):
+    """PM2.5 station-years assessed with random sampling (see the module docstring)."""
+    hourly_ok = {(r["Estacion"], r["Anio"]) for r in rows
+                 if r["Contaminante"] == "PM2.5" and r["Origen"] not in ("Sin corregir", "No contrastado")}
+    daily = read_eea_daily()
+    chosen = []
+    for (pollutant, station, year), figure in sorted(figures.items()):
+        key = (station, year)
+        if pollutant != "PM2.5" or "media" not in figure or year >= CURRENT_YEAR or key in hourly_ok or key not in daily:
+            continue
+        file, values = daily[key]
+        mean = sum(values) / len(values)
+        coverage = len(values) / (366 if calendar.isleap(year) else 365)
+        if matches_ministry(pollutant, (mean, 0), figure) and coverage >= MIN_TIME_COVERAGE:
+            chosen.append({"Estacion": station, "Anio": year, "FicheroAEMA": file, "Muestras": len(values),
+                           "CoberturaTemporal": round(coverage, 4), "Media": round(mean, 4),
+                           "MinisterioMedia": figure["media"], "MinisterioFichero": figure["fuente"]})
+    return chosen
+
+
 def summary(series):
     """Annual mean and number of days above 50 (daily mean of at least 18 hours, rounded)."""
     days = defaultdict(list)
@@ -219,6 +262,12 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
 
+    sampled = sampling_rows(rows, figures)
+    with SAMPLING.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(sampled[0]), delimiter=";")
+        writer.writeheader()
+        writer.writerows(sampled)
+
     for pollutant in ("PM10", "PM2.5"):
         mine = [r for r in rows if r["Contaminante"] == pollutant]
         counts = defaultdict(int)
@@ -232,6 +281,8 @@ def main():
               + f" | EEA {stats[0]:.2f} / {stats[1]} days | -> {origin}" + (f" ({version})" if origin != "Sin corregir" else ""))
     print(f"\nMinistry figures with no series of ours ({len(orphan)}):", ", ".join(f"{s} {y} {p}" for p, s, y in orphan))
     print(f"Written: {OUTPUT} ({len(rows)} rows)")
+    print(f"Written: {SAMPLING} ({len(sampled)} station-years assessed with random sampling):",
+          ", ".join(f"{r['Estacion']} {r['Anio']}" for r in sampled))
     if not rows:
         sys.exit(1)
 

@@ -23,11 +23,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Estaciones-trienio que superan el valor objetivo (O3)"
+                  "Property": "Estaciones-trienio sobre el valor objetivo para la salud (O3)"
                 }
               },
-              "queryRef": "_Medidas.Estaciones-trienio que superan el valor objetivo (O3)",
-              "nativeQueryRef": "Estaciones-trienio que superan el valor objetivo (O3)",
+              "queryRef": "_Medidas.Estaciones-trienio sobre el valor objetivo para la salud (O3)",
+              "nativeQueryRef": "Estaciones-trienio sobre el valor objetivo para la salud (O3)",
               "displayName": "Superan el valor objetivo"
             },
             {

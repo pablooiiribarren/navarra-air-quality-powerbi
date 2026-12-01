@@ -1,6 +1,6 @@
 # Estado del proyecto — Power BI · Datos abiertos de Navarra
 
-Última actualización: 2026-12-01 (informe de cuatro páginas, sección 19).
+Última actualización: 2026-12-01 (segunda ronda tras la revisión independiente, sección 20).
 
 **Proyecto terminado en su alcance actual** (modelo, informe y README). Ver la sección 13 (informe) y la sección 11 (pendientes opcionales). README en inglés en la raíz; capturas en `docs/img/` (vista por defecto: RD 102/2011, NO2). Las cifras del README se recalcularon con consultas directas sobre `FactMedicion` (30/11).
 
@@ -86,7 +86,8 @@ Relaciones: todas \*:1, filtro cruzado **único**, activas. Integridad validada 
 | **DimHora** | 24 | Hora, HoraTexto, Franja, FranjaOrden | HoraTexto→Hora, Franja→FranjaOrden; ocultas Hora, FranjaOrden. "08:00" = de 08:00 a 09:00 **UTC** (09:00–10:00 hora oficial en invierno, 10:00–11:00 en verano) |
 | **DimContaminante** | 12 | Contaminante, Nombre, Unidad, Grupo, Orden, ConUmbralSalud | Sin PM10R desde el 01/12. Contaminante y Nombre ordenados por Orden (oculta). ConUmbralSalud calculada desde Umbrales |
 | **DimEstacion** | 14 | Estacion, Nombre, Municipio, Tipo, Area, CodigoEoI, Activa, Fuente | Activas leídas de `data\ref\estaciones.csv` (mapa código canónico → CEIONET); 3 históricas escritas con fuente; CodigoEoI vacío en las históricas (21 %, esperado) |
-| **Umbrales** | 37 | Contaminante, Norma, TipoValor, Indicador, Valor, SuperacionesMax, AñoDesde, AñoHasta, Notas | Relacionada con DimContaminante (\*:1). Sin filas de PM10R desde el 01/12; CO octohorario con 0 superaciones |
+| **FactMuestreo** | 1.389 | Estacion, Fecha, Contaminante, Valor | Series diarias de PM2.5 de mediciones aleatorias (sección 20); columnas ocultas |
+| **Umbrales** | 38 | Contaminante, Norma, TipoValor, Indicador, Valor, SuperacionesMax, AñoDesde, AñoHasta, Notas | Relacionada con DimContaminante (\*:1). Sin filas de PM10R desde el 01/12; CO octohorario con 0 superaciones |
 | **HorasSobreLimite** | 4 | Estación, Contaminante, Fecha y hora (UTC), Hora oficial, Orden, Valor | Tabla calculada DAX sin relaciones (sección 18); `Orden` y `Valor` ocultas |
 | **_Medidas** | 0 | Columna1 (oculta) | Tabla solo para medidas (Introducir datos). 41 medidas; ver la sección 12 |
 
@@ -638,6 +639,68 @@ El PBIR se regenera con el generador de la sesión (fuera del repositorio), que 
 - Cifras del README: 540 comparaciones entre medidas y el cálculo independiente (funciones de la segunda vía de `verify.py`), 0 diferencias; origen de partículas contrastado con `particulas_version.csv`; filas, medidas y red por año consultadas al modelo.
 - **Corrección:** 14 de los 15 pares de PM10 «Sin corregir» lo son por **no haber cifra oficial** con la que contrastar (solo Alsasua 2017 y los 3 de PM2.5 tienen cifra que ninguna versión reproduce). El texto de la página 1, el README y la descripción de `Estaciones-año sin corregir` lo recogen.
 - Capturas: recorte del lienzo de la captura de Desktop al tamaño de la página.
+
+## 20. Segunda ronda tras la revisión independiente (01/12)
+
+### Decisiones del usuario
+1. PM2.5 de Iturrama (y Altsasu y Leitza 2022): la serie diaria vale para la media anual, como en la evaluación oficial; no se marca como datos insuficientes y no se usa para contar días.
+2. OMS: las guías de 24 h y la de 8 h del ozono se comparan con el percentil 99 de los valores diarios por estación y año (tabla de la OMS 2021, nota a).
+3. Ozono: regla de año válido del RD también en el conjunto fijo y en la página 1; la tendencia se expresa con las medias de trienio por estación.
+4. Base horaria: se mantiene la Hora de Europa Central y se documenta que el Ministerio usa UTC y qué cifras cambian.
+5. Toda frase sobre el ozono dice «valor objetivo para la salud»; el de vegetación se declara no evaluado citando al Ministerio.
+6. El informe muestra los días de ozono de enero–septiembre de 2025 y 2026.
+7. El resto de las propuestas sobre los hallazgos, aplicadas. `verify.py` comprueba también las cifras del README y el contraste oficial.
+
+### Fuentes comprobadas
+- **RD 102/2011, anexo V, apartado I** (texto consolidado, BOE-A-2011-1645, p. 38–39). Letra c), literal: «Mediciones aleatorias. Como excepción, se podrán aplicar mediciones aleatorias en lugar de mediciones fijas para el benceno, las partículas y el plomo, si se puede demostrar que la incertidumbre, incluida la derivada del muestreo al azar, alcanza el objetivo de calidad del 25 %, y que la cobertura temporal sigue siendo superior a la cobertura temporal mínima de las mediciones indicativas. El muestreo al azar debe distribuirse de manera uniforme a lo largo del año, para evitar resultados sesgados. […] Si se efectúan mediciones aleatorias para evaluar los requisitos del valor límite de las partículas PM10, debería evaluarse el percentil 90,4, que deberá ser inferior o igual a 50 μg/m3, en lugar del número de superaciones». Tabla del apartado I, partículas: medición fija, incertidumbre 25 % y captura mínima 90 %; medición indicativa, incertidumbre 50 %, captura 90 % y cobertura temporal mínima **14 %**, nota (2): «una medición por semana al azar, distribuidas uniformemente a lo largo del año, u ocho semanas distribuidas uniformemente a lo largo del año».
+  - Comprobado aquí: cobertura temporal de las 13 estaciones-año entre 15,3 % y 33,1 %; muestras en los 12 meses salvo Altsasu 2022 (8) y Leitza 2022 (10). **La incertidumbre del 25 % no se puede comprobar con estos datos**: se apoya en que la evaluación oficial las usa.
+- **OMS, WHO global air quality guidelines, 2021.** Tabla 0.1 (p. xvii), nota a: «99th percentile (i.e. 3–4 exceedance days per year)», para las guías de 24 h y la de 8 h del ozono. Tabla 0.2 (p. xviii): siguen vigentes, sin reevaluar, NO2 1 h 200 µg/m³, SO2 10 min 500 µg/m³ y CO 8 h 10 mg/m³, 1 h 35 y 15 min 100. Leído en una copia del informe (https://www.ghd.pku.edu.cn/docs/2021-09/2f00edbd847d4b3183f17393e43afa86.pdf) y la nota a también en la nota de prensa de la OMS alojada por Swiss TPH; los repositorios de la OMS y del NCBI rechazaron la descarga automática.
+- **Ministerio, «Evaluación de la calidad del aire en España 2024», p. 213:** «Todas las superaciones del VOS de O3 que han tenido lugar en el periodo considerado [2014–2024] han ocurrido en 2014 y 2015 en la misma zona, “Ribera de la Comunidad de Navarra” (ES1503). Desde dicho año no se ha superado el VO salud en ninguna zona.» y «Respecto a las superaciones del VOV de O3, éstas también se han registrado únicamente en la zona “Ribera de la Comunidad de Navarra” (ES1503), desde 2014 a 2017 y en 2019.» → el trienio 2016 de Olite no tiene respaldo oficial; el objetivo de vegetación se declara no evaluado.
+  - Las hojas anuales marcan además el de vegetación superado en 2013 en Funes y Tudela. En 2022 dos filas figuran como «>VOV» con 14.445 y 8.407, por debajo de 18.000: no se citan.
+  - Las hojas clasifican Funes y Tudela - Canraso como industriales rurales (`RI`); el proyecto mantiene la clasificación de IDENA (fondo rural).
+
+### Base horaria: lo que usa el Ministerio
+Las 13 evaluaciones 2013–2025, hoja de comentarios: «Todos los cálculos de estadísticos utilizan como hora de referencia UTC (a excepción del AOT40 cuya hora de referencia es CET).» El proyecto mantiene la Hora de Europa Central que fija el RD (anexo I.H). Cifras que cambiarían calculando el ozono en UTC (con la validez de año calculada en HEC):
+
+| Cifra | HEC (proyecto) | UTC |
+|---|---|---|
+| Trienios sobre el objetivo de salud, RD | 9 | 9 |
+| Trienios sobre el objetivo, UE 2030 | 20 | 18 |
+| Días-estación > 120, 2011–2025 | 1.156 | 1.130 |
+| Días-estación > 100 en 2025 | 279 | 271 |
+| Estaciones-año sobre la guía OMS por percentil 99 (ozono) | 109 | 108 |
+
+Corrige la sección 14: la base de los informes oficiales **sí está confirmada** (UTC).
+
+### Modelo
+- Tabla `FactMuestreo` (Power Query): 1.389 muestras diarias, 13 estaciones-año de `data/ref/pm25_muestreo.csv` (la genera `elegir_particulas.py`; elige la serie diaria cuando ninguna versión horaria reproduce la cifra del Ministerio, la diaria sí y cubre al menos el 14 % de los días). Relaciones con estación, fecha y contaminante. El refresco falla si una serie no tiene las muestras anotadas. Iturrama 2013 deja de ser «Sin corregir».
+- `Umbrales` (38 filas): se añade la guía de CO de 8 h de la OMS; notas de percentil 99 y de «protección de la salud».
+- Medidas (53): nuevas `Es muestreo`, `Media anual`, `Cobertura anual`, `Tipo de medición`, `Percentil 99 diario`, `Percentil 99 máx. 8 h`, `Percentil 99 de corto plazo`, `Percentil 99 (OMS)`, `Umbral de corto plazo`, `Estación-año sobre la guía OMS (percentil 99)`, `Estaciones-año sobre la guía OMS (percentil 99)`, `Superación de corto plazo (par)`, `Días sobre el umbral de corto plazo`.
+- Renombradas: `O3 trienio (texto)` → `Ozono salud (texto)`; `Fondo O3 trienio` → `Fondo ozono salud`; `Estaciones-trienio que superan el valor objetivo (O3)` → `Estaciones-trienio sobre el valor objetivo para la salud (O3)`; `Texto vacío - incumplimientos diarios` → `Texto vacío - superaciones de corto plazo`. Eliminada `Texto vacío - valor objetivo O3`.
+- `Estación evaluable`: con muestreo, 1; en ozono, año válido del RD; resto, como antes. Los recuentos anuales, las marcas, los avisos y la media por tipo y área usan `Media anual` y esta medida.
+
+### Supuestos (decididos por Claude)
+- **Percentil 99:** valor de la posición 0,99 × N redondeada (el método de cálculo de percentiles de la normativa europea de intercambio de datos; la OMS no fija uno). Se redondea una vez antes de comparar, a los decimales de la guía.
+- **Validez para el percentil:** ozono, año válido del RD; resto, ≥ 90 % de las horas y valores comparables; las mediciones aleatorias no entran (no cuentan días).
+- **Conjunto fijo del ozono:** estaciones con los tres años válidos (RD) en los trienios 2011–2013 y 2023–2025: Altsasu, Funes, Iturrama y Tudela - Canraso. Exigir los 15 años válidos dejaría solo Funes.
+- La guía de CO de 8 h (ediciones anteriores) se compara con la máxima del día, sin percentil.
+
+### Validaciones del modelo (esperado escrito antes, desde datos directos, parquet y hojas del Ministerio)
+| Comprobación | Esperado = obtenido |
+|---|---|
+| Muestras y media por estación-año | 13, 0 diferencias |
+| Evaluable, motivo y media anual por par | 1.005, 0 diferencias |
+| Recuentos anuales por norma y contaminante | 36, 0 |
+| Media por tipo y área | 738, 0 |
+| Percentil 99 y veredicto OMS | 636, 0 |
+| Estaciones-año sobre la guía (NO2 74/141, PM10 44/125, PM2.5 10/10, SO2 2/100, CO 0/77, O3 109/119) | 6, 0 |
+| Tabla de superaciones de corto plazo | 251, 0 |
+| Ozono enero–septiembre (46 → 89; OMS 279 → 439) | 60, 0 |
+| Tendencia del ozono (Altsasu 5→1, Funes 31→9, Iturrama 8→1, Tudela - Canraso 43→8) | 8, 0 |
+| Matriz de ozono (RD y UE sin cambios; OMS por percentil) | 382, 0 |
+| Matriz de PM2.5 | 30, 0 |
+| `Umbrales` | solo la fila nueva de CO y las notas |
+| 53 medidas | válidas y con descripción |
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)

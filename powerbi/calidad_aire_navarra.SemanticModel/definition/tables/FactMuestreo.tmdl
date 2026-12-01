@@ -1,0 +1,63 @@
+/// Series diarias de PM2,5 de mediciones aleatorias (AEMA) para las estaciones y años en que son la única versión que reproduce la cifra oficial (data/ref/pm25_muestreo.csv; RD 102/2011, anexo V.I.c). Solo para la media anual: nunca cuenta días. Días tal como se notifican.
+table FactMuestreo
+	lineageTag: 4fd3854c-97be-4961-b370-929e8952bdf1
+
+	column Estacion
+		dataType: string
+		isHidden
+		lineageTag: 82e72b94-52d1-479e-9b1e-0bca3f38f933
+		summarizeBy: none
+		sourceColumn: Estacion
+
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: dd/MM/yyyy
+		lineageTag: 33dc550f-dbe4-43c5-9ccd-acd7fa96cda0
+		summarizeBy: none
+		sourceColumn: Fecha
+
+	column Contaminante
+		dataType: string
+		isHidden
+		lineageTag: 6d3fd0ff-68ad-484a-bee5-de86c6c26ad8
+		summarizeBy: none
+		sourceColumn: Contaminante
+
+	/// Media diaria de PM2,5 en µg/m³; solo mediante medidas.
+	column Valor
+		dataType: double
+		isHidden
+		lineageTag: 00f8c80e-4e26-4eff-b7c7-efb8af946bc6
+		summarizeBy: none
+		sourceColumn: Valor
+
+	partition FactMuestreo = m
+		mode: import
+		source =
+				let
+				    RutaDatos = Text.BeforeDelimiter(RutaRaw, "raw\", {0, RelativePosition.FromEnd}),
+				    // estaciones y años elegidos por script/elegir_particulas.py
+				    Lista = Table.PromoteHeaders(Csv.Document(
+				        File.Contents(RutaDatos & "ref\pm25_muestreo.csv"),
+				        [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])),
+				    // una serie por estación y año; el refresco falla si no salen las muestras anotadas en la lista
+				    fnSerie = (fila as record) as table =>
+				        let
+				            Datos = Parquet.Document(File.Contents(RutaDatos & "eea\" & Text.Replace(fila[FicheroAEMA], "/", "\"))),
+				            Validas = Table.SelectRows(Datos, each [AggType] = "day" and [Validity] > 0 and [Value] <> null),
+				            ConFecha = Table.AddColumn(Validas, "Dia", each DateTime.Date([Start]), type date),
+				            DelAnio = Table.SelectRows(ConFecha, each Date.Year([Dia]) = Number.From(fila[Anio], "en-US")),
+				            C1 = Table.AddColumn(DelAnio, "Estacion", each fila[Estacion], type text),
+				            C2 = Table.AddColumn(C1, "Contaminante", each "PM2.5", type text),
+				            C3 = Table.AddColumn(C2, "Dato", each Number.From([Value]), type number),
+				            Salida = Table.SelectColumns(C3, {"Estacion", "Dia", "Contaminante", "Dato"})
+				        in
+				            if Table.RowCount(Salida) = Number.From(fila[Muestras], "en-US") then Salida
+				            else error ("Muestras inesperadas: " & fila[Estacion] & " " & fila[Anio]),
+				    Todas = Table.Combine(List.Transform(Table.ToRecords(Lista), fnSerie)),
+				    Tipos = Table.TransformColumnTypes(Todas, {{"Estacion", type text}, {"Dia", type date}, {"Contaminante", type text}, {"Dato", type number}}),
+				    Final = Table.RenameColumns(Tipos, {{"Dia", "Fecha"}, {"Dato", "Valor"}})
+				in
+				    Final
+

@@ -1,0 +1,14 @@
+Estacion;Anio;FicheroAEMA;Muestras;CoberturaTemporal;Media;MinisterioMedia;MinisterioFichero
+alsasua;2022;e1a/SP_31010001_9_M.parquet;56;0.1534;15.0536;15.0;evaluacion_2022.xlsx
+iturrama;2013;e1a/SP_31201012_9_M.parquet;97;0.2658;8.4495;8.4;evaluacion_2013.xlsx
+iturrama;2016;e1a/SP_31201012_9_M.parquet;120;0.3279;7.3767;7.4;evaluacion_2016.xlsx
+iturrama;2017;e1a/SP_31201012_9_M.parquet;114;0.3123;8.0526;8.1;evaluacion_2017.xlsx
+iturrama;2018;e1a/SP_31201012_9_M.parquet;118;0.3233;11.5508;12.0;evaluacion_2018.xlsx
+iturrama;2019;e1a/SP_31201012_9_M.parquet;119;0.326;9.8739;9.9;evaluacion_2019.xlsx
+iturrama;2020;e1a/SP_31201012_9_M.parquet;120;0.3279;11.7333;12.0;evaluacion_2020.xlsx
+iturrama;2021;e1a/SP_31201012_9_M.parquet;119;0.326;11.521;12.0;evaluacion_2021.xlsx
+iturrama;2022;e1a/SP_31201012_9_M.parquet;119;0.326;13.1429;13.0;evaluacion_2022.xlsx
+iturrama;2023;e1a/SP_31201012_9_M.parquet;117;0.3205;13.8291;14.0;evaluacion_2023.xlsx
+iturrama;2024;e1a/SP_31201012_9_M.parquet;121;0.3306;12.2562;12.0;evaluacion_2024.xlsx
+iturrama;2025;e1a/SP_31201012_9_M.parquet;113;0.3096;13.1327;13.0;evaluacion_2025.xlsx
+leitza;2022;e1a/SP_31149002_9_M.parquet;56;0.1534;12.6429;13.0;evaluacion_2022.xlsx

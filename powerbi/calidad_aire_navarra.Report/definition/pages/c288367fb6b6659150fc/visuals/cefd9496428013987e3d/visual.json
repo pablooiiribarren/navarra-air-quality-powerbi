@@ -23,11 +23,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Texto vacío - incumplimientos diarios"
+                  "Property": "Texto vacío - superaciones de corto plazo"
                 }
               },
-              "queryRef": "_Medidas.Texto vacío - incumplimientos diarios",
-              "nativeQueryRef": "Texto vacío - incumplimientos diarios"
+              "queryRef": "_Medidas.Texto vacío - superaciones de corto plazo",
+              "nativeQueryRef": "Texto vacío - superaciones de corto plazo"
             }
           ]
         }

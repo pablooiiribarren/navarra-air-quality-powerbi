@@ -443,8 +443,8 @@ def official(utc):
     return utc + dt.timedelta(hours=2 if start <= utc < end else 1)
 
 
-EIGHT_MEASURES = {"O3 trienio (texto)", "Fondo O3 trienio", "Fondo año 8 h no válido", "Máximo diario 8 h", "Días sobre umbral 8 h",
-                  "Estaciones-trienio que superan el valor objetivo (O3)", "Estaciones-trienio sin año válido (O3)",
+EIGHT_MEASURES = {"Ozono salud (texto)", "Fondo ozono salud", "Fondo año 8 h no válido", "Máximo diario 8 h", "Días sobre umbral 8 h",
+                  "Estaciones-trienio sobre el valor objetivo para la salud (O3)", "Estaciones-trienio sin año válido (O3)",
                   "Estaciones-año sobre límite 8 h (CO)"}
 
 
@@ -470,9 +470,9 @@ def expected_8h(v):
                         t = triad(s, y, norm) if c == "O3" else None
                         n, has = days_over8(c, s, y, norm)
                         maxima = [x for x in day8[(c, s, y)].values() if x is not None]
-                        if m == "O3 trienio (texto)":
+                        if m == "Ozono salud (texto)":
                             vals[m] = None if t is None else ("s/d" if t[0] == 0 else f"{int(round_half_up(t[1]))} ({t[0]})")
-                        elif m == "Fondo O3 trienio":
+                        elif m == "Fondo ozono salud":
                             vals[m] = None if t is None else ("#D9D9D9" if t[0] == 0 else "#F4B6B6" if t[2] else None)
                         elif m == "Días sobre umbral 8 h":
                             vals[m] = n if has else None
