@@ -443,6 +443,153 @@ table _Medidas
 		displayFolder: 3. Cumplimiento
 		lineageTag: 8ff83319-cc8b-4f05-95db-1c335369f532
 
+	/// Auxiliar del informe: media del año natural solo en pares estación × año completo con cobertura < 90 %, para marcarlos. BLANK en el resto, en años incompletos o sin una sola estación, año y contaminante.
+	measure 'Media anual (datos insuficientes)' =
+			
+			VAR Completo =
+			    CALCULATE (
+			        SELECTEDVALUE ( DimFecha[AñoCompleto] ),
+			        ALLEXCEPT ( DimFecha, DimFecha[Año] )
+			    )
+			VAR Cobertura =
+			    CALCULATE (
+			        [Cobertura %],
+			        ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			        REMOVEFILTERS ( DimHora )
+			    )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimFecha[Año] )
+			            && Completo = TRUE ()
+			            && NOT ISBLANK ( Cobertura )
+			            && Cobertura < 0.9,
+			        CALCULATE (
+			            [Concentración media],
+			            ALLEXCEPT ( DimFecha, DimFecha[Año] ),
+			            REMOVEFILTERS ( DimHora )
+			        )
+			    )
+		formatString: 0.0
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: d6da0734-c736-445a-a7b3-64d815ca3985
+
+	/// Auxiliar del informe: color de fondo gris para las celdas de pares estación × año completo con cobertura < 90 %. BLANK en el resto.
+	measure 'Fondo datos insuficientes' =
+			
+			IF ( NOT ISBLANK ( [Media anual (datos insuficientes)] ), "#D9D9D9" )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: 8e6d2ee5-d86e-4c3c-83c4-d35a82c93c6f
+
+	/// Auxiliar del informe: aviso cuando la comparación enero-septiembre de 2025 y 2026 no tiene datos. BLANK si hay algún dato.
+	measure 'Texto vacío - mismo periodo' =
+			
+			VAR Filas =
+			    CALCULATE (
+			        [Mediciones],
+			        KEEPFILTERS ( DimFecha[Año] IN { 2025, 2026 } ),
+			        KEEPFILTERS ( DimFecha[Mes] <= 9 )
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( Filas ),
+			        "Sin datos de este contaminante en enero–septiembre de 2025 ni de 2026."
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: 11fff0cb-3f3d-4029-aa68-0dfabc82d439
+
+	/// Auxiliar del informe: aviso cuando ninguna estación del contexto tiene cobertura ≥ 90 %. BLANK si hay alguna.
+	measure 'Texto vacío - estaciones evaluables' =
+			
+			VAR Evaluables =
+			    COUNTROWS (
+			        FILTER ( VALUES ( DimEstacion[Estacion] ), [Cobertura %] >= 0.9 )
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( Evaluables ),
+			        "Ninguna estación evaluable (cobertura ≥ 90 %) para este contaminante y año."
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: 2c3dac77-185c-475c-bf2b-06133952c6c7
+
+	/// Auxiliar del informe: distingue entre no tener datos y no tener estaciones con cobertura < 90 %. BLANK si hay alguna estación insuficiente.
+	measure 'Texto vacío - datos insuficientes' =
+			
+			VAR Coberturas =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( DimEstacion[Estacion] ), "@Cobertura", [Cobertura %] ),
+			        NOT ISBLANK ( [@Cobertura] )
+			    )
+			VAR Insuficientes =
+			    COUNTROWS ( FILTER ( Coberturas, [@Cobertura] < 0.9 ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISEMPTY ( Coberturas ), "Sin datos de este contaminante ese año.",
+			        ISBLANK ( Insuficientes ), "Ninguna estación con datos insuficientes ese año."
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: be8a6879-748b-453e-b4f5-a739dc6325f8
+
+	/// Auxiliar del informe: aviso para la lista de incumplimientos diarios, según la norma. BLANK si hay algún incumplimiento o no hay una sola norma.
+	measure 'Texto vacío - incumplimientos diarios' =
+			
+			VAR FijaPermitidos =
+			    NOT ISEMPTY (
+			        FILTER (
+			            Umbrales,
+			            Umbrales[Indicador] = "Media diaria"
+			                && Umbrales[TipoValor] IN { "Valor límite", "Valor objetivo", "Guía" }
+			                && NOT ISBLANK ( Umbrales[SuperacionesMax] )
+			        )
+			    )
+			VAR Casos =
+			    SUMX (
+			        VALUES ( DimContaminante[Contaminante] ),
+			        [Estaciones-año que incumplen (diario)]
+			    )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Umbrales[Norma] ),
+			        SWITCH (
+			            TRUE (),
+			            NOT FijaPermitidos,
+			                "Esta norma no fija días permitidos: el incumplimiento diario no se evalúa. Tampoco se evalúan el valor objetivo de O3 ni la máxima octohoraria de CO.",
+			            Casos + 0 = 0,
+			                "Ninguno observado con esta norma. No se evalúan el valor objetivo de O3 ni la máxima octohoraria de CO, y los años con pocos datos no acreditan cumplimiento."
+			        )
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: d6d8fa9a-9738-48e9-a9c1-881ee2e30f1e
+
+	/// Auxiliar del informe: aviso cuando el conjunto fijo de estaciones no tiene datos en marzo-junio de 2019 ni de 2020. BLANK si hay algún dato.
+	measure 'Texto vacío - marzo-junio' =
+			
+			VAR Filas =
+			    CALCULATE (
+			        [Mediciones],
+			        KEEPFILTERS ( DimFecha[Año] IN { 2019, 2020 } ),
+			        KEEPFILTERS ( DimFecha[Mes] >= 3 && DimFecha[Mes] <= 6 ),
+			        KEEPFILTERS (
+			            DimEstacion[Estacion]
+			                IN { "alsasua", "funes", "iturrama", "leitza", "olite", "rotxapea", "sanguesa", "tudela", "tudela-ii" }
+			        )
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( Filas ),
+			        "Sin datos de este contaminante en marzo–junio de 2019 ni de 2020 en estas estaciones."
+			    )
+		isHidden
+		displayFolder: 3. Cumplimiento
+		lineageTag: b9445e67-435f-42c0-a1b4-e76c2e2f6430
+
 	column Columna1
 		dataType: string
 		isHidden

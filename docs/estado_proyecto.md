@@ -294,7 +294,30 @@ Lógica común (solo cambian el texto del indicador y la columna devuelta):
 - El editor marca en rojo `DimFecha[Año]` en `Umbral horario`, pero la medida funciona (aviso falso del corrector; sin triángulo de advertencia).
 
 ### Carpeta `3. Cumplimiento` (validadas el 25/11; `TieneSentido` corregido y revalidado el 30/11)
-Las 16 medidas tienen descripción en el modelo (30/11).
+Las 23 medidas tienen descripción en el modelo (16 del 30/11 y 7 auxiliares del 01/12).
+
+**Auxiliares del informe (01/12), ocultas, en esta carpeta:**
+| Medida | Devuelve |
+|---|---|
+| `Media anual (datos insuficientes)` | Media del año natural solo en pares estación × año completo con cobertura < 90 % (marca en las líneas) |
+| `Fondo datos insuficientes` | `"#D9D9D9"` en esos mismos pares (fondo de la matriz PM2.5) |
+| `Texto vacío - mismo periodo` | Aviso si no hay datos en enero–septiembre de 2025 ni 2026 |
+| `Texto vacío - estaciones evaluables` | Aviso si ninguna estación del contexto llega al 90 % |
+| `Texto vacío - datos insuficientes` | "Sin datos…" o "Ninguna estación con datos insuficientes…" |
+| `Texto vacío - incumplimientos diarios` | Según la norma: "no fija días permitidos" (OMS) o "Ninguno observado…", con las exclusiones de O3 y CO; BLANK si hay casos |
+| `Texto vacío - marzo-junio` | Aviso si el conjunto fijo no tiene datos en marzo–junio de 2019 ni 2020 |
+
+El conjunto fijo de 9 estaciones está repetido en `Texto vacío - marzo-junio` y en el filtro del visual: si cambia, cambiar ambos.
+
+### Validación de las auxiliares (01/12)
+Esperado calculado antes con consultas directas sobre `FactMedicion`; obtenido = esperado.
+- Líneas y fondo: pares marcados por contaminante NO2 7, O3 8, PM10 14, PM10R 1, PM2.5 6 (y resto igual que el recuento de insuficientes); suma de medias idéntica a la directa en los 13 contaminantes.
+- Mismo periodo: aviso solo con PM10. Marzo–junio: solo con PM10R.
+- Estaciones evaluables: aviso en PM10 2025 y PM10R 2011–2024; nunca en NO2 ni O3.
+- Datos insuficientes ("sin datos" / "ninguna" / sin texto): NO2 0/10/5, O3 0/10/5, PM10 1/4/10, PM10R 13/1/1.
+- Incumplimientos: OMS "no fija días permitidos", RD "ninguno observado", UE 2030 sin texto.
+- Modelo abierto antes y después (exportación TMDL): solo cambia `_Medidas`, +147 líneas, 0 eliminadas.
+- Guardado (Ctrl+S): `_Medidas.tmdl` idéntico al modelo abierto; el resto del modelo sin cambios. El guardado también reescribió el informe con el estado de una revisión manual (segmentadores, filtros, página activa) y quitó `$schema` de `.pbip` y `definition.pbir`; se descartó con `git checkout`.
 
 En las cuatro medidas de recuento con umbral, `TieneSentido` solo considera filas de `Umbrales` con `TipoValor` en `Valor límite`, `Valor objetivo` o `Guía` (en la de incumplimiento, además con `SuperacionesMax`).
 
