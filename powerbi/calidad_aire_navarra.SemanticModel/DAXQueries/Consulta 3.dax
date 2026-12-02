@@ -1,8 +1,0 @@
-EVALUATE
-SUMMARIZECOLUMNS (
-    Umbrales[Norma],
-    Umbrales[TipoValor],
-    Umbrales[Indicador],
-    "Filas", COUNTROWS ( Umbrales )
-)
-ORDER BY Umbrales[Norma], Umbrales[Indicador]

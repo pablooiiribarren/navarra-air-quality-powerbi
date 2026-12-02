@@ -1,9 +1,0 @@
-EVALUATE
-SUMMARIZECOLUMNS (
-    DimFecha[Año],
-    DimEstacion[Estacion],
-    FactMedicion[ColumnaOriginal],
-    TREATAS ( { "PM10R" }, DimContaminante[Contaminante] ),
-    "Filas", [Mediciones]
-)
-ORDER BY DimFecha[Año], DimEstacion[Estacion]

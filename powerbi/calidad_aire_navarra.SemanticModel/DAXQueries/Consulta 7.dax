@@ -1,9 +1,0 @@
-EVALUATE
-SUMMARIZECOLUMNS (
-    Umbrales[Norma],
-    DimContaminante[Contaminante],
-    TREATAS ( { 2021 }, DimFecha[Año] ),
-    "Diario", [Umbral diario],
-    "Horario", [Umbral horario]
-)
-ORDER BY Umbrales[Norma], DimContaminante[Contaminante]

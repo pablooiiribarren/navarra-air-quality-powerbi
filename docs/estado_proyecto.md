@@ -8,7 +8,7 @@
 **Calidad del aire: datos de las estaciones distribuidas por Navarra** — un dataset por año (2011–2026), un CSV por estación y año, datos validados, licencia **CC BY 4.0** (atribución + indicar cambios + no insinuar respaldo oficial).
 - Ejemplo 2025: https://datos.gob.es/es/catalogo/a15002917-calidad-del-aire-datos-de-las-estaciones-distribuidas-por-navarra-para-2025
 - Distribución correcta: "Datos estación X" (CSV sin sufijo, `.../download/x_AAAA.csv`). Las que llevan sufijo ("- CSV", "- JSON"…) son volcados del datastore → no usar.
-- Carpeta local: `C:\DATA\datoscalidaddelaire` (`script\`, `data\raw\`, `data\ref\`, `data\profile\`, `powerbi\`). Git Bash: `cd /c/DATA/datoscalidaddelaire`.
+- Carpetas, relativas a la raíz del repositorio: `script\`, `data\raw\`, `data\ref\`, `data\profile\`, `powerbi\`.
 - **Descarga completa hecha el 2026-11-20:** 152 ficheros, 0 fallos, checksums del `manifest.csv` verificados. 2026 llega hasta el 30/09/2026. Copia comprimida en `data\raw.zip`.
 - Las carpetas `2014\`–`2026\` de la raíz (copia parcial, comprobada el 30/11) **ya no existen** (comprobado el 01/12). Siguen ignoradas por Git.
 - **Git:** quedan fuera `data\raw\` (salvo `manifest.csv`), `data\raw.zip`, el shapefile, `data\profile\`, las carpetas de años y los `.pbix`.
@@ -140,7 +140,7 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - DAX: los nombres de variable no admiten ñ ni tildes (`AnioIni`); las columnas con ñ van entre corchetes sin problema.
 - **Formato PBIP** (`powerbi\calidad_aire_navarra.pbip`), versionado en Git. El `calidad_aire_navarra.pbix` de la raíz es del 25/11, no incluye los cambios posteriores y no se versiona.
 
-## 8. Scripts (en `C:\DATA\datoscalidaddelaire\script\`)
+## 8. Scripts (en `script\`)
 - `download_data.py` — descarga desde la API CKAN, `data/raw/manifest.csv` con sha256.
 - `profile_raw.py` — perfilado de solo lectura → `data/profile/`. Resultado (20/11): 152 ficheros; 0 sin mapear; 1 con conflictos (Funes 2012); 1 con filas fuera del año (Arguedas 2012); 24 negativos.
 - `estaciones_shp_a_csv.py` — shapefile de estaciones → `data/ref/estaciones.csv` (prueba UTF-8, cp1252, latin-1; pyshp). Ejecutado el 24/11: cp1252, 11 registros.
@@ -152,7 +152,7 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 
 | Consulta | Carga | Contenido |
 |---|---|---|
-| `RutaRaw` | — | Parámetro texto `C:\DATA\datoscalidaddelaire\data\raw\` |
+| `RutaRaw` | — | Parámetro texto: ruta absoluta de `data\raw\` en cada equipo (ver `README.md`) |
 | `FechaUltimoDato` | — | Parámetro fecha 30/09/2026 |
 | `Ficheros` | No | 152 filas (Name, Content, CodigoFichero, AnioFichero) |
 | `AliasEstacion` | No | 16 filas |
@@ -166,7 +166,7 @@ Fuente: BOE-A-2011-1645 (https://www.boe.es/eli/es/rd/2011/01/28/102). Consultad
 - `fnLeerCSV`: funes_2012 (366 fechas, 24 horas, 7 contaminantes, 0 % errores); iturrama_2014; felisa-munarriz_2026 (máx. 30/09/2026).
 - `FactMedicion`: 0 sin estación, 0 "??", 0 vacíos, **24 negativos (= Python)**, 14 estaciones, 13 contaminantes, filas = claves distintas, rangos por estación coherentes.
 - Relaciones: 0 filas de hechos sin fecha, hora, contaminante o estación en su dimensión.
-- Consultas DAX de validación: guardadas en `powerbi\calidad_aire_navarra.SemanticModel\DAXQueries\` (17 ficheros; son anteriores a los cambios del 30/11).
+- Consultas DAX de validación: había 17 ficheros en `DAXQueries\`, anteriores a los cambios del 30/11; se borraron el 02/12 antes de publicar.
 - Las cifras fechadas el 25/11 incluyen el PM10R de 2011; las vigentes de PM10R son las del 30/11 (al final de esta sección).
 - **Medidas base (25/11), NO2 por estación × año:** coberturas bajas = años de alta/baja (Leitza 2015 8 %, Felisa Munárriz 2020 26 %, Arguedas 2013 56 %, UPNA 2023 62 %, Lesaka 2015 77 %) y Alsasua 2017 68 % (= perfilado); comprobadas a mano con las fechas del inventario. Añadido el 30/11: Alsasua 2013 79,0 % (faltaba en esta lista) → 7 pares de NO2 por debajo del 90 % sin contar 2026. Máximo = 1 (Tudela 2012: 8.769/8.784). 2026: `Horas posibles` = 6.552 (273 días × 24) → el tope del 30/09 funciona. Olite 2012 no aparece (sin filas → BLANK).
 - **Umbrales (25/11), año 2021:** anual → OMS NO2 10, PM10/PM10R 15, PM2.5 5; RD NO2 40, PM10/PM10R 40, PM2.5 20, benceno 5; UE 2030 NO2 20, PM10/PM10R 20, PM2.5 10, SO2 20, benceno 3,4. PM2.5 RD por año: 2013 → 25 (objetivo), 2016 → 25, 2021 → 20. Diario → OMS CO 4, NO2 25, PM10/PM10R 45, PM2.5 15, SO2 40; RD PM10/PM10R 50, SO2 125; UE 2030 CO 4, NO2 50, PM10/PM10R 45, PM2.5 25, SO2 50. Horario → RD y UE 2030: NO2 200, SO2 350; O3 sin umbral horario (solo información, excluido a propósito).
@@ -765,7 +765,7 @@ No verificado por el revisor: p. 213 del informe de 2024, incertidumbre del mues
 
 **Decisiones del usuario:** aplicar las propuestas a los diez hallazgos; en el 9, no comparar 2011 con 2025 y sí 2016 → 2025 con el mismo muestreo; Arguedas, opción b) (quitar para todas las estaciones la condición de datos en el año final, porque el Ministerio publica trienios así, listar los añadidos y decir que el de Arguedas se basa en un solo año válido de una estación cerrada); añadir una frase sobre el «cuándo»; borrar `docs/wip/`; la línea de «Excepciones y complementos» de `CLAUDE.md` se queda.
 
-**Modelo** (commit `7bc43aa`): `Años válidos en el trienio (O3)` exige datos en alguno de los tres años, no en el final; descripción de `Estaciones-trienio sin año válido (O3)`; medidas ocultas nuevas `Muestras aleatorias` y `Muestras sobre umbral diario` (no evalúan el cumplimiento diario; sirven para la cifra «9 de 113»). 56 medidas, 24 ocultas.
+**Modelo** (commit «Evaluate ozone three-year periods without data in the end year»): `Años válidos en el trienio (O3)` exige datos en alguno de los tres años, no en el final; descripción de `Estaciones-trienio sin año válido (O3)`; medidas ocultas nuevas `Muestras aleatorias` y `Muestras sobre umbral diario` (no evalúan el cumplimiento diario; sirven para la cifra «9 de 113»). 56 medidas, 24 ocultas.
 
 **Trienios añadidos** (media redondeada de días > 120 y años válidos que entran):
 
@@ -797,6 +797,13 @@ Sobre el valor objetivo para la salud: RD 9 → 10, UE 2030 20 → 21. Sin año 
 - Página 1: cinco frases y título que remite a la página 4 (alto 1610). Página 4: cuadro «Salvedades y detalle de la respuesta corta (página 1)» (alto 1780). El README conserva la versión larga con sus salvedades.
 - Criterio para no afirmar más: se mantienen en la página 1 las restricciones sin las que una frase ganaría fuerza («en los datos evaluables», «observados en las estaciones con medición continua», «solo permite contrastar», «sin fecha de cumplimiento», conjuntos «evaluables», sin tráfico y sin controlar la meteorología, un solo año válido de Arguedas). Se omiten cifras y hallazgos, no matices.
 - `verify.py` comprueba las cinco frases enteras con sus cifras recalculadas, que el cuadro contiene exactamente esas cinco, y las salvedades en la página 4. Resultado: 26.687 comparaciones, 0 diferencias; 75 de 75 textos; 4 de 4 errores introducidos detectados. Validador PBIR: 0 errores. Capturas de las páginas 1 y 4 revisadas; 2 y 3 no cambian.
+
+## 21. Publicación en GitHub (02/12)
+**Decisiones del usuario:** repositorio público `pablooiiribarren/navarra-air-quality-powerbi` (creado vacío por el usuario); licencia MIT a nombre de `pablooiiribarren`; rama `main`; autoría de todo el historial reescrita a la dirección `noreply` de GitHub, que queda como `user.email` de este repositorio.
+- Dejan de versionarse las carpetas `.pbi/` (ajustes locales del editor) y se borran las 17 consultas DAX antiguas. Ambas cosas siguen en el historial.
+- `LICENSE` (MIT) y sección «Licence» del README: los datos, lo derivado de ellos, los textos legales citados y el tema base de Microsoft quedan fuera.
+- Rutas absolutas quitadas de este registro. `RutaRaw` conserva su valor; el README explica cómo cambiarlo al clonar.
+- La reescritura cambia los identificadores de todos los commits; no cambia contenidos, mensajes ni fechas.
 
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)

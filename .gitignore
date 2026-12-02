@@ -13,10 +13,9 @@ data/profile/
 # Duplicate year folders in the root (pending cleanup)
 /20[12][0-9]/
 
-# Power BI
+# Power BI (.pbi holds local editor settings and the data cache)
 *.pbix
-**/.pbi/localSettings.json
-**/.pbi/cache.abf
+**/.pbi/
 
 # Python
 __pycache__/

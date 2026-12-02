@@ -286,7 +286,11 @@ None is a breach of RD 102/2011 or EU 2030: the hours allowed per year are 18 fo
 
 2. The station reference file `data/ref/estaciones.csv` is included. To rebuild it, download and unzip the IDENA shapefile into `data/ref/estaciones/` and run `script/estaciones_shp_a_csv.py` (usage in the file header).
 3. Open `powerbi/calidad_aire_navarra.pbip` in Power BI Desktop (built with version 2.160).
-4. Set the parameter `RutaRaw` to your local `data\raw\` folder, keeping the trailing backslash (the `ref\` and `eea\` folders are found next to it), and refresh. If Power BI asks for privacy levels, *Organizational* was used here; until the dialog is answered the refresh does not advance. A full refresh took about three minutes on the author's machine. Imported data are not stored in the repository. If you download newer data, also update the `FechaUltimoDato` parameter (30/09/2026 here).
+4. **Point the model to your copy of the data.** The Power Query parameter `RutaRaw` holds the absolute path of the `data\raw\` folder and ships with the author's location (`C:\DATA\datoscalidaddelaire\data\raw\`), so the first refresh of a clone fails until you change it. Do one of these:
+   - In Power BI Desktop: *Home → Transform data → Manage parameters → `RutaRaw`*, type the full path of the `data\raw\` folder of your clone (for example `D:\repos\navarra-air-quality-powerbi\data\raw\`), then *Close & Apply* and refresh.
+   - Or, before opening the project, edit the first line of `powerbi/calidad_aire_navarra.SemanticModel/definition/expressions.tmdl` and replace only the path between the quotes.
+
+   The path must end in `raw\` with the trailing backslash, and the `ref\` and `eea\` folders are read from its parent (`data\`), so keep the repository layout. Then refresh. If Power BI asks for privacy levels, *Organizational* was used here; until the dialog is answered the refresh does not advance. A full refresh took about three minutes on the author's machine. Imported data are not stored in the repository. If you download newer data, also update the `FechaUltimoDato` parameter (30/09/2026 here).
 
 ## Check the figures
 
@@ -300,6 +304,16 @@ python -I -X utf8 script/verify.py check powerbi/calidad_aire_navarra.Report $en
 
 It does not check drawing (colours, markers, layout) or the statements quoted from the Ministry's 2024 PDF report.
 
+## Licence
+
+The code, the Power BI semantic model and report definitions, and the documentation written for this project are released under the [MIT licence](LICENSE).
+
+The MIT licence does **not** cover third-party material, which keeps its own terms (see [Data sources and attribution](#data-sources-and-attribution)):
+
+- the data, and everything derived from them: the tables in `data/ref/` (station metadata from IDENA; particle series selections built from Navarre, EEA and Ministry data), the figures quoted in the documentation and the report, and the screenshots in `docs/img/`. Navarre, IDENA and EEA data are CC BY 4.0; the Ministry allows reuse citing the source;
+- the legal and guideline texts quoted in the documentation;
+- the base theme file shipped by Power BI Desktop under `powerbi/calidad_aire_navarra.Report/StaticResources/SharedResources/`, which belongs to Microsoft.
+
 ## Repository layout
 
 | Path | Content |
@@ -308,6 +322,7 @@ It does not check drawing (colours, markers, layout) or the statements quoted fr
 | `script/` | Download, particle selection, profiling, station conversion and report verification scripts |
 | `data/` | Download manifests (`raw/`, `eea/`, `miteco/`) and reference tables (`ref/`); downloaded files are not versioned |
 | `requirements.txt` | Python dependencies of the scripts |
+| `LICENSE` | MIT licence for the code (data keep their own terms) |
 | `docs/estado_proyecto.md` | Project log with decisions and validations (Spanish) |
 | `docs/brief_informe.md` | Original report design brief (Spanish) |
 | `docs/img/` | Report screenshots |
