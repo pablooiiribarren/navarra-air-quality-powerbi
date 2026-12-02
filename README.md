@@ -1,5 +1,7 @@
 # Air quality in Navarre, 2011–2026 (Power BI)
 
+[Versión en español](README.es.md)
+
 ## Requirements
 
 - **Windows** (tested on Windows 11).
@@ -360,7 +362,7 @@ If you download newer data, also update the `FechaUltimoDato` parameter (30/09/2
 
 ## Check the figures
 
-`script/verify.py` recomputes the figures and empty-table messages of the report from direct queries on `FactMedicion` and `FactMuestreo` (including the 8-hour indicators, from hourly values, and the percentiles) and compares them with the measures, for all slicer combinations. It also recomputes the figures written in the fixed texts of the report and in this README, and contrasts the ozone health target with the Ministry's spreadsheets.
+`script/verify.py` recomputes the figures and empty-table messages of the report from direct queries on `FactMedicion` and `FactMuestreo` (including the 8-hour indicators, from hourly values, and the percentiles) and compares them with the measures, for all slicer combinations. It also recomputes the figures written in the fixed texts of the report, in this README and in `README.es.md`, and contrasts the ozone health target with the Ministry's spreadsheets.
 
 Before running it:
 
@@ -376,7 +378,7 @@ python -I -X utf8 script/verify.py gen   powerbi/calidad_aire_navarra.Report $en
 python -I -X utf8 script/verify.py check powerbi/calidad_aire_navarra.Report $env:TEMP\verif
 ```
 
-It takes under a minute. With the same data, the last command ends with `diferencias: 0` and `Textos: 75 de 75 coinciden`. It does not check drawing (colours, markers, layout) or the statements quoted from the Ministry's 2024 PDF report.
+It takes under a minute. With the same data, the last command ends with `diferencias: 0` and `Textos: 77 de 77 coinciden`. It does not check drawing (colours, markers, layout) or the statements quoted from the Ministry's 2024 PDF report.
 
 ## Licence
 

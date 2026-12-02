@@ -14,6 +14,7 @@ de PM2.5), sin ninguna medida ni las tablas calculadas (los indicadores de 8 h s
 valores horarios de O3 y CO; el percentil 99, desde las medias diarias).
 Los avisos de tabla vacía se comparan con el vaciado que la vía 2 calcula para su tabla.
 Las cifras escritas en los textos fijos del informe y en README.md se recalculan y se buscan en esos textos.
+README.es.md debe repetir las frases de la respuesta corta, con sus cifras recalculadas, y no llevar otras.
 El veredicto del valor objetivo de ozono para la salud se contrasta con las hojas del Ministerio
 (data/miteco/evaluacion_*.xlsx).
 No comprueba el dibujo (colores, marcadores, disposición): eso se revisa en capturas. Tampoco las frases
@@ -27,6 +28,7 @@ import datetime as dt
 import io
 import itertools
 import json
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -1331,6 +1333,19 @@ def answer_paragraphs():
 found_answer = answer_paragraphs()
 claim("1", "la respuesta corta es exactamente esas cinco frases y remite a la página 4",
       found_answer[1:] == [s for _, _, s in sentences] and "página 4" in found_answer[0])
+
+# README.es.md: las mismas cinco frases (cifras ya recalculadas arriba) y ninguna cifra más
+spanish = Path("README.es.md").read_text(encoding="utf-8")
+expected_sentences = [s for _, _, s in sentences]
+quoted = [p for p in spanish.split("\n\n") if p in expected_sentences]
+checks.append(("README.es.md: la respuesta corta es la de la página 1", quoted == expected_sentences,
+               [s[:60] for s in expected_sentences if s not in quoted]))
+rest = spanish
+for sentence in expected_sentences:
+    rest = rest.replace(sentence, "")
+rest = re.sub(r"\]\([^)]*\)", "]", rest).replace("CC BY 4.0", "")
+stray = re.findall(r"[^\n]*\d[^\n]*", rest)
+checks.append(("README.es.md: sin cifras fuera de la respuesta corta", not stray, stray[:3]))
 
 
 def manifest_dates(folder):

@@ -823,6 +823,9 @@ Clon público en una carpeta nueva fuera del proyecto, siguiendo solo el README;
 **No probado:** la directiva de ejecución restringida de PowerShell (la del equipo viene fijada), ADOMD.NET desde NuGet, y un equipo sin Power BI Desktop, Python o ADOMD.NET ya instalados.
 El clon se guardó una vez desde Power BI Desktop (63 ficheros reescritos); el repositorio original no se tocó durante la prueba.
 
+## 23. README en español (02/12)
+`README.es.md` (pregunta, las cinco frases de la página 1 copiadas del informe, enlace al README en inglés y atribución; sin tablas) y enlace «Versión en español» en `README.md`. `verify.py` exige que las frases sean las de la respuesta corta, con sus cifras recalculadas, y que no haya otras cifras: 77 comprobaciones de textos.
+
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
 | Medida | Fórmula (resumen) | Formato | Notas |
