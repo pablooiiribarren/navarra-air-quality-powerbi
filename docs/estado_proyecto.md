@@ -805,6 +805,24 @@ Sobre el valor objetivo para la salud: RD 9 → 10, UE 2030 20 → 21. Sin año 
 - Rutas absolutas quitadas de este registro. `RutaRaw` conserva su valor; el README explica cómo cambiarlo al clonar.
 - La reescritura cambia los identificadores de todos los commits; no cambia contenidos, mensajes ni fechas.
 
+## 22. Prueba de reproducción desde cero (02/12)
+Clon público en una carpeta nueva fuera del proyecto, siguiendo solo el README; entorno virtual nuevo.
+
+| Comprobación | Resultado |
+|---|---|
+| `pip install` | falló por certificado (pip 24.0); la alternativa del README funcionó (con caché de pip del equipo) |
+| `download_data.py` | 42 min; 4 de 160 fallaron por errores del portal; llegaron al repetir |
+| AEMA, Ministerio, `elegir_particulas.py` | bien, menos de 1 min; tablas de `data/ref` idénticas |
+| Ficheros frente a los manifiestos publicados | 160 + 38 + 15 idénticos (sha256 y tamaño) |
+| Reconstrucción de `estaciones.csv` | idéntica |
+| Primer intento de carga | incompleto: `DimFecha`, `DimHora`, `DimContaminante` y `Umbrales` con 0 filas tras cambiar `RutaRaw` sin pulsar Actualizar |
+| Tras Inicio → Actualizar (unos 5 min; sin diálogo de privacidad) | 8.621.380 filas y tablas completas |
+| `verify.py` en el clon | 26.687 comparaciones, **0 diferencias**; 74 de 75 textos (fallaba la fecha de descarga del pie, porque se leía el manifiesto reescrito) |
+
+**Correcciones:** README (sección «Requirements», pasos de clonado, entorno, descarga, comprobación de ficheros, menú real de parámetros, actualizar todo, requisitos de `verify.py`); `verify.py` lee las fechas del manifiesto publicado y avisa si el modelo está incompleto; ejemplo de `estaciones_shp_a_csv.py` sin ruta absoluta.
+**No probado:** la directiva de ejecución restringida de PowerShell (la del equipo viene fijada), ADOMD.NET desde NuGet, y un equipo sin Power BI Desktop, Python o ADOMD.NET ya instalados.
+El clon se guardó una vez desde Power BI Desktop (63 ficheros reescritos); el repositorio original no se tocó durante la prueba.
+
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
 | Medida | Fórmula (resumen) | Formato | Notas |

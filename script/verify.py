@@ -24,8 +24,10 @@ Solo lectura; usa la biblioteca estándar y openpyxl. Termina con código 1 si a
 import calendar
 import csv
 import datetime as dt
+import io
 import itertools
 import json
+import subprocess
 import sys
 from collections import defaultdict
 from decimal import ROUND_HALF_UP, Decimal
@@ -212,6 +214,11 @@ def table(name):
     head, rows = tsv(name)
     return [dict(zip([short(h) for h in head], r)) for r in rows]
 
+
+empty = [n for n in ("d_fechas", "d_umbrales", "d_estaciones", "d_daily", "d_muestreo") if not table(n)]
+if empty:
+    sys.exit(f"El modelo abierto está incompleto (consultas sin filas: {', '.join(empty)}). "
+             "En Power BI Desktop pulsa Inicio → Actualizar (aplicar un parámetro no basta) y repite 'gen' y q_tsv.ps1.")
 
 stations = {r["Estacion"]: r for r in table("d_estaciones")}
 umbrales = table("d_umbrales")
@@ -1327,8 +1334,12 @@ claim("1", "la respuesta corta es exactamente esas cinco frases y remite a la p�
 
 
 def manifest_dates(folder):
-    with Path(f"data/{folder}/manifest.csv").open(encoding="utf-8-sig", newline="") as f:
-        return sorted({r["downloaded_at_utc"][:10] for r in csv.DictReader(f)})
+    """Fechas del manifiesto publicado (el del último commit): los scripts de descarga reescriben el del disco
+    con la fecha de quien descarga. Sin Git, se lee el del disco."""
+    path = f"data/{folder}/manifest.csv"
+    published = subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True)
+    text = published.stdout.decode("utf-8-sig") if published.returncode == 0 else Path(path).read_text(encoding="utf-8-sig")
+    return sorted({r["downloaded_at_utc"][:10] for r in csv.DictReader(io.StringIO(text))})
 
 
 claim("1", "fechas de descarga en el pie",

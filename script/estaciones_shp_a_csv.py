@@ -6,9 +6,9 @@ Fuente: https://idena.navarra.es/descargas/POLUCI_Sym_CalidadAire.zip (CC BY 4.0
 
 Uso:
     pip install pyshp
-    python estaciones_shp_a_csv.py <fichero.shp> <salida.csv>
+    python script/estaciones_shp_a_csv.py <fichero.shp> <salida.csv>
 
-Ejemplo (Git Bash, desde C:\\DATA\\datoscalidaddelaire):
+Ejemplo, desde la raíz del repositorio:
     python script/estaciones_shp_a_csv.py data/ref/estaciones/POLUCI_Sym_CalidadAire.shp data/ref/estaciones.csv
 """
 

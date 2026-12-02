@@ -1,5 +1,18 @@
 # Air quality in Navarre, 2011–2026 (Power BI)
 
+## Requirements
+
+- **Windows** (tested on Windows 11).
+- **Power BI Desktop** (tested with 2.160.1151.0, Microsoft Store version).
+- **Python 3.11** (tested with 3.11.9) and **Git**.
+- **Internet connection** to get the packages and download the data.
+- **Disk space:** about 400 MB in total: some 100 MB of downloaded data, 235 MB of Python virtual environment and 35 MB of Power BI data cache.
+- **ADOMD.NET**, only for `script/verify.py` (see [Check the figures](#check-the-figures)).
+
+Step-by-step instructions are in [Open and reproduce](#open-and-reproduce).
+
+## About
+
 An independent Power BI project built on the open data of the air quality network of Navarre (Spain). It is not an official publication and is not endorsed by any public body. The report is in Spanish; this README is in English.
 
 ## The question
@@ -270,31 +283,92 @@ None is a breach of RD 102/2011 or EU 2030: the hours allowed per year are 18 fo
 
 ## Open and reproduce
 
-1. Install the script dependencies (versions pinned in `requirements.txt`, tested with Python 3.11 on Windows) and get the data, from the repository root:
+These steps come from a reproduction from a fresh clone on 2 December 2026; what was not tried is marked as such. All commands are for PowerShell.
 
-   ```bash
-   python -m pip install -r requirements.txt
-   python script/download_data.py     # Navarre hourly files   -> data/raw/
-   python script/download_eea.py      # EEA particle series    -> data/eea/
-   python script/download_miteco.py   # Ministry assessments   -> data/miteco/
-   python script/elegir_particulas.py # particle tables        -> data/ref/particulas_version.csv, pm25_muestreo.csv
-   ```
+### 1. Clone
 
-   The download scripts verify TLS certificates against the operating system's certificate store (through `truststore`), which avoids `CERTIFICATE_VERIFY_FAILED` errors on machines where Python's own certificate bundle is not enough. Verification is never disabled. If `pip` itself fails with that error (seen with pip 24.0), run `python -m pip install --use-feature=truststore -r requirements.txt`.
+```powershell
+git clone https://github.com/pablooiiribarren/navarra-air-quality-powerbi.git
+cd navarra-air-quality-powerbi
+```
 
-   Each `manifest.csv` records the source URL and SHA-256 of the files used here. A later download may bring revised or newer data and change the figures.
+Run every command below from this folder (the repository root).
 
-2. The station reference file `data/ref/estaciones.csv` is included. To rebuild it, download and unzip the IDENA shapefile into `data/ref/estaciones/` and run `script/estaciones_shp_a_csv.py` (usage in the file header).
-3. Open `powerbi/calidad_aire_navarra.pbip` in Power BI Desktop (built with version 2.160).
-4. **Point the model to your copy of the data.** The Power Query parameter `RutaRaw` holds the absolute path of the `data\raw\` folder and ships with the author's location (`C:\DATA\datoscalidaddelaire\data\raw\`), so the first refresh of a clone fails until you change it. Do one of these:
-   - In Power BI Desktop: *Home → Transform data → Manage parameters → `RutaRaw`*, type the full path of the `data\raw\` folder of your clone (for example `D:\repos\navarra-air-quality-powerbi\data\raw\`), then *Close & Apply* and refresh.
-   - Or, before opening the project, edit the first line of `powerbi/calidad_aire_navarra.SemanticModel/definition/expressions.tmdl` and replace only the path between the quotes.
+### 2. Python environment
 
-   The path must end in `raw\` with the trailing backslash, and the `ref\` and `eea\` folders are read from its parent (`data\`), so keep the repository layout. Then refresh. If Power BI asks for privacy levels, *Organizational* was used here; until the dialog is answered the refresh does not advance. A full refresh took about three minutes on the author's machine. Imported data are not stored in the repository. If you download newer data, also update the `FechaUltimoDato` parameter (30/09/2026 here).
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+- If `pip` fails with `CERTIFICATE_VERIFY_FAILED` (seen with pip 24.0), run `python -m pip install --use-feature=truststore -r requirements.txt`.
+- If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` in that window and try again (not tested: the test machine already allowed scripts).
+
+### 3. Download the data
+
+```powershell
+python script/download_data.py     # Navarre hourly files   -> data/raw/
+python script/download_eea.py      # EEA particle series    -> data/eea/
+python script/download_miteco.py   # Ministry assessments   -> data/miteco/
+python script/elegir_particulas.py # particle tables        -> data/ref/particulas_version.csv, pm25_muestreo.csv
+```
+
+- **The first command is slow:** the 160 Navarre files took 42 minutes in the test. The other three took under a minute together.
+- **The Navarre portal may fail for some files** (502/503 errors). The script then ends with `INCOMPLETE` and exit code 1. Run the same command again: it only downloads what is missing. Go on when it says `Complete`.
+- **Check that you got the same data.** The scripts rewrite each `manifest.csv` with your download date, so compare the SHA-256 values with the published ones:
+
+  ```powershell
+  foreach ($d in 'raw', 'eea', 'miteco') {
+    $published = git show "HEAD:data/$d/manifest.csv" | ConvertFrom-Csv
+    $local = Import-Csv "data/$d/manifest.csv"
+    "$d : $($local.Count) files, $(@(Compare-Object $published $local -Property filename, sha256).Count) differences"
+  }
+  ```
+
+  Expected: 160, 38 and 15 files with 0 differences. A difference means the publisher revised or added data, and the figures may change.
+
+The download scripts verify TLS certificates against the operating system's certificate store (through `truststore`). Verification is never disabled.
+
+The station reference file `data/ref/estaciones.csv` is included, so nothing else is needed. To rebuild it, download the [IDENA shapefile](https://idena.navarra.es/descargas/POLUCI_Sym_CalidadAire.zip), unzip it into `data\ref\estaciones\` and run:
+
+```powershell
+python script/estaciones_shp_a_csv.py data/ref/estaciones/POLUCI_Sym_CalidadAire.shp data/ref/estaciones.csv
+```
+
+### 4. Point the model to your copy of the data
+
+Open `powerbi\calidad_aire_navarra.pbip` in Power BI Desktop. The model opens empty, because imported data are not stored in the repository.
+
+The Power Query parameter `RutaRaw` holds the absolute path of the `data\raw\` folder and ships with the author's location (`C:\DATA\datoscalidaddelaire\data\raw\`). Change it:
+
+- In Power BI Desktop: *Home → Transform data* (the **arrow** under the button) *→ Edit parameters*, and put the full path of the `data\raw\` folder of your clone in `RutaRaw`. With Desktop in Spanish: *Inicio → flecha de Transformar datos → Editar parámetros*. Apply the changes if Desktop asks.
+- Or, before opening the project, edit the first line of `powerbi/calidad_aire_navarra.SemanticModel/definition/expressions.tmdl` and replace only the path between the quotes.
+
+The path must end in `raw\` with the trailing backslash, and the `ref\` and `eea\` folders are read from its parent (`data\`), so keep the repository layout.
+
+### 5. Refresh the whole model
+
+Press **Home → Refresh** (*Inicio → Actualizar*) and wait until it finishes (about 5 minutes in the test).
+
+- **Applying the new parameter is not enough.** It only loads the queries that use `RutaRaw` and leaves `DimFecha`, `DimHora`, `DimContaminante` and `Umbrales` empty.
+- To check that everything loaded, open the table view: `FactMedicion` has 8,621,380 rows, `DimFecha` 5,844 and `Umbrales` 38.
+- If Power BI asks for privacy levels, choose *Organizational*; the refresh does not advance until the dialog is answered. It did not appear in the last test.
+- You do not need to save. Saving from Power BI Desktop rewrites many project files, and Git will show them as changed.
+
+If you download newer data, also update the `FechaUltimoDato` parameter (30/09/2026 here).
 
 ## Check the figures
 
-With the project open in Power BI Desktop, `script/verify.py` recomputes the figures and empty-table messages of the report from direct queries on `FactMedicion` and `FactMuestreo` (including the 8-hour indicators, from hourly values, and the percentiles) and compares them with the measures, for all slicer combinations. It also recomputes the figures written in the fixed texts of the report and in this README, and contrasts the ozone health target with the Ministry's spreadsheets. It needs Windows, Python with `openpyxl`, ADOMD.NET and the downloaded Ministry files. Run from the repository root in PowerShell, with a working folder outside the repository:
+`script/verify.py` recomputes the figures and empty-table messages of the report from direct queries on `FactMedicion` and `FactMuestreo` (including the 8-hour indicators, from hourly values, and the percentiles) and compares them with the measures, for all slicer combinations. It also recomputes the figures written in the fixed texts of the report and in this README, and contrasts the ozone health target with the Ministry's spreadsheets.
+
+Before running it:
+
+- The project is open in Power BI Desktop and **fully refreshed** (step 5), and it is the only Power BI Desktop window (otherwise add `-Port <port>` to the second command).
+- The virtual environment is active and the data are downloaded.
+- **ADOMD.NET** is installed. `script/q_tsv.ps1` looks for `C:\Program Files\Microsoft.NET\ADOMD.NET\160\Microsoft.AnalysisServices.AdomdClient.dll`; if yours is elsewhere, add `-AdomdPath <path to the DLL>`. See Microsoft's [client libraries](https://learn.microsoft.com/en-us/analysis-services/client-libraries) page, which now recommends the NuGet package `Microsoft.AnalysisServices.AdomdClient` over the Windows installer (the NuGet route has not been tested with this script).
+
+From the repository root, with a working folder outside the repository:
 
 ```powershell
 python -I -X utf8 script/verify.py gen   powerbi/calidad_aire_navarra.Report $env:TEMP\verif
@@ -302,7 +376,7 @@ python -I -X utf8 script/verify.py gen   powerbi/calidad_aire_navarra.Report $en
 python -I -X utf8 script/verify.py check powerbi/calidad_aire_navarra.Report $env:TEMP\verif
 ```
 
-It does not check drawing (colours, markers, layout) or the statements quoted from the Ministry's 2024 PDF report.
+It takes under a minute. With the same data, the last command ends with `diferencias: 0` and `Textos: 75 de 75 coinciden`. It does not check drawing (colours, markers, layout) or the statements quoted from the Ministry's 2024 PDF report.
 
 ## Licence
 
