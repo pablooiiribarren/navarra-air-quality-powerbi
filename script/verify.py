@@ -14,7 +14,8 @@ de PM2.5), sin ninguna medida ni las tablas calculadas (los indicadores de 8 h s
 valores horarios de O3 y CO; el percentil 99, desde las medias diarias).
 Los avisos de tabla vacía se comparan con el vaciado que la vía 2 calcula para su tabla.
 Las cifras escritas en los textos fijos del informe y en README.md se recalculan y se buscan en esos textos.
-README.es.md debe repetir las frases de la respuesta corta, con sus cifras recalculadas, y no llevar otras.
+README.es.md, traducción de README.md, debe tener línea a línea la misma estructura, las mismas cifras (con formato
+español), los mismos nombres, enlaces, imágenes y comandos: así sus cifras quedan comprobadas con las de README.md.
 El veredicto del valor objetivo de ozono para la salud se contrasta con las hojas del Ministerio
 (data/miteco/evaluacion_*.xlsx).
 No comprueba el dibujo (colores, marcadores, disposición): eso se revisa en capturas. Tampoco las frases
@@ -1334,18 +1335,97 @@ found_answer = answer_paragraphs()
 claim("1", "la respuesta corta es exactamente esas cinco frases y remite a la página 4",
       found_answer[1:] == [s for _, _, s in sentences] and "página 4" in found_answer[0])
 
-# README.es.md: las mismas cinco frases (cifras ya recalculadas arriba) y ninguna cifra más
-spanish = Path("README.es.md").read_text(encoding="utf-8")
-expected_sentences = [s for _, _, s in sentences]
-quoted = [p for p in spanish.split("\n\n") if p in expected_sentences]
-checks.append(("README.es.md: la respuesta corta es la de la página 1", quoted == expected_sentences,
-               [s[:60] for s in expected_sentences if s not in quoted]))
-rest = spanish
-for sentence in expected_sentences:
-    rest = rest.replace(sentence, "")
-rest = re.sub(r"\]\([^)]*\)", "]", rest).replace("CC BY 4.0", "")
-stray = re.findall(r"[^\n]*\d[^\n]*", rest)
-checks.append(("README.es.md: sin cifras fuera de la respuesta corta", not stray, stray[:3]))
+# ---------- README.es.md: traducción de README.md, comparada línea a línea ----------
+# Cada línea debe ser del mismo tipo y llevar las mismas cifras, nombres entre comillas invertidas, enlaces,
+# imágenes y comandos. Como las cifras de README.md se comprueban arriba, quedan comprobadas también las de la versión.
+KEPT_WITH_DOT = {"3.11", "24.0", "4.0", "3.26", "0.1", "0.2"}  # identificadores que no llevan coma decimal
+
+
+def slug(heading):
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def parse_readme(path):
+    rows, anchors, fenced = [], {}, False
+    for line in Path(path).read_text(encoding="utf-8").split("\n"):
+        text = line.strip()
+        if text.startswith("```"):
+            rows.append(("valla", text))
+            fenced = not fenced
+        elif fenced:
+            rows.append(("código", re.sub(r"\s+#\s.*$", "", line.rstrip())))  # los comentarios sí se traducen
+        else:
+            heading = re.match(r"(#+) (.*)", text)
+            if heading:
+                anchors[slug(heading.group(2))] = len(anchors)
+                kind = f"título {len(heading.group(1))}"
+            elif text.startswith("|"):
+                kind = f"fila de {text.count('|') - 1} celdas"
+            elif text.startswith("- "):
+                kind = f"viñeta {len(line) - len(line.lstrip())}"
+            elif text.startswith("> "):
+                kind = "cita"
+            else:
+                kind = "párrafo" if text else "vacía"
+            rows.append((kind, line))
+    return rows, anchors
+
+
+def line_figures(line, spanish):
+    """Cifras de una línea en forma canónica (punto decimal, sin miles) y las mal formateadas en español."""
+    clean = re.sub(r"`[^`]*`", " ", line)
+    clean = re.sub(r"\]\([^)]*\)", "]", clean)
+    values, wrong = [], []
+    for token in re.findall(r"\d+(?:[.,]\d+)*", clean):
+        if spanish:
+            if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", token):
+                token = token.replace(".", "").replace(",", ".")
+            elif re.fullmatch(r"\d+,\d+", token):
+                token = token.replace(",", ".")
+            elif re.fullmatch(r"\d+\.\d+", token) and token not in KEPT_WITH_DOT:
+                wrong.append(token)
+        elif re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", token):
+            token = token.replace(",", "")
+        values.append(token)
+    return sorted(values), wrong
+
+
+def line_names(line, anchors):
+    links = []
+    for target in re.findall(r"\]\(([^)]*)\)", line):
+        links.append(("sección", anchors.get(target[1:])) if target.startswith("#") else ("enlace", target))
+    return sorted(re.findall(r"`([^`]+)`", line)), links
+
+
+english, english_anchors = parse_readme("README.md")
+translated, translated_anchors = parse_readme("README.es.md")
+SELECTOR = {"README.md": "**English** · [Español](README.es.md)", "README.es.md": "[English](README.md) · **Español**"}
+found_selector = {"README.md": english[2][1], "README.es.md": translated[2][1]}
+checks.append(("README: selector de idioma bajo el título en las dos versiones", found_selector == SELECTOR,
+               [] if found_selector == SELECTOR else [found_selector]))
+
+kinds = [(n + 1, a[0], b[0]) for n, (a, b) in enumerate(zip(english, translated)) if a[0] != b[0]]
+if len(english) != len(translated):
+    kinds.append(("líneas", len(english), len(translated)))
+checks.append(("README.es.md: mismas secciones, tablas y bloques, línea a línea", not kinds, kinds[:3]))
+
+bad_figures, bad_names = [], []
+for n, ((kind, a), (_, b)) in enumerate(zip(english, translated), start=1):
+    if n == 3:
+        continue  # el selector, comprobado aparte
+    if kind in ("código", "valla"):
+        if a != b:
+            bad_names.append((n, "comando distinto", b[:70]))
+        continue
+    expected_figures, _ = line_figures(a, False)
+    got_figures, wrong = line_figures(b, True)
+    if expected_figures != got_figures or wrong:
+        bad_figures.append((n, expected_figures, got_figures, wrong))
+    (code_a, links_a), (code_b, links_b) = line_names(a, english_anchors), line_names(b, translated_anchors)
+    if code_a != code_b or links_a != links_b or any(target is None for _, target in links_b):
+        bad_names.append((n, code_a, code_b, links_b))
+checks.append(("README.es.md: mismas cifras que README.md, con formato español", not bad_figures, bad_figures[:4]))
+checks.append(("README.es.md: mismos nombres, enlaces, imágenes y comandos", not bad_names, bad_names[:4]))
 
 
 def manifest_dates(folder):

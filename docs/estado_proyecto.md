@@ -826,6 +826,12 @@ El clon se guardó una vez desde Power BI Desktop (63 ficheros reescritos); el r
 ## 23. README en español (02/12)
 `README.es.md` (pregunta, las cinco frases de la página 1 copiadas del informe, enlace al README en inglés y atribución; sin tablas) y enlace «Versión en español» en `README.md`. `verify.py` exige que las frases sean las de la respuesta corta, con sus cifras recalculadas, y que no haya otras cifras: 77 comprobaciones de textos.
 
+## 24. README.es.md como traducción completa (02/12)
+**Decisión del usuario:** `README.es.md` pasa de ser un resumen (sección 23, sustituida) a traducción completa y fiel de `README.md`; selector de idioma bajo el título en los dos; `verify.py` comprueba que coinciden; regla nueva en `CLAUDE.md`: todo cambio en un README se aplica en el otro.
+- Cifras en formato español. Se mantienen con punto los identificadores (versiones, tablas 0.1, 0.2 y 3.26, `CC BY 4.0`) y no se traducen comandos, nombres de ficheros, medidas ni tablas; los comentarios de los bloques de código sí.
+- `README.es.md` ya no reproduce las cinco frases de la página 1: traduce la respuesta corta larga del README inglés.
+- `verify.py`: la comparación línea a línea sustituye a las dos comprobaciones anteriores; 79 comprobaciones de textos.
+
 ## 12. Medidas DAX (tabla `_Medidas`)
 ### Carpeta `1. Base` (validadas el 25/11)
 | Medida | Fórmula (resumen) | Formato | Notas |

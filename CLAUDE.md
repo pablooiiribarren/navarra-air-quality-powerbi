@@ -5,7 +5,7 @@
 - Referencias: RD 102/2011 (ley vigente 2011–2026), UE 2030 (Directiva 2024/2881), OMS 2021.
 - Estado completo del proyecto (modelo, consultas, medidas, validaciones, decisiones): `docs/estado_proyecto.md`. **Léelo entero antes de cualquier cambio.**
 - Rutas: datos brutos `data/raw/` (160 CSV), series de la AEMA `data/eea/`, evaluaciones del Ministerio `data/miteco/`, referencia `data/ref/`, scripts `script/`, proyecto Power BI `powerbi/`.
-- Informe en español. README en inglés.
+- Informe en español. README en inglés (`README.md`) y su traducción completa al español (`README.es.md`).
 - Datos con licencia CC BY 4.0: atribución en el informe y en el README, indicar cambios, no insinuar respaldo oficial.
 
 ## Forma de trabajar
@@ -19,6 +19,7 @@
 6. Registrar decisiones y resultados de validación en `docs/estado_proyecto.md`.
 7. No borrar ni modificar `data/raw/` ni los scripts de descarga.
 8. Al terminar una tarea: resumen con lo hecho, supuestos, validaciones (esperado frente a obtenido) y lo que no se pudo verificar.
+9. Cualquier cambio en un README (`README.md` o `README.es.md`) se aplica también en el otro; `script/verify.py` comprueba que coinciden en estructura y cifras.
 
 ## Definiciones que no se pueden romper
 - Cumplimiento por **estación × año natural**, nunca con la media de la red.
