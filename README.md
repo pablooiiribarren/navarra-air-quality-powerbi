@@ -15,7 +15,7 @@ Step-by-step instructions are in [Open and reproduce](#open-and-reproduce).
 
 ## About
 
-An independent Power BI project built on the open data of the air quality network of Navarre (Spain). It is not an official publication and is not endorsed by any public body. The report is in Spanish; this README is in English.
+An independent Power BI project built on the open data of the air quality network of Navarre (Spain). It is not an official publication and is not endorsed by any public body.
 
 ## The question
 
