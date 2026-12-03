@@ -15,7 +15,7 @@ Las instrucciones paso a paso están en [Abrir y reproducir](#abrir-y-reproducir
 
 ## Acerca del proyecto
 
-Proyecto independiente de Power BI construido sobre los datos abiertos de la red de calidad del aire de Navarra (España). No es una publicación oficial ni cuenta con el respaldo de ningún organismo público. El informe está en español, igual que este README.
+Proyecto independiente de Power BI construido sobre los datos abiertos de la red de calidad del aire de Navarra (España). No es una publicación oficial ni cuenta con el respaldo de ningún organismo público.
 
 ## La pregunta
 
